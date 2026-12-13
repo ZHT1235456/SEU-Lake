@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SEU Lake</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="湖区三维示意场景"></canvas>
+    <header>
+      <div class="brand">
+        <svg
+          width="42"
+          height="34"
+          viewBox="0 0 42 34"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path
+            d="M11 15a10 10 0 0 1 20 0M1 19q5-4 10 0t10 0 10 0 10 0M4 26q4-3 9 0t9 0 9 0 8 0"
+          /></svg
+        ><strong>SEU LAKE</strong><span>九龙湖 · 实验水域</span>
+      </div>
+      <div class="controls">
+        <button id="stats" aria-label="运行信息" title="运行信息 (I)">
+          <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+        </button>
+        <button id="exit" aria-label="退出" title="退出">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </header>
+    <aside hidden id="info"></aside>
+    <div id="intro">
+      <div class="eyebrow"><i></i> M0　/　技术预览</div>
+      <h1 id="view">西岸远眺</h1>
+      <div id="caption">程序化示意场景 · 地理位置未校准</div>
+    </div>
+    <footer>
+      <div class="switches" aria-label="预设视角">
+        <button data-camera="0" aria-pressed="true">西岸</button
+        ><button data-camera="1" aria-pressed="false">贴水</button
+        ><button data-camera="2" aria-pressed="false">俯瞰</button>
+      </div>
+      <div class="help">拖动环视　·　滚轮缩放　·　R 复位</div>
+      <div id="state" role="status">正在准备场景</div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

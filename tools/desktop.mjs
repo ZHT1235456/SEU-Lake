@@ -1,0 +1,61 @@
+import { spawn } from "node:child_process";
+import { mkdir, copyFile } from "node:fs/promises";
+import { start } from "./asset-server/server.mjs";
+import { createServer, build } from "vite";
+const dev = process.argv[2] === "dev";
+const root = "apps/desktop";
+let assets, vite, child;
+function run(cmd, args) {
+  return new Promise((ok, fail) => {
+    child = spawn(cmd, args, { stdio: "inherit", windowsHide: true });
+    child.on("error", fail);
+    child.on("exit", (code) =>
+      code === 0 ? ok() : fail(Error(cmd + " exited " + code)),
+    );
+  });
+}
+try {
+  if (dev) {
+    assets = await start();
+    vite = await createServer({
+      root,
+      server: {
+        host: "127.0.0.1",
+        port: 1420,
+        strictPort: true,
+        fs: { allow: [process.cwd()] },
+      },
+    });
+    await vite.listen();
+    console.log("SEU Lake • Vite 1420 / Assets 47163");
+  } else {
+    await run(process.execPath, [
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      root,
+    ]);
+    await build({ root });
+  }
+  const manifest = root + "/src-tauri/Cargo.toml";
+  await run("cargo", [
+    dev ? "run" : "build",
+    "--manifest-path",
+    manifest,
+    "--locked",
+    "--release",
+    ...(dev ? ["--no-default-features"] : []),
+    ...(dev && process.argv.includes("--smoke") ? ["--", "--smoke"] : []),
+  ]);
+  if (!dev) {
+    await mkdir("out", { recursive: true });
+    await copyFile(
+      (process.env.CARGO_TARGET_DIR || root + "/src-tauri/target") +
+        "/release/seu-lake.exe",
+      "out/SEU-Lake.exe",
+    );
+  }
+} finally {
+  await vite?.close();
+  assets?.close();
+  assets?.closeAllConnections();
+}
