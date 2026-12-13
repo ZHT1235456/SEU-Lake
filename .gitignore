@@ -6,3 +6,6 @@ out/
 *.local
 .DS_Store
 apps/desktop/src-tauri/gen/
+
+scenes/seu-lake/tiles/
+__pycache__/

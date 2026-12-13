@@ -58,8 +58,8 @@ async function run() {
   const gpu = String(
     gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
-  const camera = new T.PerspectiveCamera(56, 1, 0.08, 2000);
-  const { scene, water } = makeWorld(config);
+  const camera = new T.PerspectiveCamera(56, 1, 0.08, 3600);
+  const { scene, water } = await makeWorld(config);
   function resize() {
     const ratio = Math.min(
       devicePixelRatio,
@@ -76,21 +76,21 @@ async function run() {
   const poses = [
     {
       name: "西岸远眺",
-      pos: new T.Vector3(0, 3.1, config.shoreDistance * 0.94 - 1.5),
-      pitch: -0.028,
+      pos: new T.Vector3(-86, 3.25, 185),
+      pitch: -0.135,
     },
-    { name: "贴水观澜", pos: new T.Vector3(0, 0.8, 6), pitch: 0.035 },
-    { name: "湖区俯瞰", pos: new T.Vector3(0, 355, 185), pitch: -1.16 },
+    { name: "贴水观澜", pos: new T.Vector3(-45, 0.8, 185), pitch: 0.035 },
+    { name: "湖区俯瞰", pos: new T.Vector3(10, 876, 174), pitch: -Math.PI / 2 },
   ];
   let selected = 0,
-    yaw = 0,
+    yaw = -Math.PI / 2,
     pitch = poses[0].pitch,
     fov = 56;
   let from = poses[0].pos.clone(),
     to = from.clone(),
     since = -2000;
   let oldPitch = pitch,
-    oldYaw = 0;
+    oldYaw = yaw;
   camera.position.copy(from);
   const buttons = document.querySelectorAll<HTMLButtonElement>("[data-camera]");
   function select(i: number) {
@@ -102,7 +102,7 @@ async function run() {
     to = poses[i].pos;
     selected = i;
     pitch = poses[i].pitch;
-    yaw = 0;
+    yaw = i === 2 ? 0 : -Math.PI / 2;
     fov = 56;
     el("view").textContent = poses[i].name;
     buttons.forEach((btn, j) =>
@@ -175,7 +175,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M0",
+        "运行信息　/　M1",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",

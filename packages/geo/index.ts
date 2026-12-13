@@ -1,0 +1,128 @@
+export type Point = number[];
+export type Shape = { id: string; points: Point[] };
+export type MapData = {
+  origin: number[];
+  scale: number[];
+  west: Point;
+  buildings: (Shape & { height: number; name: string })[];
+  roads: (Shape & { bridge: boolean; width: number; kind: string })[];
+  water: Shape[];
+  lakeId: string;
+  tiles: (number | string)[][];
+  version: string;
+};
+export function project(m: MapData, [lon, lat]: Point) {
+  return [(lon - m.origin[0]) * m.scale[0], (m.origin[1] - lat) * m.scale[1]];
+}
+export function geographic(m: MapData, x: number, z: number) {
+  return [m.origin[0] + x / m.scale[0], m.origin[1] - z / m.scale[1]];
+}
+export function segment(x: number, z: number, [a, b]: Point, [c, d]: Point) {
+  const u = c - a,
+    v = d - b,
+    t = Math.max(
+      0,
+      Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)),
+    );
+  const px = a + t * u,
+    pz = b + t * v;
+  return { x: px, z: pz, t, d: Math.sqrt((px - x) ** 2 + (pz - z) ** 2) };
+}
+// Negative inside, positive outside. Nearest point is returned even on a vertex.
+export function boundary(x: number, z: number, p: Point[]) {
+  let inside = false,
+    best = { x: 0, z: 0, d: Infinity, t: 0 };
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[j],
+      b = p[i];
+    if (
+      a[1] > z != b[1] > z &&
+      x < a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])
+    )
+      inside = !inside;
+    if (
+      (x < a[0] - best.d && x < b[0] - best.d) ||
+      (x > a[0] + best.d && x > b[0] + best.d) ||
+      (z < a[1] - best.d && z < b[1] - best.d) ||
+      (z > a[1] + best.d && z > b[1] + best.d)
+    )
+      continue;
+    const q = segment(x, z, a, b);
+    if (q.d < best.d) best = q;
+  }
+  if (inside) best.d *= -1;
+  return best;
+}
+export function ground(m: MapData, raw: Int32Array) {
+  const lake = m.water.find((w) => w.id === m.lakeId)!.points;
+  const distance = (x: number, z: number) =>
+    Math.min(...m.water.map((w) => boundary(x, z, w.points).d));
+  const xyz = new Float32Array((raw.length / 2) * 3),
+    shore = new Float32Array(raw.length / 2);
+  const grid = new Map<number, number[]>();
+  const key = (x: number, z: number) => x * 10000 + z;
+  const cache = new Map<number, number>();
+  for (let i = 0; i < raw.length; i += 2) {
+    const x = raw[i] / 1000,
+      z = raw[i + 1] / 1000,
+      k = raw[i] * 3000000 + raw[i + 1];
+    const s = cache.get(k) ?? Math.max(0, distance(x, z));
+    cache.set(k, s);
+    const y =
+      Math.min(2.42, 0.22 * s) +
+      Math.min(1, s / 16) *
+        (0.23 * Math.sin(x * 0.08) * Math.cos(z * 0.17) +
+          0.21 * Math.sin(0.13 * z)) +
+      Math.min(1, s / 65) * 1.1 * Math.sin(x * 0.04) * Math.sin(0.035 * z);
+    xyz.set([x, y, z], i * 1.5);
+    shore[i / 2] = s;
+    if (i % 6 === 4) {
+      const a = Math.floor((raw[i - 4] + raw[i - 2] + raw[i]) / 60000),
+        b = Math.floor((raw[i - 3] + raw[i - 1] + raw[i + 1]) / 60000);
+      const id = key(a, b);
+      if (!grid.has(id)) grid.set(id, []);
+      grid.get(id)!.push(i * 1.5 - 6);
+    }
+  }
+  function height(x: number, z: number) {
+    const candidates =
+      grid.get(key(Math.floor(x / 20), Math.floor(z / 20))) ?? [];
+    for (const j of candidates) {
+      const u = x - xyz[j],
+        v = z - xyz[j + 2],
+        a = xyz[j + 3] - xyz[j],
+        b = xyz[j + 5] - xyz[j + 2],
+        c = xyz[j + 6] - xyz[j],
+        d = xyz[j + 8] - xyz[j + 2];
+      const det = a * d - b * c,
+        s = (u * d - v * c) / det,
+        t = (v * a - u * b) / det;
+      if (s >= -1e-5 && t >= -1e-5 && s + t <= 1.00001)
+        return xyz[j + 1] * (1 - s - t) + xyz[j + 4] * s + xyz[j + 7] * t;
+    }
+    return 0;
+  }
+  const walls = m.buildings.map((b) => {
+    const xs = b.points.map((p) => p[0]),
+      zs = b.points.map((p) => p[1]);
+    return {
+      ...b,
+      x0: Math.min(...xs),
+      x1: Math.max(...xs),
+      z0: Math.min(...zs),
+      z1: Math.max(...zs),
+    };
+  });
+  function building(x: number, z: number, r = 0.35) {
+    return walls.find(
+      (w) =>
+        x > w.x0 - r &&
+        x < w.x1 + r &&
+        z > w.z0 - r &&
+        z < w.z1 + r &&
+        boundary(x, z, w.points).d < r,
+    );
+  }
+  return { map: m, lake, xyz, shore, height, distance, building };
+}
+export type Ground = ReturnType<typeof ground>;

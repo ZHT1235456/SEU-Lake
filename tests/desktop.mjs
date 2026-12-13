@@ -65,6 +65,6 @@ await unlink(file);
 await rmdir(target);
 await mkdir("docs/evidence", { recursive: true });
 await writeFile(
-  "docs/evidence/m0.json",
+  "docs/evidence/desktop.json",
   JSON.stringify(results, null, 2) + "\n",
 );
