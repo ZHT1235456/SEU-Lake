@@ -1,17 +1,16 @@
 import { land } from "./land";
 import { ground } from "../../../packages/geo";
 import { paths } from "../../../packages/geo/paths";
-import map from "../../../scenes/seu-lake/map.json";
-import url from "../../../scenes/seu-lake/terrain.bin?url";
+
 import {nature} from './nature'
-import eastUrl from "../../../scenes/seu-lake/east.glb?url"
-import launchUrl from "../../../scenes/seu-lake/launch.glb?url"
+
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import * as T from "three";
 import { Water } from "three/addons/objects/Water.js";
-import type { Preview } from "./source";
+import type { Pack } from "./source";
 
-export async function makeWorld(config: Preview) {
+export async function makeWorld(pack:Pack) {
+ const {map,config}=pack
   const scene = new T.Scene();
   let seed = config.seed;
   const random = () =>
@@ -89,12 +88,22 @@ export async function makeWorld(config: Preview) {
   scene.add(water);
 
   water.position.z = 200;
-  const g = ground(map, new Int32Array(await (await fetch(url)).arrayBuffer()));
+  const g = ground(map, new Int32Array(pack.terrain));
   const roads = paths(g);
   const {surface,night,lamp}=land(scene, g, roads);
   const loader=new GLTFLoader()
-  const [east,boat]=await Promise.all([loader.loadAsync(eastUrl),loader.loadAsync(launchUrl)])
-  const launch=boat.scene;launch.visible=false;scene.add(east.scene,launch)
+  const launch=new T.Group(),east=new T.Group()
+  launch.visible=false;scene.add(east,launch)
+  const material={...config}
+  async function apply(p:Pack){
+    const [a,b]=await Promise.all([loader.parseAsync(p.east,""),loader.parseAsync(p.launch,"")])
+    for(const [group,model] of [[east,a.scene],[launch,b.scene]]){
+      group.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose()}})
+      group.clear();group.add(model)
+    }
+    Object.assign(material,p.config)
+  }
+  const details=apply(pack)
   const trees=nature(scene,g,roads,surface)
   key.castShadow=true
   key.target.position.set(-80,0,185)
@@ -102,5 +111,5 @@ export async function makeWorld(config: Preview) {
   scene.add(key.target)
   Object.assign(key.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:180})
   key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.05;key.shadow.bias=-.0002
-  return { scene, water, g, roads,trees,key,night,sun,sky,launch,lamp };
+  return { scene, water, g, roads,trees,key,night,sun,sky,launch,lamp,material,details,apply };
 }

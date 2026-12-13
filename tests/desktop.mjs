@@ -46,7 +46,7 @@ async function smoke(withServer) {
     assert.ok(report.drawCalls > 0 && report.triangles > 0 && report.fps > 0);
     assert.equal(
       report.origin,
-      withServer ? "本机服务 · 已校验" : "内置预览 · 离线",
+      withServer ? "本机服务 · 已校验" : "完整缓存 · 离线",
     );
     results.push(report);
   } finally {

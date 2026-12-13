@@ -2744,7 +2744,7 @@ dependencies = [
 
 [[package]]
 name = "seu-lake"
-version = "0.1.0-m0"
+version = "0.1.0"
 dependencies = [
  "serde_json",
  "tauri",

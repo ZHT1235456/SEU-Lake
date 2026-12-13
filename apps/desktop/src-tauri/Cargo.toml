@@ -1,6 +1,6 @@
 [package]
 name = "seu-lake"
-version = "0.1.0-m0"
+version = "0.1.0"
 edition = "2021"
 publish = false
 

@@ -1,0 +1,36 @@
+[
+  {
+    "drawCalls": 26,
+    "event": "frame-sample",
+    "fps": 59.99400059994001,
+    "fullscreen": true,
+    "glError": 0,
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "height": 1080,
+    "origin": "本机服务 · 已校验",
+    "p95": 17,
+    "pack": "embedded",
+    "shadersOK": true,
+    "triangles": 643698,
+    "version": "2026.12.1",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "width": 1920
+  },
+  {
+    "drawCalls": 26,
+    "event": "frame-sample",
+    "fps": 60.0180054016205,
+    "fullscreen": true,
+    "glError": 0,
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "height": 1080,
+    "origin": "完整缓存 · 离线",
+    "p95": 17,
+    "pack": "801eef387bee8680c50cdb3ee533d673e24bc21e57116050b7562b80d7b1e659",
+    "shadersOK": true,
+    "triangles": 643698,
+    "version": "2026.12.1",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "width": 1920
+  }
+]

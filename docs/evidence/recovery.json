@@ -1,0 +1,33 @@
+[
+  "内置湖区",
+  "同步中断",
+  "已校验",
+  {
+    "first": [
+      "material.json?chunk=0",
+      "map.json?chunk=0",
+      "terrain.bin?chunk=0",
+      "terrain.bin?chunk=1"
+    ],
+    "resumed": [
+      "terrain.bin?chunk=1",
+      "terrain.bin?chunk=2",
+      "launch.glb?chunk=0",
+      "launch.glb?chunk=1",
+      "launch.glb?chunk=2",
+      "east.glb?chunk=0",
+      "east.glb?chunk=1",
+      "east.glb?chunk=2",
+      "east.glb?chunk=3",
+      "east.glb?chunk=4",
+      "east.glb?chunk=5",
+      "east.glb?chunk=6"
+    ]
+  },
+  "完整缓存",
+  "校验失败",
+  "版本不兼容",
+  "新版就绪",
+  "完整缓存",
+  "内置湖区"
+]

@@ -10,12 +10,12 @@ test("loopback manifest, checksum, access and lifecycle", async (t) => {
   const url = "http://" + address + ":" + port;
   await assert.rejects(start(port), { code: "EADDRINUSE" });
   const m = await (await fetch(url + "/manifest.json")).json();
-  const data = await (await fetch(url + m.path)).arrayBuffer();
-  assert.equal(m.bytes, data.byteLength);
+  for(const f of m.files){const data=await (await fetch(url+"/"+f.name)).arrayBuffer();assert.equal(f.bytes,data.byteLength);
   assert.equal(
-    m.sha256,
+    f.sha,
     createHash("sha256").update(new Uint8Array(data)).digest("hex"),
   );
+  }
   assert.equal((await fetch(url + "/package.json")).status, 404);
   assert.equal(
     (

@@ -36,7 +36,7 @@ export function environment(w:World,renderer:T.WebGLRenderer){
  if(last>=0)ms+=(now-last)*Number(rate.value)
  last=now
  const level=+weather.value,wave=+waves.value*[.55,.85,1,1.6,.35][level],cover=[0,.36,.84,.93,.72][level]
- const stamp=[Math.floor(ms/30000),level,wave].join()
+ const stamp=[Math.floor(ms/30000),level,wave,w.material.water,w.material.distortion].join()
  if(stamp!==previous){
  previous=stamp;show()
  sun.fromArray(solar(ms,...w.g.map.origin))
@@ -53,8 +53,8 @@ export function environment(w:World,renderer:T.WebGLRenderer){
  fog.color.setHex(0xffe0b7).lerp(new T.Color(0xbddaf5),high).lerp(new T.Color(0xb3bec1),cover).multiplyScalar(.018+.982*day)
  const u=water.material.uniforms
  u.sunDirection.value.copy(sun);u.sunColor.value.copy(key.color).multiplyScalar(day*(1-cover))
- u.waterColor.value.setHex(0x286366).multiplyScalar(.09+.91*day)
- u.distortionScale.value=.45+wave*2.45
+ u.waterColor.value.set(w.material.water).multiplyScalar(.09+.91*day)
+ u.distortionScale.value=.45+wave*w.material.distortion
  const m=new Date(ms).getUTCMonth()
  const season=Math.floor(((m+1)%12)/3)
  trees.mat.color.setHex([0x958279,0xdfffad,0xffffff,0xff8e39][season])

@@ -39,7 +39,7 @@ async function log(report: object) {
   });
 }
 async function run() {
-  const { config, origin } = await source();
+  const { config, origin,sync } = await source();
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -109,7 +109,7 @@ async function run() {
   canvas.onlostpointercapture = () => (pointer = undefined);
   const fullscreen = desktop ? await getCurrentWindow().isFullscreen() : false;
   const meta = {
-    version: world.g.map.version,
+    version: config.config.version,pack:config.id,
     origin,
     gpu,
     fullscreen,
@@ -118,6 +118,7 @@ async function run() {
     height: canvas.height,
   };
   state.textContent = origin;
+  void world.details.then(()=>sync(world.apply)).catch(failure)
   const smoke = await log({ ...meta, event: "ready" });
   const experiment=desktop?await invoke<string>('experiment'):''
   const bench=experiment?benchmark(experiment,renderer,effects,log,()=>el("exit").click(),env.stress):null
@@ -137,7 +138,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M6",
+        "运行信息　/　V0.1",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",
@@ -148,7 +149,7 @@ async function run() {
         sampled = true;
         void log({
           ...meta,
-          event: "frame-sample",
+          event: "frame-sample",origin:state.textContent,
           fps,
           p95,
           drawCalls: renderer.info.render.calls,
