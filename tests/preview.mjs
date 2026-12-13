@@ -51,6 +51,12 @@ try {
   await page.waitForTimeout(1700);
   await page.screenshot({ path: "out/above.png" });
   assert.equal(await page.locator("#info").isVisible(), false);
+  if(process.argv.includes('--effects'))for(let i=0;i<4;i++){
+    await page.goto("http://127.0.0.1:1420/?fx="+i)
+    await page.getByText("本机服务 · 已校验").waitFor()
+    await page.waitForTimeout(900)
+    await page.screenshot({path:"out/effect-"+i+".png"})
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Preview rendered; served manifest, camera presets and Escape verified.",

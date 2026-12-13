@@ -22,3 +22,7 @@ M0 仅有三个观察镜位和静态示意地理布局。没有实测坐标、�
 本地工程以每个里程碑的 docs/STATUS.md 提交定位。运行 python tools/build-world/build.py 更新地形，再运行 python tools/build-world/check.py 和 pnpm.cmd test。开发环境 Python + Shapely 2.2.0。pnpm.cmd frontend 后 pnpm.cmd test:preview 输出 out/west.png、out/above.png。M0 技术样例保留在 e55485b。
 
 168 区共 12552 个地形三角形，1645 条内部分界边完全配对。相对源多边形的面积舍入差 −0.05582 平方米。临时将西岸一点向东移 2 米，重建 4 区，结果与全量生成逐字节相同。3-4-5 米验证、全图 11 米网格、水岸及桥面抽检通过。首版俯视能看到地形外边界，路段局部被地形遮挡。动态绕湖检查纳入 M2 路线。下一步先做西岸细节与性能试验。
+
+## M2 · 基于 c061cfc 的西岸试验
+
+pnpm.cmd build 后 node tests/bench.mjs effects，实机 WebView2 Arc 140V 1080p，四组每次预热两秒取五秒，依次全开、停反射更新、隐藏植被、关闭阴影。均约 60 FPS、P95 16.8 ms、零帧超过 50 ms。见 evidence/effects.json 的几何体、纹理、三角形计数，仅代表短测，显示刷新上限下无法排列成本。node tests/preview.mjs --effects 另存 out/effect-0 至 3，独立软件渲染。pnpm.cmd test 验证位置修正、删除冲突、失配保留和恢复。场景仍显程序化，拟真度未验收。保留全效果，下一步 M3 接入室外探索、桥面、建筑精修和绕湖路线。持续性能留给 M8。

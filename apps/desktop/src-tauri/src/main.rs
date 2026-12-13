@@ -21,9 +21,14 @@ fn diagnostic(app: tauri::AppHandle, report: serde_json::Value) -> Result<bool, 
     Ok(test)
 }
 
+#[tauri::command]
+fn experiment() -> String {
+    std::env::args().find(|a| matches!(a.as_str(),"--effects"|"--routes"|"--stress"|"--tour")).unwrap_or_default().trim_start_matches("--").into()
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![diagnostic])
+        .invoke_handler(tauri::generate_handler![diagnostic,experiment])
         .run(tauri::generate_context!())
         .expect("desktop runtime");
 }

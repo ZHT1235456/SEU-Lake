@@ -1,3 +1,4 @@
+import {benchmark} from "./routes"
 import * as T from "three";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -59,7 +60,18 @@ async function run() {
     gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
   const camera = new T.PerspectiveCamera(56, 1, 0.08, 3600);
-  const { scene, water } = await makeWorld(config);
+  const world=await makeWorld(config)
+ const {scene,water,trees,key}=world
+ renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+ const reflect=water.onBeforeRender
+ function effects(index:number){
+ water.onBeforeRender=index===1?()=>{}:reflect
+ trees.group.visible=index!==2
+ key.castShadow=index!==3
+ renderer.shadowMap.needsUpdate=true
+ }
+ const flags=new URLSearchParams(location.search)
+ effects(Number(flags.get('fx'))) 
   function resize() {
     const ratio = Math.min(
       devicePixelRatio,
@@ -137,7 +149,7 @@ async function run() {
   };
   const fullscreen = desktop ? await getCurrentWindow().isFullscreen() : false;
   const meta = {
-    version: config.version,
+    version: world.g.map.version,
     origin,
     gpu,
     fullscreen,
@@ -147,6 +159,8 @@ async function run() {
   };
   state.textContent = origin;
   const smoke = await log({ ...meta, event: "ready" });
+  const experiment=desktop?await invoke<string>('experiment'):''
+  const bench=experiment?benchmark(experiment,renderer,effects,log,()=>el("exit").click(),()=>{}):null
   let last = 0,
     sampled = false,
     tick = 0;
@@ -167,6 +181,8 @@ async function run() {
       camera.updateProjectionMatrix();
     }
     water.material.uniforms.time.value = now * 0.00046;
+    bench?.(now,camera)
+    trees.clock.value=now*.001
     renderer.render(scene, camera);
     if (last && tick > 12) times.push(now - last);
     last = now;
@@ -175,7 +191,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M1",
+        "运行信息　/　M2",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",

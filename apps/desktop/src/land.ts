@@ -80,6 +80,24 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     new T.MeshLambertMaterial({ color: 0xcabba7 }),
   );
   blocks.castShadow = blocks.receiveShadow = true;
+  const night={value:0}
+  blocks.material.onBeforeCompile=s=>{
+   s.uniforms.night=night
+   s.vertexShader='varying vec3 wall;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwall=position;')
+   s.fragmentShader='varying vec3 wall;uniform float night;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(abs(normal.y)<1.01 && abs((vec4(normal,0.)*viewMatrix).y)<.55){
+     vec2 grid=vec2((wall.x+wall.z)/1.65,(wall.y-2.4)/3.95);
+     vec2 pane=fract(grid);
+     float k=fract(sin(dot(floor(grid),vec2(13.41,51.2)))*1212.);
+     float glint=pow(max(0.,dot(normalize(vViewPosition),normal)),5.);
+     if(pane.y>.18&&pane.y<.9&&pane.x>.035&&pane.x<.965){
+       outgoingLight=mix(vec3(.035,.074,.089),vec3(.29,.45,.53),k*.38+glint*.38+pane.y*.2)*(1.-.92*night);
+       if(k>.55)outgoingLight+=night*vec3(1.,.59,.24)*k;
+       if(abs(pane.y-.68)<.018)outgoingLight*=.35;
+     }else if(pane.y<.09)outgoingLight*=.46;
+    }
+    #include <opaque_fragment>`)
+  }
   scene.add(blocks);
   const { put } = batch(
     scene,
@@ -123,5 +141,5 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
         );
   }
   for (const [x, z, y] of paths.piers) put(x, y * 0.5, z, 1, y, 1, 0x786e65);
-  return { surface, blocks };
+  return { surface, blocks,night };
 }
