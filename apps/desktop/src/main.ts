@@ -1,3 +1,4 @@
+import {environment} from './environment'
 import {explore} from "./explore"
 import {benchmark} from "./routes"
 import * as T from "three";
@@ -86,6 +87,7 @@ async function run() {
   }
   resize();
   window.addEventListener("resize", resize);
+ const env=environment(world,renderer)
  const nav=explore(world,camera,canvas,release)
   canvas.onpointerdown = (e) => {
     if (e.isPrimary) {
@@ -112,18 +114,15 @@ async function run() {
   state.textContent = origin;
   const smoke = await log({ ...meta, event: "ready" });
   const experiment=desktop?await invoke<string>('experiment'):''
-  const bench=experiment?benchmark(experiment,renderer,effects,log,()=>el("exit").click(),()=>{}):null
+  const bench=experiment?benchmark(experiment,renderer,effects,log,()=>el("exit").click(),env.stress):null
   let last = 0,
     sampled = false,
     tick = 0;
   const times: number[] = [];
   function frame(now: number) {
-    const active=nav.update(now,last?Math.min(.1,(now-last)/1000):0,1)
-    if (scene.fog instanceof T.FogExp2)
-      scene.fog.density = 0.0022 / (1 + camera.position.y * 0.008);
-    water.material.uniforms.time.value = now * 0.00046;
+    const active=nav.update(now,last?Math.min(.1,(now-last)/1000):0,env.update(now,camera))
     bench?.(now,camera)
-    trees.clock.value=now*.001
+
     renderer.render(scene, bench?camera:active);
     if (last && tick > 12) times.push(now - last);
     last = now;
@@ -132,7 +131,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M4",
+        "运行信息　/　M5",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",

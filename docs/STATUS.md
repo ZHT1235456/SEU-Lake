@@ -30,3 +30,7 @@ pnpm.cmd build 后 node tests/bench.mjs effects，实机 WebView2 Arc 140V 1080p
 ## M3 / M4 · 室外与演示艇联合集成
 
 Blender 5.1 用 --background --factory-startup --python tools/build-world/models.py 重建模型。pnpm.cmd test 逐段检查湖岸、两江北路桥、九曲桥，修复投影超出桥段导致的高度突跳。测试方池触岸、倒车、斜向滑动、桥墩、离艇减速，30/60/144 Hz 输入重放终点及航向完全一致。pnpm.cmd frontend 后 node tests/preview.mjs --tour 保存 out 中的漫游和艇载视图。依赖同一镜头与输入循环，两节点合并提交。西岸放艇仍为虚拟，碰撞为圆形包络，未模拟水动力，未逐处确认台阶与桥梁实景。下一步 M5 昼夜季节天气。
+
+## M5 · 独立环境时钟
+
+按 [NOAA 太阳位置近似公式](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) 计算 UTC+8 南京太阳方向，未校正折射。pnpm.cmd test 通过春分方向与冬夏至高度检查。pnpm.cmd frontend 后 node tests/preview.mjs --weather 生成 out/spring.png、autumn.png、winter.png、rain.png、fog.png。昼夜使用独立时钟，风浪仅影响渲染。季节为程序化色彩和枝叶密度，天气为人工选择。下一步 M6 本地编辑。

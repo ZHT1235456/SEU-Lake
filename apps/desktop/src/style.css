@@ -198,3 +198,10 @@ aside {
 button:active{transform:scale(.96)}
 @media(max-width:1100px){.help{display:none}}
 @media(max-width:760px){#tools{align-items:start;flex-direction:column}#intro{bottom:18vh}.switches button,#tools .switches button{padding:0 9px}}
+
+aside{white-space:normal;max-height:73vh;overflow:auto;z-index:4;min-width:258px}
+#info{white-space:pre-wrap}
+aside label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
+aside input,aside select{color-scheme:dark;font:inherit;accent-color:#99efd1}
+aside button,#climate,#edit{padding:0 15px}
+aside button,aside select{height:32px}

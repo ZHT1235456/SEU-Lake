@@ -24,7 +24,8 @@
         ><strong>SEU LAKE</strong><span>九龙湖 · 实验水域</span>
       </div>
       <div class="controls">
-        <button id="stats" aria-label="运行信息" title="运行信息 (I)">
+        <button id="climate">环境</button>
+<button id="stats" aria-label="运行信息" title="运行信息 (I)">
           <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
         </button>
         <button id="exit" aria-label="退出" title="退出">
@@ -32,7 +33,14 @@
         </button>
       </div>
     </header>
-    <aside hidden id="info"></aside>
+    <aside hidden id="environment">
+<strong>南京 · UTC+8</strong>　<span id="season"></span>　<output id="stamp"></output>
+<label>日期<input id="date" type="date" min="1900-01-01" max="2200-12-31"></label>
+<label>时刻<input type="range" id="hour" min="0" max="1439"></label>
+<label>时间<select id="rate"><option value="0">暂停</option><option value="1">正常</option><option value="60">60 倍</option><option value="600">600 倍</option><option value="3600">3600 倍</option></select><button id="today">此刻</button></label>
+<label>天气<select id="weather"><option value="0">晴</option><option value="1">多云</option><option value="2">阴</option><option value="3">雨</option><option value="4">雾</option></select></label>
+<label>风浪<input id="waves" type="range" min="0" max="2" step=".1" value="1"></label>
+</aside><aside hidden id="info"></aside>
     <div id="intro">
       <div class="eyebrow"><i></i> 虚拟实验　/　九龙湖</div>
       <h1 id="view">西岸远眺</h1>

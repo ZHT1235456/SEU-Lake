@@ -63,6 +63,17 @@ try {
    await page.selectOption('#film','2');await page.waitForTimeout(1300);await shot('orbit')
    await mode(4);await shot('back')
   }
+  if(process.argv.includes('--weather')){
+   await page.keyboard.press('1');await page.waitForTimeout(1100)
+   for(const [name,date,hour,weather] of [['spring','2026-04-11',510,0],['autumn','2026-10-11',510,1],['winter','2026-01-11',510,2],['rain','2026-06-11',1260,3],['fog','2026-07-11',870,4]]){
+    await page.click('#climate')
+    await page.fill('#date',date)
+    await page.locator('#hour').evaluate((e,value)=>{e.value=value;e.dispatchEvent(new Event('input'))},hour)
+    await page.selectOption('#weather',String(weather))
+    await page.click('#climate');await page.waitForTimeout(600)
+    await page.screenshot({path:'out/'+name+'.png'})
+   }
+  }
   if(process.argv.includes('--effects'))for(let i=0;i<4;i++){
     await page.goto("http://127.0.0.1:1420/?fx="+i)
     await page.getByText("本机服务 · 已校验").waitFor()

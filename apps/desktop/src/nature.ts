@@ -78,5 +78,5 @@ export function nature(scene:T.Scene,g:Ground,roads:Paths,surface:Parameters<typ
  }}}
  const grass=new T.BufferGeometry();grass.setAttribute('position',new T.Float32BufferAttribute(blades,3));grass.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  const meadow=new T.Mesh(grass,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));group.add(meadow)
- return {base,redraw,group,clock,leaves,trunks,mat,get active(){return active}}
+ return {meadow,base,redraw,group,clock,leaves,trunks,mat,get active(){return active}}
 }
