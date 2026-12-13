@@ -1,3 +1,4 @@
+import {explore} from "./explore"
 import {benchmark} from "./routes"
 import * as T from "three";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -85,52 +86,7 @@ async function run() {
   }
   resize();
   window.addEventListener("resize", resize);
-  const poses = [
-    {
-      name: "西岸远眺",
-      pos: new T.Vector3(-86, 3.25, 185),
-      pitch: -0.135,
-    },
-    { name: "贴水观澜", pos: new T.Vector3(-45, 0.8, 185), pitch: 0.035 },
-    { name: "湖区俯瞰", pos: new T.Vector3(10, 876, 174), pitch: -Math.PI / 2 },
-  ];
-  let selected = 0,
-    yaw = -Math.PI / 2,
-    pitch = poses[0].pitch,
-    fov = 56;
-  let from = poses[0].pos.clone(),
-    to = from.clone(),
-    since = -2000;
-  let oldPitch = pitch,
-    oldYaw = yaw;
-  camera.position.copy(from);
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-camera]");
-  function select(i: number) {
-    oldPitch = camera.rotation.x;
-    oldYaw = camera.rotation.y % (2 * Math.PI);
-    if (Math.abs(oldYaw) > Math.PI) oldYaw -= Math.sign(oldYaw) * 2 * Math.PI;
-    since = performance.now();
-    from = camera.position.clone();
-    to = poses[i].pos;
-    selected = i;
-    pitch = poses[i].pitch;
-    yaw = i === 2 ? 0 : -Math.PI / 2;
-    fov = 56;
-    el("view").textContent = poses[i].name;
-    buttons.forEach((btn, j) =>
-      btn.setAttribute("aria-pressed", String(i === j)),
-    );
-  }
-  buttons.forEach((btn, i) => (btn.onclick = () => select(i)));
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      release();
-      info.hidden = true;
-    }
-    if (e.code === "KeyR") select(selected);
-    if (e.code === "KeyI") el("stats").click();
-    if (["1", "2", "3"].includes(e.key)) select(Number(e.key) - 1);
-  });
+ const nav=explore(world,camera,canvas,release)
   canvas.onpointerdown = (e) => {
     if (e.isPrimary) {
       pointer = e.pointerId;
@@ -139,14 +95,10 @@ async function run() {
   };
   canvas.onpointermove = (e) => {
     if (pointer !== e.pointerId) return;
-    yaw -= e.movementX * 0.003;
-    pitch = T.MathUtils.clamp(pitch - e.movementY * 0.003, -1.52, 1.4);
+    nav.drag(e.movementX,e.movementY)
   };
   canvas.onpointerup = canvas.onpointercancel = release;
   canvas.onlostpointercapture = () => (pointer = undefined);
-  canvas.onwheel = (e) => {
-    fov = T.MathUtils.clamp(fov + e.deltaY * 0.035, 24, 85);
-  };
   const fullscreen = desktop ? await getCurrentWindow().isFullscreen() : false;
   const meta = {
     version: world.g.map.version,
@@ -166,24 +118,13 @@ async function run() {
     tick = 0;
   const times: number[] = [];
   function frame(now: number) {
-    const progress = T.MathUtils.smoothstep(now - since, 0, 1400);
-    camera.position.lerpVectors(from, to, progress);
-    camera.rotation.set(
-      T.MathUtils.lerp(oldPitch, pitch, progress),
-      T.MathUtils.lerp(oldYaw, yaw, progress),
-      0,
-      "YXZ",
-    );
+    const active=nav.update(now,last?Math.min(.1,(now-last)/1000):0,1)
     if (scene.fog instanceof T.FogExp2)
       scene.fog.density = 0.0022 / (1 + camera.position.y * 0.008);
-    if (camera.fov !== fov) {
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    }
     water.material.uniforms.time.value = now * 0.00046;
     bench?.(now,camera)
     trees.clock.value=now*.001
-    renderer.render(scene, camera);
+    renderer.render(scene, bench?camera:active);
     if (last && tick > 12) times.push(now - last);
     last = now;
     tick++;
@@ -191,7 +132,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M2",
+        "运行信息　/　M4",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",

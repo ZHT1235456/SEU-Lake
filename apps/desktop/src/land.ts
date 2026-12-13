@@ -104,6 +104,10 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     new T.BoxGeometry(),
     paths.strips.length * 4 + paths.piers.length,
   );
+  const paving:number[]=[],pavingColor:number[]=[]
+  const bulbs=batch(scene,new T.SphereGeometry(.22,6,5),paths.strips.length)
+  const lamp=bulbs.mesh.material
+  let n=0
   for (const { a, b, width, bridge, kind } of paths.strips) {
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
@@ -114,6 +118,25 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     const len = Math.hypot(dx, dz, dy),
       yaw = Math.atan2(dx, dz),
       pitch = -Math.asin(dy / len);
+    if(n++%16===0&&!bridge&&kind!=='steps'){
+     const X=x+Math.cos(yaw)*(width/2+.65),Z=z-Math.sin(yaw)*(width/2+.65),Y=g.height(X,Z)
+     if(Y>.4&&!g.building(X,Z)){
+      put(X,Y+1.65,Z,.09,3.3,.09,0x384449)
+      bulbs.put(X,Y+3.33,Z,1,.8,1,0xffedd2)
+     }
+    }
+    if(!bridge&&kind!=='steps'){
+      const count=Math.ceil(width/1.8)
+      const tint=new T.Color(kind==='footway'?0xb6a790:0x626367)
+      for(let i=0;i<count;i++){
+       for(const j of [0,2,1,1,2,3]){
+        const p=j>=2?b:a,k=width*((i+j%2)/count-.5)
+        const X=p[0]+Math.cos(yaw)*k,Z=p[1]-Math.sin(yaw)*k
+        paving.push(X,g.height(X,Z)+.056,Z);pavingColor.push(tint.r,tint.g,tint.b)
+       }
+      }
+      continue
+    }
     const h = bridge ? 0.32 : 0.11;
     put(
       x,
@@ -141,5 +164,10 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
         );
   }
   for (const [x, z, y] of paths.piers) put(x, y * 0.5, z, 1, y, 1, 0x786e65);
-  return { surface, blocks,night };
+  const road=new T.BufferGeometry()
+  road.setAttribute('position',new T.Float32BufferAttribute(paving,3))
+  road.setAttribute('color',new T.Float32BufferAttribute(pavingColor,3));road.computeVertexNormals()
+  const pavement=new T.Mesh(road,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+  pavement.receiveShadow=true;scene.add(pavement)
+  return { surface, blocks,night,lamp };
 }

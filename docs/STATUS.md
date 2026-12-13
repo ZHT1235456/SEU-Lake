@@ -26,3 +26,7 @@ M0 仅有三个观察镜位和静态示意地理布局。没有实测坐标、�
 ## M2 · 基于 c061cfc 的西岸试验
 
 pnpm.cmd build 后 node tests/bench.mjs effects，实机 WebView2 Arc 140V 1080p，四组每次预热两秒取五秒，依次全开、停反射更新、隐藏植被、关闭阴影。均约 60 FPS、P95 16.8 ms、零帧超过 50 ms。见 evidence/effects.json 的几何体、纹理、三角形计数，仅代表短测，显示刷新上限下无法排列成本。node tests/preview.mjs --effects 另存 out/effect-0 至 3，独立软件渲染。pnpm.cmd test 验证位置修正、删除冲突、失配保留和恢复。场景仍显程序化，拟真度未验收。保留全效果，下一步 M3 接入室外探索、桥面、建筑精修和绕湖路线。持续性能留给 M8。
+
+## M3 / M4 · 室外与演示艇联合集成
+
+Blender 5.1 用 --background --factory-startup --python tools/build-world/models.py 重建模型。pnpm.cmd test 逐段检查湖岸、两江北路桥、九曲桥，修复投影超出桥段导致的高度突跳。测试方池触岸、倒车、斜向滑动、桥墩、离艇减速，30/60/144 Hz 输入重放终点及航向完全一致。pnpm.cmd frontend 后 node tests/preview.mjs --tour 保存 out 中的漫游和艇载视图。依赖同一镜头与输入循环，两节点合并提交。西岸放艇仍为虚拟，碰撞为圆形包络，未模拟水动力，未逐处确认台阶与桥梁实景。下一步 M5 昼夜季节天气。

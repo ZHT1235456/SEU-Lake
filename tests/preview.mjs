@@ -51,6 +51,18 @@ try {
   await page.waitForTimeout(1700);
   await page.screenshot({ path: "out/above.png" });
   assert.equal(await page.locator("#info").isVisible(), false);
+  if(process.argv.includes('--tour')){
+   const mode=async n=>{await page.locator('[data-mode]').nth(n).click();await page.waitForTimeout(1200)}
+   const shot=async name=>page.screenshot({path:'out/'+name+'.png'})
+   await page.keyboard.press('1');await page.waitForTimeout(1100)
+   await mode(0);await shot('walk')
+   await page.locator('#launch').click();await page.waitForTimeout(1300)
+   await page.keyboard.down('w');await page.waitForTimeout(1400);await page.keyboard.up('w')
+   await shot('boat');await page.keyboard.press('v');await page.waitForTimeout(1200);await shot('aboard')
+   await mode(1);await mode(2);await mode(3)
+   await page.selectOption('#film','2');await page.waitForTimeout(1300);await shot('orbit')
+   await mode(4);await shot('back')
+  }
   if(process.argv.includes('--effects'))for(let i=0;i<4;i++){
     await page.goto("http://127.0.0.1:1420/?fx="+i)
     await page.getByText("本机服务 · 已校验").waitFor()

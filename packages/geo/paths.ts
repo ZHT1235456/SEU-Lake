@@ -15,7 +15,7 @@ export function paths(g: Ground) {
       const [ax, az] = p[i - 1],
         [bx, bz] = p[i],
         len = Math.hypot(bx - ax, bz - az);
-      const n = Math.ceil(len / (r.bridge ? 3 : r.kind === "steps" ? 0.4 : 2));
+      const n = Math.ceil(len / (r.kind === "steps" ? 0.4 : r.bridge ? 3 : 2));
       let prev: Point = [];
       for (let j = 0; j <= n; j++) {
         const t = j / n,
@@ -42,12 +42,15 @@ export function paths(g: Ground) {
       }
     }
   }
+  const steps=strips.filter(s=>s.kind==="steps");
   const bridges = strips.filter((s) => s.bridge);
   function deck(x: number, z: number) {
     let top = 0;
     for (const s of bridges) {
       const q = segment(x, z, s.a, s.b);
-      if (q.d <= s.width * 0.5)
+      const len=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])
+      const along=((x-s.a[0])*(s.b[0]-s.a[0])+(z-s.a[1])*(s.b[1]-s.a[1]))/len
+      if(q.d<=s.width*.5&&along>=-.045&&along<=len+.045)
         top = Math.max(top, s.a[2] + q.t * (s.b[2] - s.a[2]));
     }
     return top;
@@ -57,6 +60,10 @@ export function paths(g: Ground) {
       return null;
     const y = deck(x, z);
     if (!y && g.distance(x, z) < 0.4) return null;
+    for(const s of steps){
+      const q=segment(x,z,s.a,s.b)
+      if(q.d<=s.width/2&&q.t>0&&q.t<1)return (s.a[2]+s.b[2])/2
+    }
     return Math.max(g.height(x, z), y);
   }
   return { strips, bridges, piers, deck, walk };

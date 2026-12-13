@@ -47,3 +47,23 @@ test("west candidate, lake, eastern walls, north bridge and soil grid", () => {
     }
   assert.ok(count > 9000);
 });
+
+test('walkable main bridge centre lines and continuous ring signed distance',()=>{
+ const p=paths(g)
+ for(const s of p.bridges.filter(s=>['630436309','912640875'].includes(s.id))){
+ let last
+ for(let i=0;i<=20;i++){
+ const x=s.a[0]+(s.b[0]-s.a[0])*i/20,z=s.a[1]+(s.b[1]-s.a[1])*i/20
+ const y=p.walk(x,z)
+ assert.notEqual(y,null)
+ if(last!==undefined)assert.ok(Math.abs(y-last)<.46,[s.id,x,z,y,last].join())
+ last=y
+ }}
+ for(let j=0;j<g.lake.length;j++){
+ const a=g.lake[j],b=g.lake[(j+1)%g.lake.length]
+ for(let i=0;i<10;i++){
+ const x=a[0]+(b[0]-a[0])*i/10,z=a[1]+(b[1]-a[1])*i/10
+ assert.ok(Math.abs(g.distance(x,z))<.002)
+ if(!p.deck(x,z))assert.equal(p.walk(x,z),null)
+ }}
+})
