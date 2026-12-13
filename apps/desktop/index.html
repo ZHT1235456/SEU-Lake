@@ -25,7 +25,7 @@
       </div>
       <div class="controls">
         <button id="edit">编辑</button><button id="climate">环境</button>
-<button id="stats" aria-label="运行信息" title="运行信息 (I)">
+        <button id="stats" aria-label="运行信息" title="运行信息 (I)">
           <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
         </button>
         <button id="exit" aria-label="退出" title="退出">
@@ -34,22 +34,86 @@
       </div>
     </header>
     <aside hidden id="editor">
-<strong>选树修正</strong>　<span id="treeName"></span>
-<label>东向 m<input type="number" step=".5" id="east"></label>
-<label>南向 m<input type="number" step=".5" id="south"></label>
-<label>高度 m<input type="number" step=".5" id="height"></label>
-<label>叶色<select id="tone"><option value="0">嫩绿</option><option value="1">苔绿</option><option value="2">黄绿</option><option value="3">墨绿</option><option value="4">橄榄</option></select></label>
-<div class="grid"><button id="apply">保存修正</button><button id="remove">移除</button><button id="resetTree">还原此树</button><button id="westTree">西岸样树</button><button id="regen">重建 50 m</button><button id="restore">恢复备份</button><button id="import">导入</button><button id="export">导出</button></div>
-<input id="file" type="file" accept=".json" hidden><div id="revision"></div></aside>
-<dialog><form method="dialog"><p id="question"></p><div class="controls"><button value="accept">采用导入</button><button value="keep">保留本地</button><button value="cancel">取消导入</button></div></form></dialog>
-<aside hidden id="environment">
-<strong>南京 · UTC+8</strong>　<span id="season"></span>　<output id="stamp"></output>
-<label>日期<input id="date" type="date" min="1900-01-01" max="2200-12-31"></label>
-<label>时刻<input type="range" id="hour" min="0" max="1439"></label>
-<label>时间<select id="rate"><option value="0">暂停</option><option value="1">正常</option><option value="60">60 倍</option><option value="600">600 倍</option><option value="3600">3600 倍</option></select><button id="today">此刻</button></label>
-<label>天气<select id="weather"><option value="0">晴</option><option value="1">多云</option><option value="2">阴</option><option value="3">雨</option><option value="4">雾</option></select></label>
-<label>风浪<input id="waves" type="range" min="0" max="2" step=".1" value="1"></label>
-</aside><aside hidden id="info"></aside>
+      <strong>选树修正</strong>　<span id="treeName"></span>
+      <label>东向 m<input type="number" step=".5" id="east" /></label>
+      <label>南向 m<input type="number" step=".5" id="south" /></label>
+      <label>高度 m<input type="number" step=".5" id="height" /></label>
+      <label
+        >叶色<select id="tone">
+          <option value="0">嫩绿</option>
+          <option value="1">苔绿</option>
+          <option value="2">黄绿</option>
+          <option value="3">墨绿</option>
+          <option value="4">橄榄</option>
+        </select></label
+      >
+      <div class="grid">
+        <button id="apply">保存修正</button><button id="remove">移除</button
+        ><button id="resetTree">还原此树</button
+        ><button id="westTree">西岸样树</button
+        ><button id="regen">重建 50 m</button
+        ><button id="restore">恢复备份</button><button id="import">导入</button
+        ><button id="export">导出</button>
+      </div>
+      <input id="file" type="file" accept=".json" hidden />
+      <div id="revision"></div>
+<select aria-label="修正记录" id="history" hidden></select>
+<button hidden id="discard">撤销选中修正</button>
+    </aside>
+    <dialog>
+      <form method="dialog">
+        <p id="question"></p>
+        <div class="controls">
+          <button value="accept">采用导入</button
+          ><button value="keep">保留本地</button
+          ><button value="cancel">取消导入</button>
+        </div>
+      </form>
+    </dialog>
+    <aside hidden id="environment">
+      <strong>南京 · UTC+8</strong>　<span id="season"></span>　<output
+        id="stamp"
+      ></output>
+      <label
+        >画质<select id="quality">
+          <option value="0">节能 · 720p</option>
+          <option value="1" selected>精细 · 1080p</option>
+          <option value="2">超清 · 原生</option>
+        </select></label
+      >
+      <label
+        >帧率<select id="limit">
+          <option value="0">跟随屏幕</option>
+          <option value="30">30 FPS</option>
+        </select></label
+      >
+      <label
+        >日期<input id="date" type="date" min="1900-01-01" max="2200-12-31"
+      /></label>
+      <label>时刻<input type="range" id="hour" min="0" max="1439" /></label>
+      <label
+        >时间<select id="rate">
+          <option value="0">暂停</option>
+          <option value="1">正常</option>
+          <option value="60">60 倍</option>
+          <option value="600">600 倍</option>
+          <option value="3600">3600 倍</option></select
+        ><button id="today">此刻</button></label
+      >
+      <label
+        >天气<select id="weather">
+          <option value="0">晴</option>
+          <option value="1">多云</option>
+          <option value="2">阴</option>
+          <option value="3">雨</option>
+          <option value="4">雾</option>
+        </select></label
+      >
+      <label
+        >风浪<input id="waves" type="range" min="0" max="2" step=".1" value="1"
+      /></label>
+    </aside>
+    <aside hidden id="info"></aside>
     <div id="intro">
       <div class="eyebrow"><i></i> 虚拟实验　/　九龙湖</div>
       <h1 id="view">西岸远眺</h1>
@@ -59,6 +123,7 @@
       style="
         position: fixed;
         bottom: 4px;
+        z-index: 1;
         right: 24px;
         font: 10px Arial;
         color: white;
@@ -68,19 +133,31 @@
       © OpenStreetMap contributors · ODbL · openstreetmap.org/copyright
     </div>
     <section id="tools">
-<div class="switches" aria-label="漫游模式">
-<button data-mode>步行</button><button data-mode aria-pressed="true">飞行</button><button data-mode>俯视</button><button data-mode>电影</button><button data-mode>驾驶</button>
-</div>
-<select hidden id="film"><option value="0">西岸漫步</option><option value="1">贴水巡游</option><option value="2">高空绕湖</option></select>
-<div hidden id="drive"><span id="speed"></span><button id="aboard">艇载 / 跟随</button><button id="again">重新放艇</button></div>
-<button hidden id="launch">此处虚拟放艇</button></section>
-<footer>
+      <div class="switches" aria-label="漫游模式">
+        <button data-mode>步行</button
+        ><button data-mode aria-pressed="true">飞行</button
+        ><button data-mode>俯视</button><button data-mode>电影</button
+        ><button data-mode>驾驶</button>
+      </div>
+      <select hidden id="film">
+        <option value="0">西岸漫步</option>
+        <option value="1">贴水巡游</option>
+        <option value="2">高空绕湖</option>
+      </select>
+      <div hidden id="drive">
+        <span id="speed"></span><button id="aboard">艇载 / 跟随</button
+        ><button id="again">重新放艇</button>
+      </div>
+      <button hidden id="launch">此处虚拟放艇</button>
+    </section>
+    <footer>
       <div class="switches" aria-label="预设视角">
         <button data-camera="0" aria-pressed="true">西岸</button
         ><button data-camera="1" aria-pressed="false">贴水</button
-        ><button data-camera="2" aria-pressed="false">俯瞰</button><button data-camera="3">对岸</button>
+        ><button data-camera="2" aria-pressed="false">俯瞰</button
+        ><button data-camera="3">对岸</button>
       </div>
-      <div class="help">拖动环视　·　滚轮缩放　·　R 复位</div>
+      <div class="help">拖动环视　·　滚轮缩放　·　H 隐藏　·　R 复位</div>
       <div id="state" role="status">正在准备场景</div>
     </footer>
     <script type="module" src="/src/main.ts"></script>

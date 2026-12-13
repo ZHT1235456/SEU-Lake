@@ -1,0 +1,54 @@
+{
+  "version": "0.1.0",
+  "scene": "2026.12.2",
+  "package": "1add7f7a2712d8b27dc04077fdba9f82c406e54e6658e821d07216cf47f7a83b",
+  "files": {
+    "out/SEU-Lake.exe": {
+      "bytes": 9987584,
+      "sha256": "e7efb3cfb479ed2cb1458212ea2196854049c6d26405b176f6fdb81feb1c5b00"
+    },
+    "scenes/seu-lake/material.json": {
+      "bytes": 72,
+      "sha256": "09ee01eb821e6ea62638a8cc0db88971da550c3f91d94abcfce2707677c15b51"
+    },
+    "scenes/seu-lake/map.json": {
+      "bytes": 60721,
+      "sha256": "a32c8e3c6d1c0d19d3ae84a8f135a5df5c13b91a4e5cf841e1b7fd8ebbd896da"
+    },
+    "scenes/seu-lake/terrain.bin": {
+      "bytes": 301248,
+      "sha256": "c4af782818bc537a87b4031f149adff9c11774c295acd05089593c969192539e"
+    },
+    "scenes/seu-lake/launch.glb": {
+      "bytes": 281976,
+      "sha256": "a7bb41f82d32ccd973cb267e9ec4a4d78f23c07da2c57952f064986ade08edfc"
+    },
+    "scenes/seu-lake/east.glb": {
+      "bytes": 834008,
+      "sha256": "985ce9f9f9b06d6c08ddfed959d7e76e82e220d2e7c40d213c1f03b1a75a0c8b"
+    },
+    "assets/source/osm.json": {
+      "bytes": 83908,
+      "sha256": "76e17358549ccd887b8a5db5c81c4f6ad2a07f2cde143278baddec28dc953526"
+    },
+    "pnpm-lock.yaml": {
+      "bytes": 28800,
+      "sha256": "0278958a4cde4c69301d56cf2e5c0d8c0490128bb57705cacbb9b10a13e9a250"
+    },
+    "apps/desktop/src-tauri/Cargo.lock": {
+      "bytes": 103233,
+      "sha256": "2fa0624717cdb5d690b0203725708138fa796f579393b1ba4f51c649ad366d59"
+    }
+  },
+  "display": [
+    1920,
+    1080
+  ],
+  "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frames": 32284,
+  "slow": 25,
+  "maxP95": 16.90000000000873,
+  "maxP99": 34.30000000000291,
+  "longest": 167.5,
+  "lockedSlow": 0
+}

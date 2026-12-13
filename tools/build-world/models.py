@@ -35,6 +35,13 @@ def box(name,p,size,m,bevel=.012,angle=0):
         b.width=bevel
         b.segments=3
 def export(name):
+    # Optional editable sources, kept separate from generated runtime assets.
+    import sys
+    if '--sources' in sys.argv:
+        output=root.parents[1]/'out'/'blender'
+        output.mkdir(parents=True,exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(output/(name+'.blend')),copy=True,compress=True)
+        return
     # Collapse by material while retaining the common scene origin.
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.convert(target='MESH')
@@ -84,11 +91,11 @@ for a,b in [((57.262,147.909),(58.048,173.236)),((72.928,173.236),(94.46,219.608
     angle=atan2(-dz,dx)
     def wall(t,depth,h,w,d,thick,m):
         box('screen',(a[0]+dx*t-dz/length*depth,-a[1]-dz*t-dx/length*depth,h),(w,d,thick),m,.025,angle)
-    for y in [6.4,10.35,14.3,18.25,22.2,26.25]:
+    for y in [6.4,10.35,14.3]:
         wall(.5,.23,y,length+.54,.92,.26,stone)
     wall(.5,1.5,6.3,length+.6,3.5,.32,bronze)
     for j in range(round(length/3)+1):
         t=j/round(length/3)
-        wall(t,.2,16.4,.24,.76,20,bronze)
+        wall(t,.2,10.4,.24,.76,8,bronze)
         wall(t,2.6,4.1,.32,.32,4.3,stone)
 export('east')

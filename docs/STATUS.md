@@ -1,5 +1,9 @@
 # 开发交接 · 2026-12-13
 
+**M8 内部交付。** 程序 0.1.0，资源包 2026.12.2。当前提交用 `git log -1 --oneline -- docs/STATUS.md` 定位。下方依次保留早期记录。M3 与 M4 共同提交，其余按节点提交。双击 out/SEU-Lake.exe，或按 [README](../README.md) 重建。完整结果见 [分项验收](ACCEPTANCE.md)、[版本清单](evidence/release.json) 与 [恢复流程](WORKFLOW.md)。
+
+## 历史记录
+
 **M0 已完成。** 当前里程碑提交可用 `git log -1 --oneline -- docs/STATUS.md` 定位。Windows x64，程序版本 0.1.0-m0，场景 m0.1。内部开发，未发布。可直接启动 out/SEU-Lake.exe。
 
 ## 已验证
@@ -42,3 +46,9 @@ pnpm.cmd frontend 后 node tests/preview.mjs --editor 验证样树改高、半�
 ## M7 · 内部场景包 2026.12.1
 
 pnpm.cmd build、pnpm.cmd test:desktop 通过独立目录在线校验及离线缓存启动。node tests/recovery.mjs 与 node tests/recovery.mjs --dev 覆盖首次离线、下载中断、续传、校验失败、版本不兼容、旧版保留、清缓存保留树位修改、视觉刷新与空间重载提示。见 evidence/desktop.json、recovery.json、hot.json。首次 terrain.bin 第 2 块中断，重新加载后从该块开始。node tests/bench.mjs stress 三段短测见 evidence/stress.json。服务仅回环，校验用于传输完整性。离线内置基底比等待网络多占用约 1.6 MB 原始资源。下一步 M8 正式构建长测与交付。
+
+## M8 · 联调验收
+
+最终的 pnpm.cmd test、pnpm.cmd build、pnpm.cmd test:desktop、node tests/tour.mjs 和 node tests/bench.mjs 的 routes、water、locked、stress、effects 五种测试见 evidence。重新运行 node tests/preview.mjs --editor --tour --weather --effects，生成 out 画面对照。node tools/report.mjs 将实机数据和截图汇入 out/SEU-Lake-report.html，node tests/report.mjs 验证。out/blender 有可编辑工程，生成方式见 WORKFLOW.md。
+
+初版长测在高系统负载下失败，详见 routes-initial.json。简化植被后完整复跑九段通过 P95 初筛，第一轮贴水有 25 帧超过 50 ms。锁定 30 FPS 短测未见超过 50 ms 的帧。保留 Vite 大包提示和 Blender 5.1 材质 API 弃用提示。还需提高植被、坡岸与立面的实景可信度，补地理检核点与西岸实证。内部软件节点结束，未授权对外发布。下一阶段研究从获准的样例日志和只读实验回放着手，实测资料与视觉提升独立推进。

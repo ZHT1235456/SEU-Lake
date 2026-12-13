@@ -56,7 +56,9 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
       .lerp(soil, Math.min(1, s))
       .lerp(grass, T.MathUtils.smoothstep(s, 1.3, 4))
       .multiplyScalar(
-        0.86 + 0.13 * Math.cos(x * 0.42 + z * 0.33) + 0.1 * Math.sin(z * 0.22),
+        0.91 +
+          0.09 * Math.cos(x * 0.117 + z * 0.073) +
+          0.06 * Math.sin(z * 0.061 + x * 0.032),
       )
       .toArray(colors, i * 3);
   });
@@ -68,23 +70,60 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
   );
   surface.receiveShadow = true;
   scene.add(surface);
-  const walls = g.map.buildings.map((b) => {
-    const shape = new T.Shape(b.points.map(([x, z]) => new T.Vector2(x, -z)));
-    return new T.ExtrudeGeometry(shape, {
-      depth: b.height + 2.4,
-      bevelEnabled: false,
-    }).rotateX(-Math.PI / 2);
-  });
+  // Slice the western mass into lower terraces while preserving the mapped footprint.
+  function clip(p: number[][], limit: number, sign: number) {
+    const result: number[][] = [];
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i],
+        b = p[(i + 1) % p.length],
+        u = sign * (a[0] - limit),
+        v = sign * (b[0] - limit);
+      if (u >= 0) result.push(a);
+      if (u * v < 0) result.push([limit, a[1] + ((b[1] - a[1]) * u) / (u - v)]);
+    }
+    return result;
+  }
+  const walls = g.map.buildings
+    .flatMap((b) =>
+      b.id !== "1056927538"
+        ? [b]
+        : [
+            [50, 97, 12],
+            [97, 123, 16],
+            [123, 149, 20],
+            [149, 210, 24],
+          ].map(([lo, hi, height]) => ({
+            ...b,
+            points: clip(clip(b.points, lo, 1), hi, -1),
+            height,
+          })),
+    )
+    .map((b) => {
+      const shape = new T.Shape(b.points.map(([x, z]) => new T.Vector2(x, -z)));
+      return new T.ExtrudeGeometry(shape, {
+        depth: b.height + 2.4,
+        bevelEnabled: false,
+      }).rotateX(-Math.PI / 2);
+    });
   const blocks = new T.Mesh(
     mergeGeometries(walls),
     new T.MeshLambertMaterial({ color: 0xcabba7 }),
   );
   blocks.castShadow = blocks.receiveShadow = true;
-  const night={value:0}
-  blocks.material.onBeforeCompile=s=>{
-   s.uniforms.night=night
-   s.vertexShader='varying vec3 wall;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwall=position;')
-   s.fragmentShader='varying vec3 wall;uniform float night;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  const night = { value: 0 };
+  blocks.material.onBeforeCompile = (s) => {
+    s.uniforms.night = night;
+    s.vertexShader =
+      "varying vec3 wall;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nwall=position;",
+      );
+    s.fragmentShader =
+      "varying vec3 wall;uniform float night;\n" +
+      s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
     if(abs(normal.y)<1.01 && abs((vec4(normal,0.)*viewMatrix).y)<.55){
      vec2 grid=vec2((wall.x+wall.z)/1.65,(wall.y-2.4)/3.95);
      vec2 pane=fract(grid);
@@ -96,18 +135,24 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
        if(abs(pane.y-.68)<.018)outgoingLight*=.35;
      }else if(pane.y<.09)outgoingLight*=.46;
     }
-    #include <opaque_fragment>`)
-  }
+    #include <opaque_fragment>`,
+      );
+  };
   scene.add(blocks);
   const { put } = batch(
     scene,
     new T.BoxGeometry(),
     paths.strips.length * 4 + paths.piers.length,
   );
-  const paving:number[]=[],pavingColor:number[]=[]
-  const bulbs=batch(scene,new T.SphereGeometry(.22,6,5),paths.strips.length)
-  const lamp=bulbs.mesh.material
-  let n=0
+  const paving: number[] = [],
+    pavingColor: number[] = [];
+  const bulbs = batch(
+    scene,
+    new T.SphereGeometry(0.22, 6, 5),
+    paths.strips.length,
+  );
+  const lamp = bulbs.mesh.material;
+  let n = 0;
   for (const { a, b, width, bridge, kind } of paths.strips) {
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
@@ -118,24 +163,29 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     const len = Math.hypot(dx, dz, dy),
       yaw = Math.atan2(dx, dz),
       pitch = -Math.asin(dy / len);
-    if(n++%16===0&&!bridge&&kind!=='steps'){
-     const X=x+Math.cos(yaw)*(width/2+.65),Z=z-Math.sin(yaw)*(width/2+.65),Y=g.height(X,Z)
-     if(Y>.4&&!g.building(X,Z)){
-      put(X,Y+1.65,Z,.09,3.3,.09,0x384449)
-      bulbs.put(X,Y+3.33,Z,1,.8,1,0xffedd2)
-     }
-    }
-    if(!bridge&&kind!=='steps'){
-      const count=Math.ceil(width/1.8)
-      const tint=new T.Color(kind==='footway'?0xb6a790:0x626367)
-      for(let i=0;i<count;i++){
-       for(const j of [0,2,1,1,2,3]){
-        const p=j>=2?b:a,k=width*((i+j%2)/count-.5)
-        const X=p[0]+Math.cos(yaw)*k,Z=p[1]-Math.sin(yaw)*k
-        paving.push(X,g.height(X,Z)+.056,Z);pavingColor.push(tint.r,tint.g,tint.b)
-       }
+    if (n++ % 16 === 0 && !bridge && kind !== "steps") {
+      const X = x + Math.cos(yaw) * (width / 2 + 0.65),
+        Z = z - Math.sin(yaw) * (width / 2 + 0.65),
+        Y = g.height(X, Z);
+      if (Y > 0.4 && !g.building(X, Z)) {
+        put(X, Y + 1.65, Z, 0.09, 3.3, 0.09, 0x384449);
+        bulbs.put(X, Y + 3.33, Z, 1, 0.8, 1, 0xffedd2);
       }
-      continue
+    }
+    if (!bridge && kind !== "steps") {
+      const count = Math.ceil(width / 1.8);
+      const tint = new T.Color(kind === "footway" ? 0xb6a790 : 0x626367);
+      for (let i = 0; i < count; i++) {
+        for (const j of [0, 2, 1, 1, 2, 3]) {
+          const p = j >= 2 ? b : a,
+            k = width * ((i + (j % 2)) / count - 0.5);
+          const X = p[0] + Math.cos(yaw) * k,
+            Z = p[1] - Math.sin(yaw) * k;
+          paving.push(X, g.height(X, Z) + 0.056, Z);
+          pavingColor.push(tint.r, tint.g, tint.b);
+        }
+      }
+      continue;
     }
     const h = bridge ? 0.32 : 0.11;
     put(
@@ -164,10 +214,15 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
         );
   }
   for (const [x, z, y] of paths.piers) put(x, y * 0.5, z, 1, y, 1, 0x786e65);
-  const road=new T.BufferGeometry()
-  road.setAttribute('position',new T.Float32BufferAttribute(paving,3))
-  road.setAttribute('color',new T.Float32BufferAttribute(pavingColor,3));road.computeVertexNormals()
-  const pavement=new T.Mesh(road,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
-  pavement.receiveShadow=true;scene.add(pavement)
-  return { surface, blocks,night,lamp };
+  const road = new T.BufferGeometry();
+  road.setAttribute("position", new T.Float32BufferAttribute(paving, 3));
+  road.setAttribute("color", new T.Float32BufferAttribute(pavingColor, 3));
+  road.computeVertexNormals();
+  const pavement = new T.Mesh(
+    road,
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
+  pavement.receiveShadow = true;
+  scene.add(pavement);
+  return { surface, blocks, night, lamp };
 }

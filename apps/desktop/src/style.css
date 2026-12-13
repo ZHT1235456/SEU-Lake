@@ -189,26 +189,194 @@ aside {
   }
 }
 
-[hidden]{display:none!important}
-#tools{position:fixed;left:3.3vw;top:calc(4vh + 58px);display:flex;gap:12px;align-items:center;z-index:1}
-#drive{display:flex;align-items:center;gap:8px}
-#speed{font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
-#drive button,#launch,select{padding:0 14px;height:38px;border-radius:25px;background:#102b39ca;color:white;border:1px solid #ffffff44;font:inherit}
-#tools .switches button{padding:0 15px}
-button:active{transform:scale(.96)}
-@media(max-width:1100px){.help{display:none}}
-@media(max-width:760px){#tools{align-items:start;flex-direction:column}#intro{bottom:18vh}.switches button,#tools .switches button{padding:0 9px}}
+[hidden] {
+  display: none !important;
+}
+#tools {
+  position: fixed;
+  left: 3.3vw;
+  top: calc(4vh + 58px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 1;
+}
+#drive {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#speed {
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+#drive button,
+#launch,
+select {
+  padding: 0 14px;
+  height: 38px;
+  border-radius: 25px;
+  background: #102b39ca;
+  color: white;
+  border: 1px solid #ffffff44;
+  font: inherit;
+}
+#tools .switches button {
+  padding: 0 15px;
+}
+button:active {
+  transform: scale(0.96);
+}
+@media (max-width: 1100px) {
+  .help {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #tools {
+    align-items: start;
+    flex-direction: column;
+  }
+  #intro {
+    bottom: 18vh;
+  }
+  .switches button,
+  #tools .switches button {
+    padding: 0 9px;
+  }
+}
 
-aside{white-space:normal;max-height:73vh;overflow:auto;z-index:4;min-width:258px}
-#info{white-space:pre-wrap}
-aside label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
-aside input,aside select{color-scheme:dark;font:inherit;accent-color:#99efd1}
-aside button,#climate,#edit{padding:0 15px}
-aside button,aside select{height:32px}
+aside {
+  white-space: normal;
+  max-height: 73vh;
+  overflow: auto;
+  z-index: 4;
+  min-width: 258px;
+}
+#info {
+  white-space: pre-wrap;
+}
+aside label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+aside input,
+aside select {
+  color-scheme: dark;
+  font: inherit;
+  accent-color: #99efd1;
+}
+aside button,
+#climate,
+#edit {
+  padding: 0 15px;
+}
+aside button,
+aside select {
+  height: 32px;
+}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}
-#editor input{width:130px}
-#revision{max-width:240px;color:#a7f6dc}
-dialog{background:#0e2938;color:white;border:1px solid #ffffff40;border-radius:16px;padding:20px}
-dialog::backdrop{background:#051a2877}
-dialog button{padding:0 18px}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 14px 0;
+}
+#editor input {
+  width: 130px;
+}
+#revision {
+  max-width: 240px;
+  color: #a7f6dc;
+}
+dialog {
+  background: #0e2938;
+  color: white;
+  border: 1px solid #ffffff40;
+  border-radius: 16px;
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #051a2877;
+}
+dialog button {
+  padding: 0 18px;
+}
+
+#history,
+#discard {
+  width: 100%;
+  margin-top: 8px;
+  max-width: 230px;
+}
+
+#map-key {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#map-key button {
+  pointer-events: auto;
+  position: absolute;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 4px 9px;
+  height: auto;
+  background: #102e32de;
+}
+#map-key .west {
+  transform: translate(-100%, -50%);
+}
+#map-key .east {
+  transform: translateY(-50%);
+}
+#map-key .vessel {
+  transform: translate(-50%, 6px);
+  color: #ffd096;
+  background: #392713;
+}
+#map-key .west::after,
+#map-key .east::before {
+  position: absolute;
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #aaffdd;
+  top: calc(50% - 4px);
+}
+#map-key .west::after {
+  right: -3px;
+}
+#map-key .east::before {
+  left: -3px;
+}
+#map-key span {
+  position: absolute;
+  right: 3.3vw;
+  bottom: 16vh;
+  border-bottom: 2px solid white;
+  padding-bottom: 5px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px black;
+}
+.clean #intro,
+.clean footer,
+.clean .brand,
+.clean #tools,
+.clean #map-key,
+.clean header button:not(#exit),
+.clean aside {
+  display: none;
+}
+.clean header {
+  justify-content: flex-end;
+}
+.clean::after {
+  display: none;
+}

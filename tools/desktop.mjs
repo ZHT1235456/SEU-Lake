@@ -23,7 +23,7 @@ try {
         host: "127.0.0.1",
         port: 1420,
         strictPort: true,
-        watch:{ignored:["**/scenes/seu-lake/**"]},
+        watch: { ignored: ["**/scenes/seu-lake/**"] },
         fs: { allow: [process.cwd()] },
       },
     });

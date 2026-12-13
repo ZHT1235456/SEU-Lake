@@ -44,10 +44,9 @@ async function smoke(withServer) {
     assert.equal(report.glError, 0);
     assert.equal(report.shadersOK, true);
     assert.ok(report.drawCalls > 0 && report.triangles > 0 && report.fps > 0);
-    assert.equal(
-      report.origin,
-      withServer ? "本机服务 · 已校验" : "完整缓存 · 离线",
-    );
+    if (withServer)
+      assert.match(report.origin, /本机服务 · 已校验|新版就绪|空间更新/);
+    else assert.equal(report.origin, "完整缓存 · 离线");
     results.push(report);
   } finally {
     clearTimeout(timer);
@@ -60,7 +59,12 @@ try {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));
 }
+await copyFile("out/SEU-Lake.exe", file);
 await smoke(false);
+assert.equal(
+  results[1].version,
+  JSON.parse(await readFile("scenes/seu-lake/material.json", "utf8")).version,
+);
 await unlink(file);
 await rmdir(target);
 await mkdir("docs/evidence", { recursive: true });

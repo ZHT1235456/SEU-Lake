@@ -49,55 +49,107 @@ try {
   assert.equal(await page.locator("h1").innerText(), "贴水观澜");
   await page.getByRole("button", { name: "俯瞰" }).click();
   await page.waitForTimeout(1700);
+  await page.locator("#map-key .west").first().waitFor();
   await page.screenshot({ path: "out/above.png" });
+  await page.keyboard.press("h");
+  assert.equal(await page.locator("#tools").isVisible(), false);
+  await page.keyboard.press("h");
   assert.equal(await page.locator("#info").isVisible(), false);
-  if(process.argv.includes('--tour')){
-   const mode=async n=>{await page.locator('[data-mode]').nth(n).click();await page.waitForTimeout(1200)}
-   const shot=async name=>page.screenshot({path:'out/'+name+'.png'})
-   await page.keyboard.press('1');await page.waitForTimeout(1100)
-   await mode(0);await shot('walk')
-   await page.locator('#launch').click();await page.waitForTimeout(1300)
-   await page.keyboard.down('w');await page.waitForTimeout(1400);await page.keyboard.up('w')
-   await shot('boat');await page.keyboard.press('v');await page.waitForTimeout(1200);await shot('aboard')
-   await mode(1);await mode(2);await mode(3)
-   await page.selectOption('#film','2');await page.waitForTimeout(1300);await shot('orbit')
-   await mode(4);await shot('back')
+  if (process.argv.includes("--tour")) {
+    const mode = async (n) => {
+      await page.locator("[data-mode]").nth(n).click();
+      await page.waitForTimeout(1200);
+    };
+    const shot = async (name) =>
+      page.screenshot({ path: "out/" + name + ".png" });
+    await page.keyboard.press("1");
+    await page.waitForTimeout(1100);
+    await mode(0);
+    await shot("walk");
+    await page.locator("#launch").click();
+    await page.waitForTimeout(1300);
+    await page.keyboard.down("w");
+    await page.waitForTimeout(1400);
+    await page.keyboard.up("w");
+    await shot("boat");
+    await page.keyboard.press("v");
+    await page.waitForTimeout(1200);
+    await shot("aboard");
+    await mode(1);
+    await mode(2);
+    await mode(3);
+    await page.selectOption("#film", "2");
+    await page.waitForTimeout(1300);
+    await shot("orbit");
+    await mode(4);
+    await shot("back");
   }
-  if(process.argv.includes('--editor')){
-    await page.click('#edit')
-    const input=page.locator('#height')
-    await input.fill('12');await page.click('#apply');await page.click('#regen')
-    assert.equal(Number(await input.inputValue()),12)
-    const download=page.waitForEvent('download');await page.click('#export')
-    const path=await (await download).path()
-    await input.fill('11');await page.click('#apply')
-    await page.setInputFiles('#file',path);await page.click('[value=cancel]')
-    assert.equal(Number(await input.inputValue()),11)
-    await page.setInputFiles('#file',path);await page.click('[value=accept]');await page.click('[value=accept]')
-    await page.waitForFunction(()=>Number(document.querySelector('#height').value)===12,null,{timeout:5000})
-    assert.equal(Number(await input.inputValue()),12)
-    await page.click('#restore');assert.equal(Number(await input.inputValue()),11)
-    await page.reload();await page.getByText('本机服务 · 已校验').waitFor()
-    await page.click('#edit');assert.equal(Number(await input.inputValue()),11)
-    await page.click('#resetTree');await page.click('#edit')
+  if (process.argv.includes("--editor")) {
+    await page.click("#edit");
+    const input = page.locator("#height");
+    await input.fill("12");
+    await page.click("#apply");
+    await page.click("#regen");
+    assert.equal(Number(await input.inputValue()), 12);
+    const download = page.waitForEvent("download");
+    await page.click("#export");
+    const path = await (await download).path();
+    await input.fill("11");
+    await page.click("#apply");
+    await page.setInputFiles("#file", path);
+    await page.click("[value=cancel]");
+    assert.equal(Number(await input.inputValue()), 11);
+    await page.setInputFiles("#file", path);
+    await page.click("[value=accept]");
+    await page.click("[value=accept]");
+    await page.waitForFunction(
+      () => Number(document.querySelector("#height").value) === 12,
+      null,
+      { timeout: 5000 },
+    );
+    assert.equal(Number(await input.inputValue()), 12);
+    await page.click("#restore");
+    assert.equal(Number(await input.inputValue()), 11);
+    await page.reload();
+    await page.getByText("本机服务 · 已校验").waitFor();
+    await page.click("#edit");
+    assert.equal(Number(await input.inputValue()), 11);
+    await page.click("#remove");
+    assert.match(await page.locator("#history").innerText(), /已移除/);
+    await page.click("#discard");
+    assert.equal(await page.locator("#history").isVisible(), false);
+    await page.click("#resetTree");
+    await page.click("#edit");
   }
-  if(process.argv.includes('--weather')){
-   await page.keyboard.press('1');await page.waitForTimeout(1100)
-   for(const [name,date,hour,weather] of [['spring','2026-04-11',510,0],['autumn','2026-10-11',510,1],['winter','2026-01-11',510,2],['rain','2026-06-11',1260,3],['fog','2026-07-11',870,4]]){
-    await page.click('#climate')
-    await page.fill('#date',date)
-    await page.locator('#hour').evaluate((e,value)=>{e.value=value;e.dispatchEvent(new Event('input'))},hour)
-    await page.selectOption('#weather',String(weather))
-    await page.click('#climate');await page.waitForTimeout(600)
-    await page.screenshot({path:'out/'+name+'.png'})
-   }
+  if (process.argv.includes("--weather")) {
+    await page.keyboard.press("1");
+    await page.waitForTimeout(1100);
+    for (const [name, date, hour, weather] of [
+      ["spring", "2026-04-11", 510, 0],
+      ["autumn", "2026-10-11", 510, 1],
+      ["winter", "2026-01-11", 510, 2],
+      ["rain", "2026-06-11", 1260, 3],
+      ["fog", "2026-07-11", 870, 4],
+    ]) {
+      await page.click("#climate");
+      await page.fill("#date", date);
+      await page.locator("#hour").evaluate((e, value) => {
+        e.value = value;
+        e.dispatchEvent(new Event("input"));
+      }, hour);
+      await page.selectOption("#weather", String(weather));
+      await page.click("#climate");
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: "out/" + name + ".png" });
+    }
   }
-  if(process.argv.includes('--effects'))for(let i=0;i<4;i++){
-    await page.goto("http://127.0.0.1:1420/?fx="+i)
-    await page.getByText("本机服务 · 已校验").waitFor()
-    await page.waitForTimeout(900)
-    await page.screenshot({path:"out/effect-"+i+".png"})
-  }
+  if (process.argv.includes("--effects"))
+    for (let i = 0; i < 4; i++) {
+      await page.goto("http://127.0.0.1:1420/?fx=" + i);
+      await page.getByText("本机服务 · 已校验").waitFor();
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: "out/effect-" + i + ".png" });
+    }
   assert.deepEqual(errors, []);
   console.log(
     "Preview rendered; served manifest, camera presets and Escape verified.",
