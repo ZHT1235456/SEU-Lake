@@ -1,3 +1,4 @@
+import {editor} from './editor'
 import {environment} from './environment'
 import {explore} from "./explore"
 import {benchmark} from "./routes"
@@ -89,7 +90,12 @@ async function run() {
   window.addEventListener("resize", resize);
  const env=environment(world,renderer)
  const nav=explore(world,camera,canvas,release)
+  const edits=editor(world,renderer)
+  let output:T.Camera=camera
+  window.addEventListener('keydown',e=>{if(e.key==="Escape"){edits?.hide();el('environment').hidden=true}})
+  for(const name of ['stats','climate'])el(name).addEventListener('click',()=>{edits?.hide();if(name==='stats')el('environment').hidden=true})
   canvas.onpointerdown = (e) => {
+    if(edits?.pick(e,output))return
     if (e.isPrimary) {
       pointer = e.pointerId;
       canvas.setPointerCapture(pointer);
@@ -123,7 +129,7 @@ async function run() {
     const active=nav.update(now,last?Math.min(.1,(now-last)/1000):0,env.update(now,camera))
     bench?.(now,camera)
 
-    renderer.render(scene, bench?camera:active);
+    output=bench?camera:active;renderer.render(scene,output);
     if (last && tick > 12) times.push(now - last);
     last = now;
     tick++;
@@ -131,7 +137,7 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　M5",
+        "运行信息　/　M6",
         origin,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",

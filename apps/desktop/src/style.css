@@ -205,3 +205,10 @@ aside label{display:flex;gap:10px;align-items:center;justify-content:space-betwe
 aside input,aside select{color-scheme:dark;font:inherit;accent-color:#99efd1}
 aside button,#climate,#edit{padding:0 15px}
 aside button,aside select{height:32px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}
+#editor input{width:130px}
+#revision{max-width:240px;color:#a7f6dc}
+dialog{background:#0e2938;color:white;border:1px solid #ffffff40;border-radius:16px;padding:20px}
+dialog::backdrop{background:#051a2877}
+dialog button{padding:0 18px}

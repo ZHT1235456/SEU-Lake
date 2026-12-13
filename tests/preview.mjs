@@ -63,6 +63,24 @@ try {
    await page.selectOption('#film','2');await page.waitForTimeout(1300);await shot('orbit')
    await mode(4);await shot('back')
   }
+  if(process.argv.includes('--editor')){
+    await page.click('#edit')
+    const input=page.locator('#height')
+    await input.fill('12');await page.click('#apply');await page.click('#regen')
+    assert.equal(Number(await input.inputValue()),12)
+    const download=page.waitForEvent('download');await page.click('#export')
+    const path=await (await download).path()
+    await input.fill('11');await page.click('#apply')
+    await page.setInputFiles('#file',path);await page.click('[value=cancel]')
+    assert.equal(Number(await input.inputValue()),11)
+    await page.setInputFiles('#file',path);await page.click('[value=accept]');await page.click('[value=accept]')
+    await page.waitForFunction(()=>Number(document.querySelector('#height').value)===12,null,{timeout:5000})
+    assert.equal(Number(await input.inputValue()),12)
+    await page.click('#restore');assert.equal(Number(await input.inputValue()),11)
+    await page.reload();await page.getByText('本机服务 · 已校验').waitFor()
+    await page.click('#edit');assert.equal(Number(await input.inputValue()),11)
+    await page.click('#resetTree');await page.click('#edit')
+  }
   if(process.argv.includes('--weather')){
    await page.keyboard.press('1');await page.waitForTimeout(1100)
    for(const [name,date,hour,weather] of [['spring','2026-04-11',510,0],['autumn','2026-10-11',510,1],['winter','2026-01-11',510,2],['rain','2026-06-11',1260,3],['fog','2026-07-11',870,4]]){

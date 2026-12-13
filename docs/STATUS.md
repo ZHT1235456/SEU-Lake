@@ -34,3 +34,7 @@ Blender 5.1 用 --background --factory-startup --python tools/build-world/models
 ## M5 · 独立环境时钟
 
 按 [NOAA 太阳位置近似公式](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) 计算 UTC+8 南京太阳方向，未校正折射。pnpm.cmd test 通过春分方向与冬夏至高度检查。pnpm.cmd frontend 后 node tests/preview.mjs --weather 生成 out/spring.png、autumn.png、winter.png、rain.png、fog.png。昼夜使用独立时钟，风浪仅影响渲染。季节为程序化色彩和枝叶密度，天气为人工选择。下一步 M6 本地编辑。
+
+## M6 · 本地植被修正
+
+pnpm.cmd frontend 后 node tests/preview.mjs --editor 验证样树改高、半径 50 米重建、下载 JSON、冲突取消、确认覆盖、恢复备份、刷新保留和还原。pnpm.cmd test 验证不同属性合并和失配。个人修改存于当前 WebView 来源的 localStorage，独立于场景缓存。仅树木开放编辑，地形与建筑源修改使用离线管线。正式数据不会自动接收个人修改。下一步 M7 分块场景缓存。

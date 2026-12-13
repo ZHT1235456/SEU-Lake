@@ -2,7 +2,7 @@ import {segment,type Ground} from './index.ts'
 import type {Paths} from './paths.ts'
 export type Tree={id:string,position:number[],scale:number,tone:number}
 export function rng(n:number){return ()=> (n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296}
-export function grove(g:Ground,roads:Paths){
+export function grove(g:Ground,roads:Paths,center?:number[]){
  const byCell=new Map<string,Paths['strips']>()
  for(const s of roads.strips){
  const x=Math.floor(s.a[0]/32),z=Math.floor(s.a[1]/32)
@@ -19,6 +19,7 @@ export function grove(g:Ground,roads:Paths){
  for(let i=-43;i<43;i++)for(let j=-35;j<64;j++){
  const r=rng(Math.imul(i,73856093)^Math.imul(j,19349663))
  const x=(i+r())*13,z=(j+r())*13
+ if(center&&Math.hypot(x-center[0],z-center[1])>=50)continue
  const d=g.distance(x,z)
  if(d<2||d>320||r()>(d<28?.89:.46+.26*Math.sin(i*.48+j*.24)))continue
  if(x> -100&&x<42&&z>174&&z<196)continue
