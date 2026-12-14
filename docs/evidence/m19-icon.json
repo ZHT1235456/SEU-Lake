@@ -1,0 +1,12 @@
+{
+  "sizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    256
+  ],
+  "embeddedInExe": true,
+  "transparentFractionAt128": 0.7794189453125
+}

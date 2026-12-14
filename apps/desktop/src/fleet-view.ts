@@ -2,6 +2,7 @@ import * as T from "three";
 import { formation, sampleHz } from "../../../packages/vessel/formation";
 import {
   trackSeconds,
+  propEffort,
   trackHz,
   type TrackSample,
 } from "../../../packages/geo/motion";
@@ -54,7 +55,8 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
     return boats.map((_, i) => {
       const path: TrackSample[] = [];
       for (let j = 0; j < trackHz * trackSeconds; j++) {
-        const k = review - (j * sampleHz) / trackHz;
+        const tick = Math.floor(sim.frames[review].t * trackHz + 1e-7) - j;
+        const k = Math.min(review, (tick * sampleHz) / trackHz);
         if (k < 0) break;
         const a = sim.frames[Math.floor(k)].boats[i],
           b = sim.frames[Math.ceil(k)].boats[i];
@@ -65,6 +67,8 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
           a.z + (b.z - a.z) * f,
           -T.MathUtils.degToRad(a.heading + dh * f),
           a.speed + (b.speed - a.speed) * f,
+          propEffort(a) + (propEffort(b) - propEffort(a)) * f,
+          tick,
         ]);
       }
       return path;
@@ -89,7 +93,14 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
         if (step % (60 / trackHz) !== 0) return;
         states.forEach((s, i) => {
           const line = tracks[i];
-          line.unshift([s.x, s.z, s.yaw, Math.hypot(s.u, s.v)]);
+          line.unshift([
+            s.x,
+            s.z,
+            s.yaw,
+            Math.hypot(s.u, s.v),
+            propEffort(s),
+            step / (60 / trackHz),
+          ]);
           if (line.length > trackSeconds * trackHz) line.pop();
         });
       });
@@ -109,7 +120,10 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
         time * 1000,
         wave,
         past
-          ? { tracks: replayTracks(), age: 0 }
+          ? {
+              tracks: replayTracks(),
+              age: time - Math.floor(time * trackHz + 1e-7) / trackHz,
+            }
           : { tracks, age: sim.trackAge },
       );
       wakeTick = next;
@@ -140,22 +154,18 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
       orbit + (view === 2 ? 0 : poses[view === 1 ? selection : 0].yaw);
     const distance =
       zoom *
-      (view === 1 ? 5.8 : view === 2 ? 19 : 16) *
-      Math.max(1, 1.22 / (aspect * (1 - reserved)));
+      (view === 1 ? 4.5 : view === 2 ? 17 : 16) *
+      Math.max(1, (view === 1 ? 0.78 : 1.035) / (aspect * (1 - reserved)));
     offset
       .setFromSphericalCoords(distance, Math.PI * 0.5 - tilt, azimuth)
       .add(focus);
     camera.position.lerp(offset, k);
     camera.lookAt(focus);
-    // Project the formation in the unobscured portion of the 3D view.
-    camera.setViewOffset(
-      1000 * aspect,
-      1000,
-      reserved * 0.5 * 1000 * aspect,
-      0,
-      1000 * aspect,
-      1000,
-    );
+    // Equal side panels leave the optical axis centred on the group.
+    if (camera.aspect !== aspect) {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
     camera.updateMatrixWorld();
     init = false;
     return camera;

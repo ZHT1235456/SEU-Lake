@@ -8,9 +8,7 @@
     <div class="switches">
       <button id="pause-fleet" title="暂停或继续 (空格)">暂停</button>
       <button id="reset-fleet" aria-label="重新开始" title="从当前队形重新开始">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 10a8 8 0 1 1 1.7 8M4 4v6h6" />
-        </svg>
+        重置
       </button>
     </div>
   </div>
@@ -20,57 +18,116 @@
     <output id="review-time" for="fleet-time"></output>
     <button id="return-now">回到末帧</button>
   </div>
-  <section id="fleet-panel" aria-label="编队监控">
+  <section id="mission-panel" class="fleet-side" aria-label="航线任务">
     <div class="fleet-title">
-      <strong>编队监控</strong><span id="sim-status">静水仿真</span
-      ><time id="fleet-clock">00:00.0</time>
+      <strong>航线任务</strong><span id="sim-status">静水仿真</span>
+      <time id="fleet-clock">00:00.0</time>
+    </div>
+    <div class="route-head">
+      <span><b>A</b> 南湾</span><span id="phase"></span
+      ><span><b>B</b> 桥南</span>
     </div>
     <div id="track-panel">
       <svg
         id="fleet-chart"
-        aria-label="最近两分钟的五艇对地航迹"
-        viewBox="0 0 172 172"
+        role="img"
+        aria-label="主湖岸线、参考航段及五艇实走的仿真轨迹，北向上"
+        viewBox="-176 128 264 264"
       >
         <defs>
           <pattern
             id="track-grid"
             patternUnits="userSpaceOnUse"
-            width="20"
-            height="20"
-            x="6"
-            y="6"
+            width="25"
+            height="25"
           >
-            <path
-              d="M0 20V0H20"
-              fill="none"
-              stroke="#ccdbd4"
-              stroke-width="1"
-            />
+            <path d="M0 25V0H25" fill="none" stroke="#466e7833" />
           </pattern>
         </defs>
-        <rect width="172" height="172" fill="url(#track-grid)" />
-        <circle
-          cx="86"
-          cy="86"
-          r="52"
-          stroke="#76998c"
-          stroke-dasharray="3 3"
-          fill="none"
+        <path
+          id="track-water"
+          fill="#afcfd6"
+          stroke="#799fa3"
+          stroke-width="1.2"
         />
-        <path d="M86 82v8m-4-4h8M9 154v3h20v-3" stroke="#46675a" fill="none" />
-        <path d="M15 6l-4 11 4-3 4 3z" fill="#374f40" />
-        <g font-size="9" fill="#374f40">
-          <text x="11" y="26">N</text>
-          <text x="9" y="168">10 m</text>
+        <rect
+          x="-176"
+          y="128"
+          width="264"
+          height="264"
+          fill="url(#track-grid)"
+        />
+        <path
+          id="course-line"
+          stroke="#2c5766"
+          stroke-dasharray="4 4"
+          stroke-width="1.4"
+        />
+        <g id="track-points"></g>
+        <g fill="#344e42" font-size="10">
+          <text x="-161" y="148">北</text>
+          <path
+            d="M-160 366v4h50v-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+          <text x="-160" y="383">50 m</text>
+          <text x="73" y="383" text-anchor="end">岸线示意</text>
         </g>
         <g id="track-paths"></g>
+        <g transform="translate(-126 203)">
+          <rect
+            x="-43"
+            y="-49"
+            width="86"
+            height="99"
+            rx="7"
+            fill="#f8fff6dd"
+            stroke="#637f6b46"
+          />
+          <g fill="#344e42" font-size="9">
+            <text x="0" y="-37" text-anchor="middle">队位放大图</text>
+            <path
+              d="M-31 2h62M0-29v62"
+              fill="none"
+              stroke="#547c6960"
+              stroke-dasharray="2 2"
+            />
+            <path d="M-34 38v3h10v-3" stroke="currentColor" fill="none" />
+            <text x="-21" y="44">2 m</text>
+            <text x="36" y="44" text-anchor="end">圈为目标</text>
+          </g>
+          <g id="slot-points"></g>
+        </g>
       </svg>
-      <div id="fleet-summary">
-        <div id="formation-state"></div>
-        <div>平均航速<br /><b id="mean-sog"></b> m/s</div>
-        <div>最小艇心距<br /><b id="min-spacing"></b> m</div>
-        <div>最大跟踪误差<br /><b id="max-error"></b> m</div>
+    </div>
+    <div class="mission-progress">
+      <div class="plot-heading">
+        <strong>航程进度</strong><span id="route-percent"></span>
       </div>
+      <progress
+        id="route-progress"
+        aria-label="编队中心沿航线的进度"
+        max="1"
+        value="0"
+      ></progress>
+      <div class="route-caption">
+        <span id="route-length"></span><span id="remaining"></span>
+      </div>
+    </div>
+    <div class="fleet-title formation-data">
+      <strong>编队状态</strong><span id="formation-state"></span>
+    </div>
+    <div id="fleet-summary">
+      <div>平均航速<b id="mean-sog"></b> m/s</div>
+      <div>最小艇心距<b id="min-spacing"></b> m</div>
+      <div>最大跟踪误差<b id="max-error"></b> m</div>
+    </div>
+  </section>
+  <section id="fleet-panel" class="fleet-side" aria-label="编队监控">
+    <div class="fleet-title">
+      <strong>艇队遥测</strong><span id="selection-name"></span>
     </div>
     <div class="columns metrics">
       <span>艇号</span><span>速度 m/s</span><span>航向 °</span
@@ -109,8 +166,8 @@
       </div>
     </div>
     <div class="fleet-export">
-      <span>仿真采样 10 Hz · 最近 120 秒</span>
-      <button id="save-fleet" title="导出五艇的仿真数据">导出 CSV ↓</button>
+      <span>全航程仿真数据 · 10 Hz</span>
+      <button id="save-fleet" title="导出五艇的仿真数据">导出 CSV</button>
     </div>
   </section>
 </div>

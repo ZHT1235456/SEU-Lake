@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   course,
+  progress,
   patterns,
   sampleHz,
   exportTracks,
@@ -45,7 +46,7 @@ function graph(metric: "speed" | "error", scale: number) {
         return (
           '<path d="M28 ' +
           y +
-          'H355" stroke="#d9e3db"/><text x="22" y="' +
+          'H355" stroke="#47695835"/><text x="22" y="' +
           (y + 3) +
           '" text-anchor="end">' +
           Number((scale * f).toFixed(2)) +
@@ -107,24 +108,42 @@ export function monitor(
     document.querySelectorAll<HTMLButtonElement>("#viewpoint button");
   const speed = graph("speed", 3),
     error = graph("error", 0.6);
+  const pos = ({ x, z }: { x: number; z: number }) =>
+    x.toFixed(2) + " " + z.toFixed(2);
+  $("track-water").setAttribute(
+    "d",
+    "M" + world.g.lake.map((p) => p.join(" ")).join("L") + "Z",
+  );
+  $("course-line").setAttribute("d", "M" + pos(course.a) + "L" + pos(course.b));
+  $("track-points").innerHTML = [course.a, course.b]
+    .map(
+      (pt, i) =>
+        `<g transform="translate(${pos(pt)})">
+       <circle r="4.5" fill="#3f6b2d" stroke="white" stroke-width="1.5"/>
+       <text x="12" y="4" fill="#26453a" font-weight="bold" font-size="12">${i ? "B" : "A"}</text>
+     </g>`,
+    )
+    .join("");
+  $("route-length").textContent = "全程 " + course.length.toFixed(1) + " m";
   const traces = $("track-paths");
   traces.innerHTML =
     polyline() +
-    palette
-      .map(
-        (c) =>
-          '<polygon points="0,-5 3.4,4 0,2.6 -3.4,4" fill="' +
-          c +
-          '" stroke="white" stroke-width=".8"/>',
-      )
-      .join("");
-  const paths = traces.querySelectorAll("path"),
-    arrows = traces.querySelectorAll("polygon");
+    '<circle r="3.2" fill="#2a5133" stroke="white" stroke-width="1.1"/>';
+  const paths = traces.querySelectorAll("path");
+  const slots = $("slot-points");
+  slots.innerHTML = palette
+    .map(
+      (c) =>
+        `<g stroke="${c}"><circle r="4.4" fill="none" stroke-width="1.1"/>
+       <circle r="2.6" fill="${c}" stroke="white" stroke-width=".6"/></g>`,
+    )
+    .join("");
   function select(i: number) {
     if (!fleet) return;
     fleet.selected = i;
     last = undefined;
     panel.style.setProperty("--detail", palette[i]);
+    $("selection-name").textContent = "USV " + ids[i];
     list.forEach((b, k) => {
       pressed(b, k === i);
       pressed(tags[k], k === i);
@@ -161,9 +180,23 @@ export function monitor(
     timeline.value = String(index < 0 ? end : index);
     $("review-time").textContent =
       index < 0 ? "末帧" : ((index - end) / sampleHz).toFixed(1) + " s";
+    $("review-strip").hidden = !f.paused;
+    $("pause-fleet").textContent = f.sim.done
+      ? "重航"
+      : f.paused
+        ? "继续"
+        : "暂停";
     $("sim-status").textContent =
-      index >= 0 ? "仿真回看" : f.paused ? "仿真暂停" : "静水仿真";
-    choices.forEach((b) => (b.disabled = index >= 0));
+      index >= 0
+        ? "仿真回看"
+        : f.sim.done
+          ? "仿真完成"
+          : f.paused
+            ? "仿真暂停"
+            : "静水仿真";
+    choices.forEach(
+      (b) => (b.disabled = index >= 0 || f.sim.time >= course.latestChange),
+    );
   };
   timeline.oninput = () => review(+timeline.value);
   $("return-now").onclick = () => review(-1);
@@ -173,9 +206,8 @@ export function monitor(
   };
   $("pause-fleet").onclick = () => {
     const f = fleet!;
+    if (f.sim.done) f.reset();
     f.paused = !f.paused;
-    $("pause-fleet").textContent = f.paused ? "继续" : "暂停";
-    $("review-strip").hidden = !f.paused;
     review(-1);
     $("sim-status").dataset.paused = String(f.paused);
   };
@@ -191,7 +223,10 @@ export function monitor(
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   };
   function size() {
-    margin = innerWidth - panel.getBoundingClientRect().left;
+    margin =
+      !active || innerWidth <= 700
+        ? 0
+        : innerWidth - panel.getBoundingClientRect().left;
   }
   window.addEventListener("resize", size);
   function toggle() {
@@ -199,7 +234,7 @@ export function monitor(
     closeOthers();
     active = !active;
     document.body.classList.toggle("monitoring", active);
-    open.textContent = active ? "返回漫游" : "编队";
+    open.textContent = active ? "返回水域" : "上位机";
     open.blur();
     open.title = active ? "退出监控，保留仿真进度 (Esc)" : "五艇编队与监控";
     pressed(open, active);
@@ -237,7 +272,33 @@ export function monitor(
     const pattern = f.review >= 0 ? frame.pattern : f.sim.pattern,
       blend = f.review >= 0 ? frame.blend : f.sim.blend;
     views.forEach((btn, i) => pressed(btn, f.view === i));
-    choices.forEach((btn, i) => pressed(btn, patterns[i] === pattern));
+    choices.forEach((btn, i) => {
+      pressed(btn, patterns[i] === pattern);
+      btn.disabled = f.review >= 0 || f.sim.time >= course.latestChange;
+      btn.title =
+        f.review >= 0
+          ? "回到末帧后切换队形"
+          : btn.disabled
+            ? "已进入接近终点阶段，重置后可变队"
+            : patterns[i];
+    });
+    const ratio = progress(frame);
+    ($("route-progress") as HTMLProgressElement).value = ratio;
+    $("route-percent").textContent = (ratio * 100).toFixed(1) + "%";
+    $("remaining").textContent =
+      "剩余 " + ((1 - ratio) * course.length).toFixed(1) + " m";
+    $("phase").textContent =
+      t >= course.stop
+        ? "已抵达"
+        : t >= course.duration
+          ? "稳停"
+          : t >= course.duration - course.ramp
+            ? "减速"
+            : t < course.ramp
+              ? "起航"
+              : blend < 1
+                ? "变队"
+                : "巡航";
     $("formation-state").textContent =
       pattern +
       (blend < 1 ? " · 变队 " + Math.floor(100 * blend) + "%" : " · 5 艘");
@@ -261,15 +322,19 @@ export function monitor(
     $("fleet-turn").textContent = b.r.toFixed(2);
     const history =
       f.review >= 0 ? f.sim.frames.slice(0, f.review + 1) : f.sim.frames;
+    const cx = boats.reduce((sum, v) => sum + v.x, 0) / boats.length;
+    const cz = boats.reduce((sum, v) => sum + v.z, 0) / boats.length;
+    traces.lastElementChild!.setAttribute(
+      "transform",
+      `translate(${cx} ${cz})`,
+    );
+    const local = (p: { x: number; z: number }) =>
+      `translate(${5 * (p.x - cx)} ${2 + 5 * (p.z - cz)})`;
     boats.forEach((s, i) => {
       const fields = list[i].children;
       fields[1].textContent = s.speed.toFixed(2);
       fields[2].textContent = s.heading.toFixed(1);
       fields[3].textContent = s.error.toFixed(3);
-      const pos = (p: { x: number; z: number }) =>
-        (86 + (p.x - course.x) * 2).toFixed(2) +
-        " " +
-        (86 + (p.z - course.z) * 2).toFixed(2);
       paths[i].setAttribute(
         "d",
         history
@@ -280,9 +345,12 @@ export function monitor(
           pos(s),
       );
       paths[i].setAttribute("opacity", i === f.selected ? "1" : ".64");
-      arrows[i].setAttribute(
-        "transform",
-        "translate(" + pos(s) + ") rotate(" + s.heading + ")",
+      const slot = slots.children[i];
+      slot.firstElementChild!.setAttribute("transform", local(s.target));
+      slot.lastElementChild!.setAttribute("transform", local(s));
+      slot.lastElementChild!.setAttribute(
+        "r",
+        i === f.selected ? "3.4" : "2.5",
       );
     });
     speed(history, f.selected);
@@ -292,13 +360,17 @@ export function monitor(
   function update(dt: number, wave: number) {
     const f = fleet!,
       hidden = document.body.classList.contains("clean");
-    if (!hidden && !margin) size();
+    if (!hidden && !margin && innerWidth > 700) size();
     const cam = f.update(
       dt,
       wave,
       innerWidth / innerHeight,
-      hidden ? 0 : Math.min(0.55, margin / innerWidth),
+      hidden ? 0 : Math.min(0.74, (2 * margin) / innerWidth),
     );
+    if (f.sim.done && !f.paused) {
+      f.paused = true;
+      review(-1);
+    }
     if (hidden) return cam;
     const frame = f.sim.frames.at(f.review)!;
     if (last !== frame) {
@@ -313,9 +385,9 @@ export function monitor(
         y = ((1 - point.y) * innerHeight) / 2;
       tag.hidden =
         Math.abs(point.z) > 1 ||
-        x < 15 ||
+        x < margin + 16 ||
         x > innerWidth - margin - 16 ||
-        y < 45 ||
+        y < 92 ||
         y > innerHeight;
       tag.style.transform =
         "translate(" +

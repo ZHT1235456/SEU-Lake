@@ -1,3 +1,4 @@
+import { campusShell, campusFinish } from "./campus";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Ground } from "../../../packages/geo";
@@ -115,6 +116,7 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     }
     return result;
   }
+  const roofs: number[] = [];
   const walls = g.map.buildings
     .flatMap((b) =>
       b.id !== "1056927538"
@@ -130,61 +132,23 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
             height,
           })),
     )
-    .map((b) => {
-      const shape = new T.Shape(b.points.map(([x, z]) => new T.Vector2(x, -z)));
-      return new T.ExtrudeGeometry(shape, {
-        depth: b.height + 2.4,
-        bevelEnabled: false,
-      }).rotateX(-Math.PI / 2);
-    });
+    .map((b) => campusShell(b, roofs));
+  const slate = new T.BufferGeometry();
+  slate.setAttribute("position", new T.Float32BufferAttribute(roofs, 3));
+  slate.computeVertexNormals();
+  const caps = new T.Mesh(
+    slate,
+    new T.MeshLambertMaterial({ color: 0x697483, side: T.DoubleSide }),
+  );
+  caps.castShadow = caps.receiveShadow = true;
+  scene.add(caps);
   const blocks = new T.Mesh(
     mergeGeometries(walls),
-    new T.MeshLambertMaterial({ color: 0xcabba7 }),
+    new T.MeshLambertMaterial({ color: 0xe0d9cd }),
   );
   blocks.castShadow = blocks.receiveShadow = true;
   const night = { value: 0 };
-  blocks.material.onBeforeCompile = (s) => {
-    s.uniforms.night = night;
-    s.vertexShader =
-      "varying vec3 wall;\n" +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nwall=position;",
-      );
-    s.fragmentShader =
-      `varying vec3 wall;
-     uniform float night;
-     // Integrate repeating strips over the pixel footprint. A distant
-     // mullion converges to its average coverage instead of blinking.
-     float cycleArea(float x,float a,float b){
-       return floor(x)*(b-a)+clamp(fract(x)-a,0.,b-a);
-     }
-     float coverage(float x,float w,float a,float b){
-       return clamp((cycleArea(x+.5*w,a,b)-cycleArea(x-.5*w,a,b))/w,0.,1.);
-     }
-     ` +
-      s.fragmentShader.replace(
-        "#include <opaque_fragment>",
-        `
-    vec2 grid=vec2((wall.x+wall.z)/1.65,(wall.y-2.4)/3.95);
-    vec2 width=max(1.35*fwidth(grid),vec2(.001));
-    if(abs((vec4(normal,0.)*viewMatrix).y)<.55){
-     vec2 pane=fract(grid);
-     float area=coverage(grid.x,width.x,.035,.965)*coverage(grid.y,width.y,.18,.9);
-     float wallBand=coverage(grid.y,width.y,0.,.09);
-     float rail=coverage(grid.y,width.y,.662,.698);
-     float k=fract(sin(dot(floor(grid),vec2(13.41,51.2)))*1212.);
-     float detail=1.-smoothstep(.12,.82,max(width.x,width.y));
-     vec2 edgeDist=min(pane,1.-pane)/width;
-     float variation=detail*smoothstep(0.,.52,min(edgeDist.x,edgeDist.y));
-     float glint=pow(clamp(dot(normalize(vViewPosition),normal),0.,1.),5.);
-     vec3 glass=mix(vec3(.035,.074,.089),vec3(.29,.45,.53),mix(.5,k,variation)*.38+glint*.38+mix(.54,pane.y,variation)*.2)*(1.-.92*night);
-     glass+=night*vec3(1.,.59,.24)*mix(.34875,k*step(.55,k),variation);
-     outgoingLight=mix(outgoingLight*(1.-.54*wallBand),glass*(1.-.65*rail),area);
-    }
-    #include <opaque_fragment>`,
-      );
-  };
+  campusFinish(blocks.material, night);
   scene.add(blocks);
   const { put } = batch(
     scene,

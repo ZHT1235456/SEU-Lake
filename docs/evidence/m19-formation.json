@@ -1,0 +1,83 @@
+{
+  "source": "synthetic 5-vessel formation, still water, 10 Hz",
+  "course": {
+    "a": {
+      "x": -54,
+      "z": 359
+    },
+    "b": {
+      "x": -34,
+      "z": 166
+    },
+    "length": 194.0335022618517,
+    "speed": 1.53,
+    "ramp": 5,
+    "duration": 131.81928252408608,
+    "stop": 138,
+    "latestChange": 113.81928252408608
+  },
+  "results": [
+    {
+      "pattern": "楔形",
+      "endSeconds": 16,
+      "minSpacingM": 3.55709,
+      "minShoreM": 32.49122,
+      "peakErrorM": 0.23814,
+      "peakSog": 1.64292
+    },
+    {
+      "pattern": "横队",
+      "endSeconds": 32,
+      "minSpacingM": 2.55,
+      "minShoreM": 36.19813,
+      "peakErrorM": 0.06097,
+      "peakSog": 1.76655
+    },
+    {
+      "pattern": "纵队",
+      "endSeconds": 48,
+      "minSpacingM": 1.77177,
+      "minShoreM": 35.32552,
+      "peakErrorM": 0.26263,
+      "peakSog": 2.11385
+    },
+    {
+      "pattern": "楔形",
+      "endSeconds": 64,
+      "minSpacingM": 2.16912,
+      "minShoreM": 38.20743,
+      "peakErrorM": 0.21217,
+      "peakSog": 1.97481
+    },
+    {
+      "pattern": "纵队",
+      "endSeconds": 80,
+      "minSpacingM": 2.19633,
+      "minShoreM": 42.15825,
+      "peakErrorM": 0.23738,
+      "peakSog": 1.78942
+    },
+    {
+      "pattern": "横队",
+      "endSeconds": 96,
+      "minSpacingM": 1.75078,
+      "minShoreM": 31.19909,
+      "peakErrorM": 0.21631,
+      "peakSog": 2.20029
+    },
+    {
+      "pattern": "楔形",
+      "endSeconds": 112,
+      "minSpacingM": 2.55029,
+      "minShoreM": 25.47392,
+      "peakErrorM": 0.05983,
+      "peakSog": 1.88485
+    }
+  ],
+  "finalLegMinShoreM": 22.41783,
+  "endProgress": 1,
+  "maxArrivalSpeed": 0.002529416806388271,
+  "maxArrivalError": 0.0033151809389504136,
+  "exportFrames": 1381,
+  "sha256": "e7d03d85ca7378d1f7de2cfa7e892113638a8685b837e2782304da7c6d1ab480"
+}

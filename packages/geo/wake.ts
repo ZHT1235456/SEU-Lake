@@ -5,20 +5,34 @@ import { trackHz, trackSeconds, type TrackSample } from "./motion.ts";
 export const spacing = 0.05,
   resolution = 600;
 const scale = 1 / spacing;
-// A narrow leading ridge and two weaker crests behind it. Sample the same
-// profile for every source instead of evaluating exponentials per pixel.
+// Short packets of progressively closer crests. Keep the radial profile
+// identical in the CPU reference and the instanced render pass.
+export const folds = [
+  [0, 0.056, 0.58],
+  [0.244, 0.052, 0.94],
+  [0.453, 0.052, 0.83],
+  [0.635, 0.048, 0.59],
+  [0.793, 0.046, 0.31],
+];
 const crest = Float32Array.from({ length: 1024 }, (_, i) => {
-  const s = (i / 1024) * 1.1 - 0.18;
-  return (
-    Math.exp(-((s / 0.063) ** 2)) +
-    0.66 * Math.exp(-(((s - 0.31) / 0.092) ** 2)) +
-    0.33 * Math.exp(-(((s - 0.66) / 0.12) ** 2))
+  const d = (i / 1024) * 1.1 - 0.18;
+  return folds.reduce(
+    (h, [offset, w, gain]) => h + gain * Math.exp(-(((d - offset) / w) ** 2)),
+    0,
   );
 });
 export function wakeField(length: number, width: number) {
   const data = new Uint8Array(resolution * resolution * 4);
   // R is the wave height, G the aerated prop wash, B the darker disturbed water.
-  function ring(x: number, y: number, r: number, amplitude: number) {
+  function ring(
+    x: number,
+    y: number,
+    r: number,
+    amplitude: number,
+    aftX: number,
+    aftZ: number,
+    bias: number,
+  ) {
     const outer = r + 0.18 * scale,
       inner = Math.max(0, r - 0.92 * scale);
     const end = Math.min(resolution - 1, Math.floor(y + outer));
@@ -33,7 +47,12 @@ export function wakeField(length: number, width: number) {
           col = skip;
           if (col > last) break;
         }
-        const d = r - Math.sqrt((col - x) ** 2 + dy2);
+        const distance = Math.sqrt((col - x) ** 2 + dy2);
+        const d = r - distance;
+        const behind =
+          ((col - x) * aftX + (row - y) * aftZ) / Math.max(0.001, distance);
+        const envelope =
+          1 - bias + bias * Math.max(0, 1 - 2.45 * (behind - 0.53) ** 2) ** 2;
         const h =
           crest[
             Math.min(
@@ -42,7 +61,7 @@ export function wakeField(length: number, width: number) {
             )
           ];
         const idx = 4 * (row * resolution + col);
-        data[idx] = Math.min(255, data[idx] + amplitude * h + 0.5);
+        data[idx] = Math.min(255, data[idx] + amplitude * envelope * h + 0.5);
       }
     }
   }
@@ -101,7 +120,8 @@ export function wakeField(length: number, width: number) {
       for (let i = 0; i < track.length; i++) {
         const p = track[i],
           q = track[i + 1] ?? p;
-        // Insert midpoints at speed to prevent scalloping on straight runs.
+        // Only the narrow prop wash is continuous. Ring packets are emitted
+        // at fixed simulation ticks, never relative to the moving array head.
         const count = i + 1 < track.length ? 2 : 1;
         for (let k = 0; k < count; k++) {
           const t = k * 0.5;
@@ -118,24 +138,49 @@ export function wakeField(length: number, width: number) {
           const dx = (x - origin.x) * scale - 0.5,
             dz = (z - origin.z) * scale - 0.5;
           const power = Math.min(1, (v - 0.09) / 2.3);
-          const r = (width * 0.35 + a * (0.76 + 0.17 * v)) * scale;
+          const effort = p[4] ?? power;
           const jitter =
             0.88 +
             0.09 * Math.sin(x * 5.1 + z * 3.8) +
             0.09 * Math.sin(x * 2.4 - z * 6.6);
-          ridge(
-            dx - 0.32 * length * scale * aft,
-            dz - 0.32 * length * scale * south,
-            r,
-            ((17 + v * 11) * power * fade ** 1.1 * jitter) / (1 + 0.57 * a),
-          );
-          const stern = length * 0.49 * scale;
+          // Radiating wavelets are strongest on the two curved shoulders.
+          // During a slow manoeuvre they spread nearly all the way around.
+          // A continuous moving source here previously drew two rigid rails.
+          const tick = p[5];
+          if (k === 0 && (tick === undefined || tick % 6 === 0)) {
+            const drift = Math.sin(1.73 * x + 0.83 * z);
+            const radius =
+              width * 0.5 +
+              ((0.56 + 0.223 * v + 0.073 * drift) * a) / (1 + 0.082 * a);
+            const amplitude =
+              ((45 + 85 * power) *
+                Math.min(1, (v - 0.09) / 0.48) *
+                fade ** 0.78 *
+                jitter) /
+              (1 + 0.3 * a);
+            ridge(
+              dx + 0.18 * length * scale * aft,
+              dz + 0.18 * length * scale * south,
+              radius * scale,
+              amplitude,
+              aft,
+              south,
+              Math.min(1, Math.max(0, (v - 0.36) / 0.86)),
+            );
+          }
+          const stern = (length * 0.49 + 0.09 * a) * scale;
+          const drift =
+            (0.019 + 0.054 * a) * scale * Math.sin(4 * x - 7 * z + a);
           prop(
-            dx + stern * aft,
-            dz + stern * south,
-            (width * 0.61 + 0.32 * a) * scale,
-            35 * v * power * Math.max(0, 1 - a / 0.43) ** 2 * jitter,
-            29 * v * power * fade ** 2 * jitter,
+            dx + stern * aft + south * drift,
+            dz + stern * south - aft * drift,
+            (width * 0.56 + 0.25 * a) * scale,
+            102 *
+              v *
+              effort ** 1.6 *
+              Math.max(0, 1 - a / (0.44 + 0.49 * effort)) ** 1.8 *
+              jitter,
+            31 * v * power * fade ** 2 * jitter,
           );
         }
       }

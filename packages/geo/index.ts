@@ -86,9 +86,41 @@ export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
       grid.get(id)!.push(i * 1.5 - 6);
     }
   }
+  // The refined grass banks have thousands of triangles in one 20 m tile.
+  // Index their AABBs once at 2 m spacing for planting and walking. Preserve
+  // both the original tile and insertion order at seams. The 1 mm expansion
+  // covers the barycentric tolerance on the longest edge in a tile.
+  const detail = new Map<number, number[]>();
+  for (const group of grid.values()) {
+    if (group.length < 128) continue;
+    for (const j of group) {
+      const x0 = Math.floor(
+        (Math.min(xyz[j], xyz[j + 3], xyz[j + 6]) - 0.001) / 2,
+      );
+      const x1 = Math.floor(
+        (Math.max(xyz[j], xyz[j + 3], xyz[j + 6]) + 0.001) / 2,
+      );
+      const z0 = Math.floor(
+        (Math.min(xyz[j + 2], xyz[j + 5], xyz[j + 8]) - 0.001) / 2,
+      );
+      const z1 = Math.floor(
+        (Math.max(xyz[j + 2], xyz[j + 5], xyz[j + 8]) + 0.001) / 2,
+      );
+      for (let u = x0; u <= x1; u++)
+        for (let v = z0; v <= z1; v++) {
+          if (grid.get(key(Math.floor(u / 10), Math.floor(v / 10))) !== group)
+            continue;
+          const cell = key(u, v);
+          if (!detail.has(cell)) detail.set(cell, []);
+          detail.get(cell)!.push(j);
+        }
+    }
+  }
   function height(x: number, z: number) {
     const candidates =
-      grid.get(key(Math.floor(x / 20), Math.floor(z / 20))) ?? [];
+      detail.get(key(Math.floor(x / 2), Math.floor(z / 2))) ??
+      grid.get(key(Math.floor(x / 20), Math.floor(z / 20))) ??
+      [];
     for (const j of candidates) {
       const u = x - xyz[j],
         v = z - xyz[j + 2],

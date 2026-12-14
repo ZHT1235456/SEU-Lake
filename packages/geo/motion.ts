@@ -26,7 +26,17 @@ export function nearest(
   throw Error("场景内没有可用位置");
 }
 // Signed speed lets the wake distinguish forward motion from reversing.
-export type TrackSample = [x: number, z: number, yaw: number, speed: number];
+export type TrackSample = [
+  x: number,
+  z: number,
+  yaw: number,
+  speed: number,
+  effort?: number,
+  tick?: number,
+];
+// Effort only drives the visual aeration. A free-rolling hull still displaces water.
+export const propEffort = (s: { port: number; starboard: number }) =>
+  Math.min(1, (Math.abs(s.port) + Math.abs(s.starboard)) / 72);
 export const trackHz = 15;
 export const trackSeconds = 3.6;
 export type Steering = "simple" | "hydro";
@@ -254,7 +264,18 @@ export function createBoat(
           model === "hydro"
             ? Math.sign(fluid.u || 1) * Math.hypot(fluid.u, fluid.v)
             : b.speed;
-        track.unshift([b.x, b.z, b.yaw, speed]);
+        track.unshift([
+          b.x,
+          b.z,
+          b.yaw,
+          speed,
+          model === "hydro"
+            ? propEffort(fluid)
+            : driving
+              ? Math.abs(throttle)
+              : 0,
+          (step - 1) / (60 / trackHz),
+        ]);
         track.length = Math.min(trackSeconds * trackHz, track.length);
       }
     }

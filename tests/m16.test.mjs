@@ -144,7 +144,8 @@ test("Wake crests travel outwards in world space while the foam dissipates at th
   function radius() {
     for (let i = 120; i >= 0; i--) {
       const r = i * spacing;
-      if (pixel(src[0] + 0.35, src[1] + r) > 1) return r;
+      // Probe abeam of the new wave packet, just aft of midships.
+      if (pixel(src[0] - 0.18 * 1.1, src[1] + r) > 1) return r;
     }
     return 0;
   }

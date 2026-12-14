@@ -57,16 +57,16 @@ export function boatVisuals(
       vec3 grain=texture2D(bubbles,worldPosition.xz*.033+vec2(-.006,.004)*time).xyz-.5;
       vec3 flecks=texture2D(bubbles,worldPosition.xz*.161+vec2(.023,-.016)*time).xyz-.5;
       vec3 fines=texture2D(bubbles,worldPosition.zx*.46-vec2(.08,.16)*time).xyz-.5;
-      vec2 u=wakeUV+(.094*grain.xy+.054*flecks.xy+.019*fines.xy)*wakePatch.z;
+      vec2 u=wakeUV+(.043*grain.xy+.016*flecks.xy+.006*fines.xy)*wakePatch.z;
       vec2 del=vec2(1./${resolution}.,0.);
       vec3 trace=texture2D(wakeMap,u).rgb;
       ripple=vec2(texture2D(wakeMap,u-del.xy).r-texture2D(wakeMap,u+del.xy).r,
                   texture2D(wakeMap,u-del.yx).r-texture2D(wakeMap,u+del.yx).r);
-      ripple*=max(.05,1.+1.4*grain.z+flecks.y+.65*fines.z);
-      float spray=.64+flecks.x*1.6+fines.y*2.6+grain.x*.84;
-      foam=clamp(trace.g*spray,0.,1.);
+      ripple*=max(.05,.95+1.35*grain.z+.69*flecks.y+.36*fines.z);
+      float spray=.92+flecks.x*1.35+fines.y*2.25+grain.x*.76;
+      foam=smoothstep(.056,.94,trace.g*spray);
       slick=trace.b;
-      surfaceNormal.xz=surfaceNormal.xz*(1.-.56*slick)+.34*ripple+.39*trace.g*fines.xy;
+      surfaceNormal.xz=surfaceNormal.xz*(1.-.73*slick)+.145*ripple+.48*trace.g*fines.xy;
       surfaceNormal=normalize(surfaceNormal);
     }
     ${light}`,
@@ -77,9 +77,9 @@ export function boatVisuals(
     if(wakePatch.w>.5){
       float slope=dot(ripple,eyeDirection.xz)+.27*dot(ripple,vec2(.6,-.8));
       float illum=.025+.975*clamp(sunDirection.y*6.,0.,1.);
-      outgoingLight*=1.-.24*slick-.55*clamp(slope,0.,1.);
-      outgoingLight+=vec3(.55,.68,.75)*illum*(.34*max(0.,-slope)+.062*length(ripple));
-      outgoingLight=mix(outgoingLight,vec3(.78,.85,.85)*illum,.88*foam);
+      outgoingLight*=1.-.20*slick-.35*clamp(slope,0.,1.);
+      outgoingLight+=vec3(.55,.68,.75)*illum*(.12*max(0.,-slope)+.011*length(ripple));
+      outgoingLight=mix(outgoingLight,vec3(.78,.85,.85)*illum,.84*foam);
     }
     ${output}`,
       );

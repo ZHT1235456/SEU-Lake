@@ -219,24 +219,27 @@ export function nature(
     }
     if (d > r() * 1.9 + 0.36 || (d < 0.45 && Math.sin(z * 1.4) > 0.6)) {
       const h =
-        (d < 1 ? 0.85 : 0.18) * (0.22 + r()) * (1 + 0.23 * Math.cos(z * 5));
+        (d < 1 ? 0.51 : whole ? 0.118 : 0.18) *
+        (0.22 + r()) *
+        (1 + 0.23 * Math.cos(z * 5));
       for (let j = 0; j < 11; j++) {
         const a = 6.28 * r(),
           dx = Math.cos(a),
           dz = Math.sin(a),
           l = h * (0.6 + 0.6 * r()),
-          w = l * 0.056;
+          w = l * (whole ? 0.029 : 0.056);
         const X = x + 0.09 * dx,
           Z = z + 0.09 * dz;
+        const root = whole ? g.height(X, Z) - 0.014 : y - 0.04;
         blades.push(
           X - w * dz,
-          y - 0.04,
+          root,
           Z + w * dx,
           X + w * dz,
-          y - 0.04,
+          root,
           Z - w * dx,
           X + dx * l * 0.47,
-          y + l,
+          root + l,
           Z + dz * l * 0.47,
         );
         c.setHex(r() < 0.24 ? 0xbfa35a : 0x94a347).multiplyScalar(

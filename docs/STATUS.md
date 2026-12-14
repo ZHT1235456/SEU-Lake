@@ -1,5 +1,17 @@
 # 开发交接 · 2026-12-14
 
+## M19 水域首屏、五艇点到点航行与短弧尾流
+
+[当前程序](../out/SEU-Lake.exe) · [50 秒全航段录像](../out/m19/五艇编队.mp4) · [仿真 CSV](../out/m19/formation.csv) · [六张截图和技术原理](../README.md) · [复现步骤、影像时间点与限制](M19.md)
+
+- **界面和图标**　默认从西岸看湖面与对岸餐厅，顶栏保留半透明文字按钮。点「上位机」进入左右等宽的航行监控，左栏看航线与队位，右栏看各艇数据和近 30 秒曲线。按 H 隐藏。用 `node tests/m19-ui.mjs` 验证[选艇、回看、导出与恢复界面](evidence/m19-ui.json)。[应用图标](ICON.md)已去掉底板，保留绿色艇身和两道水纹。`node tools/m19/icon.mjs` 核对了 [EXE 中六档图标及网页图标透明度](evidence/m19-icon.json)。
+- **航段**　南湾 A 至桥南 B 约 194 米，138 秒到站暂停，支持重航。`node tools/m19/verify.mjs` 在[六种变队方向的连续仿真](evidence/m19-formation.json)中记录 1381 组五艇样本，最小艇心距 1.751 米，艇心距模型岸线最近 22.418 米。点位为演示假设，模型待标定，未接入实艇。用 `node tools/m19/record.mjs` 录制全程，航行部分以三倍速播放，已检查到站、重航和 1500 帧视频解码。
+- **实景**　重看四段航行片，用逐簇扩散的短弧代替固定 V 线，推力白沫、波纹和暗带各自衰减。`node tests/m19-wake.mjs` 的 [CPU 和 GPU 通道对照](evidence/m19-wake.json)中最大相对差为 1.134%。这是视觉近似，未模拟波浪对艇体的载荷。根据环湖片补充幕墙、架空层、教学楼、湿土、草叶和垂柳。未实测的屋面、隐蔽立面、草木分布仍为推测。
+- **画面检查**　`node tools/m16/camera.mjs --m19 --facade` 对比 [M18](evidence/m18-facades-after.json) 与 [M19](evidence/m19-facades.json) 的五个机位。幕墙样区相邻帧亮度跳变占比从 0.0728% 降至 0.0172%，塔楼从 0.0086% 升至 0.0107%。该指标含正常视差，仍需检查其他角度。`node tools/m19/terrain.mjs` 对照[高度查询](evidence/m19-height.json)，11585 个位置与原算法完全一致。
+- **构建与验证**　`pnpm.cmd test` 通过 48 项，`pnpm.cmd build` 更新同一 EXE，SHA-256 为 `417453a54efe7284cb99e2f185a2697d6be7fe70ea5a00e2d73ca113dbe87e62`。[全屏漫游](evidence/m19-tour.json)及[离线装配与驾驶](evidence/m19-fitting.json)通过。原片、EXE、录像与仿真 CSV 留在本机。
+- **性能**　Intel Arc 140V、1920 × 1080、完整缓存离线运行。`node tests/bench.mjs locked --m19` 的[常规三段](evidence/m19-locked.json)均约 30 FPS，最慢 34.8 ms，另见[首次](evidence/m19-locked-first.json)。`node tests/bench.mjs fleet --m19` 的 60 秒均值从[首次 29.46 FPS](evidence/m19-fleet-first.json)到[复测 29.94 FPS](evidence/m19-fleet.json)，超过 50 ms 的帧从 22 降至 3，复测最慢 83.1 ms。仍存在短时卡顿。
+- **下一步**　优先定位编队长帧，复查塔楼斜视角。用相同机位对照实拍与程序的波纹间距、消散时间及岸边遮挡。后续为只读遥测定义时间、坐标系、单位与数据质量字段，用授权样本标定。
+
 ## M18 建筑稳定性、隐藏界面和编队上位机原型
 
 [当前程序](../out/SEU-Lake.exe) · [34 秒五艇演示](../out/m18/五艇编队.mp4) · [仿真 CSV](../out/m18/formation.csv) · [技术原理](../README.md#项目技术原理) · [复现步骤和限制](M18.md) · [图标生成记录](ICON.md)

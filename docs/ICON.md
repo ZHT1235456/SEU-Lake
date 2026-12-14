@@ -1,22 +1,24 @@
-# SEU Lake 应用图标
+# SEU Lake 透明应用图标
 
-2026-12-14，使用 ImageGen 技能的内置图像生成工具。无输入素材。绿色背景、白色俯视艇与双道尾迹为本项目生成的图形。原始透明 PNG 随项目留存。Tauri CLI 输出多分辨率 Windows ICO 和 128 像素的界面图标。图标仅作应用标识，未经校方认证。公开许可待发布时评估。
+2026-12-14 使用 ImageGen 技能的内置工具编辑 M18 的本项目图标。保留斜向艇体和两道弯曲水纹，去掉圆角方底，艇体和水纹改成绿色。舱口及图形外部使用真实透明通道。仅用于 Windows 程序图标和浏览器标签页。三维界面采用文字按钮。该图标未经校方认证，公开许可待发布时评估。
 
-- [透明原图](../apps/desktop/src-tauri/icons/seu-lake.png)
-- [Windows 资源](../apps/desktop/src-tauri/icons/seu-lake.ico)
-- [界面与网页图标](../apps/desktop/src/seu-lake.png)
+- [ImageGen 原始透明 PNG](../apps/desktop/src-tauri/icons/seu-lake.png)
+- [Windows 多尺寸 ICO](../apps/desktop/src-tauri/icons/seu-lake.ico)
+- [网页标签图标](../apps/desktop/src/seu-lake.png)
+- [透明度和尺寸检查](evidence/m19-icon.json) · [深浅背景预览](../out/m19/icon-check.png)
 
 ```powershell
-pnpm.cmd exec tauri icon apps/desktop/src-tauri/icons/seu-lake.png -o out/m18/icons
-Copy-Item -LiteralPath out/m18/icons/icon.ico -Destination apps/desktop/src-tauri/icons/seu-lake.ico
-Copy-Item -LiteralPath out/m18/icons/128x128.png -Destination apps/desktop/src/seu-lake.png
+pnpm.cmd exec tauri icon apps/desktop/src-tauri/icons/seu-lake.png -o out/m19/icons
+Copy-Item -LiteralPath out/m19/icons/icon.ico -Destination apps/desktop/src-tauri/icons/seu-lake.ico
+Copy-Item -LiteralPath out/m19/icons/128x128.png -Destination apps/desktop/src/seu-lake.png
+pnpm.cmd build
+node tools/m19/icon.mjs
 ```
 
 ## 最终提示词
 
+编辑输入为 Git 提交 `a1f9560` 中的 `apps/desktop/src-tauri/icons/seu-lake.png`。未使用现场素材。
+
 ```text
-Use case: logo-brand
-Asset type: One original 1024x1024 Windows application icon for SEU Lake, a university digital twin for experimental autonomous surface boats on a campus lake. Transparent outside the tile.
-Primary request: Design an iconic, exceptionally clean and dynamic modern mark. Bold white silhouette of a compact pointed unmanned survey boat seen from directly above, heading diagonally up-right. Its two curving white wakes trail down-left and sweep around in an elegant geometric double wave, suggesting the letter S and a lake. A single simple green inset in the bow indicates a deck hatch. Turn the boat and wave into one clever, striking, instantly readable negative space symbol with graceful tapering arcs. Substantial strokes, strong contrast, distinctive even at 24 pixels.
-Composition: one centered saturated campus leaf-green rounded square app tile with smoothly rounded corners, nearly filling the canvas with just 4 percent clear alpha margin around the outside. White symbol large, well balanced, purposeful negative space. Straight-on flat icon, crisp professional vector-like edges. Restrained polished gradient from fresh apple leaf green to rich university green #4c7d2c with a delicate top edge glint, simple white symbol. No yellow, no teal, no black, no text, no lettering, no border, no photography, no scenery, no tiny lines, no decorations or surrounding objects, no drop shadow, no mockup, no extra icons. Truly transparent outside the rounded tile.
+Edit this existing SEU Lake application icon for a Windows executable. Keep the same simple bold, clean graphic of a survey boat pointing diagonally up-right with an open hatch and two elegant S-shaped curving wakes. Remove the green square tile entirely, including all backing, square corners, shadows and glow. Only the boat silhouette and those two flowing wave strokes should remain. Recolor the three previously white shapes in a rich university leaf green #4c7d2c with a restrained fresh spring-green highlight on the upper portions, an extremely slim clean ivory keyline for contrast on dark wallpaper. The little window is an empty transparent cutout. Flat, crisp, vector-like. The background and spaces between elements have genuine zero-alpha transparency. No solid background of any color, no badge, no container, no letters, no text, no drop shadow, no outline around the canvas. Square image, center the mark, let it fill about 89% of the width and height with clear alpha margins.
 ```

@@ -1,6 +1,3 @@
-#fit-open {
-  padding: 0 17px;
-}
 #fitting {
   top: calc(4vh + 111px);
   display: flex;
@@ -11,7 +8,7 @@
   max-height: calc(96vh - 122px);
   padding: 0;
   overflow: hidden;
-  background: #fffefbfa;
+  background: #f7fbf7cf;
   border: 1px solid #23181522;
   box-shadow: 0 22px 52px #23181533;
   font-size: 13px;

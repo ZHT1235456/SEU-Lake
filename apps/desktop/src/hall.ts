@@ -85,21 +85,54 @@ export function hall(
       emissiveMap: tex[key],
       emissive: key === "curtain" ? 0xbababa : 0xa9a9a9,
     });
+    // Resolve the photographed glass as individual panels near the camera.
+    // Keep frame coverage stable as a bay gets smaller than a pixel.
+    const panels: Record<string, [number, number]> = {
+      curtain: [14, 5],
+      returnwall: [24, 5],
+      overhang: [29, 3],
+      tower: [16, 8],
+      office: [29, 9],
+    };
+    const division = panels[key] ?? [0, 0];
     // Apply the same minification filter to both albedo and emission.
     mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          "#include <map_fragment>",
-          `
+      shader.uniforms.panelCount = { value: new T.Vector2(...division) };
+      shader.fragmentShader =
+        "uniform vec2 panelCount;\n" +
+        shader.fragmentShader
+          .replace(
+            "#include <map_fragment>",
+            `
         float facadeBias=.95*smoothstep(42.,165.,length(vViewPosition));
         vec4 facadeTexel=texture2D(map,vMapUv,facadeBias);
+        vec2 cell=vMapUv*panelCount;
+        vec2 footprint=max(vec2(.001),fwidth(cell));
+        vec2 uv=fract(cell);
+        float visibility=1.-smoothstep(.031,.11,max(footprint.x,footprint.y));
+        if(panelCount.x>0.){
+          vec2 frame=min(uv,1.-uv);
+          vec2 clearPane=smoothstep(vec2(.015)-footprint*.5,vec2(.037)+footprint*.5,frame);
+          float pane=clearPane.x*clearPane.y;
+          float k=fract(sin(dot(floor(cell),vec2(49.31,31.67)))*789.32);
+          float sky=pow(clamp(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),2.);
+          float shade=smoothstep(.03,.2,uv.x)*smoothstep(.03,.17,1.-uv.y);
+          vec3 reflection=vec3(.16,.235,.326)*(.67+.45*uv.y+sky);
+          vec3 glazing=mix(facadeTexel.rgb,reflection,.31);
+          glazing*=.78+.22*shade;
+          glazing*=.81+.31*k;
+          float line=smoothstep(.645-footprint.y*.5,.645+footprint.y*.5,uv.y);
+          glazing*=1.-.095*line;
+          vec3 joint=mix(vec3(.038,.059,.089),vec3(.13,.169,.2),smoothstep(.004,.044,frame.y));
+          facadeTexel.rgb=mix(facadeTexel.rgb,mix(joint,glazing,pane),visibility*.89);
+        }
         diffuseColor*=facadeTexel;
       `,
-        )
-        .replace(
-          "#include <emissivemap_fragment>",
-          "totalEmissiveRadiance*=facadeTexel.rgb;",
-        );
+          )
+          .replace(
+            "#include <emissivemap_fragment>",
+            "totalEmissiveRadiance*=facadeTexel.rgb;",
+          );
     };
     const mesh = new T.Mesh(new T.PlaneGeometry(width, height), mat);
     mesh.name = key;
@@ -171,6 +204,10 @@ export function hall(
       box(X, (a + b) / 2, z2 + 0.17, 0.16, H, 0.5, trim);
       box(X, (a + b) / 2, z1 - 0.14, 0.15, H, 0.4, shade);
     }
+    // Thick cap, a shadow joint and a metal drip edge on the exposed returns.
+    box(x1 - 0.34, b - 0.18, (z1 + z2) * 0.5, 0.4, 0.18, W + 0.37, 0x374957);
+    box(x1 - 0.42, b + 0.16, (z1 + z2) * 0.5, 0.31, 0.16, W + 0.72, 0xe3e7ec);
+    box((x1 + x2) * 0.5, b - 0.15, z2 + 0.27, x2 - x1, 0.14, 0.45, 0x3f5261);
     slab(x1 - 0.32, x2 + 0.25, b + 0.19, z1 - 0.32, z2 + 0.32, 0.3, shade);
   }
   // Shopfronts are recessed below the overhanging glass hall.
@@ -253,6 +290,73 @@ export function hall(
     box(wx + 1.7, (wl + 2) / 2, wn + 5 + 10.1 * j, 0.68, wl - 2, 0.62, trim);
     box(wx + 1.7, wl - 0.61, wn + 5 + 10.1 * j, 0.91, 0.77, 0.89, black);
   }
+  // The shaded return reads as a deep entrance from across the water.
+  // Keep its piers, glazing, spandrels and canopy within the existing wing.
+  function loggia(X: number, A: number, B: number) {
+    const centre = (A + B) / 2;
+    const count = Math.ceil((B - A) / 1.72);
+    for (let j = 0; j < 3; j++) {
+      const bottom = 2.1 + (j * (wl - 2.1)) / 3,
+        height = (wl - 2.1) / 3;
+      for (let i = 0; i < count; i++) {
+        const bay = (B - A) / count;
+        const z = A + (i + 0.5) * bay;
+        box(
+          X,
+          bottom + height * 0.49,
+          z,
+          0.19,
+          height - 0.47,
+          bay - 0.067,
+          [0x485864, 0x374353, 0x3d5363, 0x445361, 0x536677][
+            (i * 7 + 3 * j) % 5
+          ],
+        );
+        box(
+          X - 0.13,
+          bottom + height * 0.47,
+          z - bay * 0.5,
+          0.11,
+          height - 0.16,
+          0.058,
+          0x8a959b,
+        );
+      }
+      box(
+        X - 0.18,
+        bottom + height * 0.885,
+        centre,
+        0.31,
+        0.47,
+        B - A,
+        0x30373d,
+      );
+      box(
+        X - 0.27,
+        bottom + height * 0.809,
+        centre,
+        0.28,
+        0.089,
+        B - A,
+        0x969fa1,
+      );
+    }
+    for (let i = 0; i <= count; i += 4)
+      box(
+        X - 0.38,
+        (wl + 2) * 0.5,
+        A + ((B - A) * i) / count,
+        0.54,
+        wl - 2,
+        0.36,
+        0x898b8b,
+      );
+    box(X - 0.88, 5.72, centre, 2.31, 0.32, B - A + 0.41, 0x9aa4ac);
+    box(X - 1, 5.5, centre, 2.12, 0.12, B - A + 0.17, 0x32383b);
+  }
+  loggia(back - 0.68, s - 7.3, s + 4.92);
+  loggia(wx - 1.32, wn - 7.37, wn + 5.48);
+  loggia(wx + 8.16, wn + 5.58, ws - 13.2);
   box(wx + 9, 9, ws - 6, 22, 14, 14, 0x292637);
   face("logs", wx - 2.06, 9, ws - 5.34, 15, 14);
   for (let i = 0; i <= 16; i++) {
@@ -267,6 +371,42 @@ export function hall(
     south = s + 6;
   grid(back + 4, wx + 24, north, south, 24, 56, 16, 8, 18);
   grid(wx + 37, wx + 79, n + 10, ws - 1, 24, 58, 29, 9, 22);
+  for (const [X, A, B, base, cap, bays] of [
+    [back + 4, north, south, 24, 56, 16],
+    [wx + 37, n + 10, ws - 1, 24, 58, 29],
+    [wx, wn, ws, wl, wh, 29],
+  ]) {
+    for (let i = 0; i <= bays; i += 2) {
+      const Z = A + ((B - A) * i) / bays;
+      ribs.put(
+        X - 0.55,
+        (base + cap) * 0.5,
+        Z,
+        0.53,
+        cap - base + 0.27,
+        0.198,
+        0xe4e6e2,
+      );
+    }
+    ribs.put(
+      X - 0.92,
+      (base + cap) * 0.5,
+      A + 0.16,
+      0.17,
+      cap - base + 0.36,
+      0.67,
+      trim,
+    );
+    ribs.put(
+      X - 0.84,
+      base - 0.036,
+      (A + B) * 0.5,
+      0.42,
+      0.19,
+      B - A + 0.48,
+      0xccd4d9,
+    );
+  }
   face("tower", back + 3.95, 40, (north + south) / 2, south - north, 31.8);
   face("office", wx + 36.95, 41, (n + ws + 9) / 2, ws - n - 11, 33.8);
   face("rib", wx + 36.93, 26, (n + ws + 9) / 2, ws - n - 11, 3.91);

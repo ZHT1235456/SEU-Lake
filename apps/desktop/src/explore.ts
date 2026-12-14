@@ -59,7 +59,7 @@ export function explore(
     presets[0] = {
       name: "西岸草坡",
       p: [x, g.height(x, z) + 1.65, z],
-      pitch: site.field ? -0.047 : -0.31,
+      pitch: site.field ? 0.027 : -0.31,
     };
     presets[3] = { name: "对岸建筑", p: [-13, 5, 154], pitch: 0.23 };
     if (site.field) {
@@ -109,8 +109,8 @@ export function explore(
     selected = 0,
     pitch = presets[0].pitch,
     roll = 0,
-    yaw = -Math.PI / 2,
-    fov = site?.field ? 32 : 56,
+    yaw = site?.field ? -1.376 : -Math.PI / 2,
+    fov = site?.field ? 58 : 56,
     oldFov = fov,
     span = 900,
     since = -2000,
@@ -243,8 +243,8 @@ export function explore(
     begin(i === 2 ? 2 : 1, presets[i].name);
     pos.fromArray(presets[i].p);
     pitch = presets[i].pitch;
-    yaw = i === 2 ? 0 : -Math.PI / 2;
-    fov = site?.field && i === 0 ? 32 : site?.field && i === 3 ? 34 : 56;
+    yaw = i === 2 ? 0 : site?.field && i === 0 ? -1.376 : -Math.PI / 2;
+    fov = site?.field && i === 0 ? 58 : site?.field && i === 3 ? 34 : 56;
     roll = 0;
     if (i >= 4 && site) {
       const projection = i === 4 ? site.fit.projection : photos[i - 5];

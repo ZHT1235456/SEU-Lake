@@ -74,6 +74,7 @@ async function run() {
     ].join(" ");
     info.hidden = false;
     info.textContent = message;
+    console.error("WebGL", message);
     void log({ event: "shader-error", message });
   };
   const ext = gl.getExtension("WEBGL_debug_renderer_info");
@@ -319,13 +320,15 @@ async function run() {
     const active = station.active
       ? station.update(dt, wave)
       : nav.update(now, dt, wave);
-    bench?.(now, camera);
+    if (experiment !== "fleet") bench?.(now, camera);
 
     output = bench && !station.active ? camera : active;
     // Individual blades subtend less than a pixel from the aerial route.
     trees.meadow.visible = output.position.y < 300;
     world.banks?.update(output, +quality.value);
+    world.field?.update(output);
     renderer.render(scene, output);
+    if (experiment === "fleet") bench?.(now, camera);
     if (last && tick > 12) times.push(now - last);
     last = now;
     tick++;
@@ -353,7 +356,7 @@ async function run() {
         });
       }
     }
-    if (!info.hidden) updateInfo();
+    if (shadersOK && !info.hidden) updateInfo();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

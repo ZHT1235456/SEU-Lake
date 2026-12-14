@@ -22,13 +22,15 @@ const study = [
   "m16",
   "m17",
   "m18",
+  "m19",
 ].find((name) => process.argv.includes("--" + name));
 const extended =
     study === "m13" ||
     ((study?.startsWith("m15") ||
       study === "m16" ||
       study === "m17" ||
-      study === "m18") &&
+      study === "m18" ||
+      study === "m19") &&
       (mode === "water" || mode === "fleet")),
   load = [];
 const repeat = extended && process.argv.includes("--repeat");
@@ -73,7 +75,11 @@ const interval = extended
     )
   : null;
 const proc = spawn(
-  study && study !== "m16" && study !== "m17" && study !== "m18"
+  study &&
+    study !== "m16" &&
+    study !== "m17" &&
+    study !== "m18" &&
+    study !== "m19"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--" + mode],

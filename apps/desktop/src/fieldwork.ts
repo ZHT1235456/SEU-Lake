@@ -7,6 +7,7 @@ import { batch } from "./land";
 import { garden } from "./garden";
 import { hall } from "./hall";
 import { stonework } from "./stonework";
+import { shorelinePlanting } from "./planting";
 
 type Textures = Record<string, T.Texture>;
 function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
@@ -54,7 +55,9 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
             (1.-smoothstep(.94,.959,q.y+.09*(grit.r-.4)+.007*sin(q.x*102.)));
           vec3 stripe=texture2D(map,q*vec2(2.,1.)+.008*grit.rg).rgb;
           vec3 whitewash=texture2D(lime,q*vec2(2.08,1.02)+.012*grit.rg).rgb*1.46+.69*(grit-.4)+.48*(stripe-.4);
-          diffuseColor.rgb*=mix(wood*.39+.027*grit,clamp(whitewash,.054,1.54),paint);
+          float moss=1.-smoothstep(.08,.32,q.y+.11*(wood.r-.31));
+          diffuseColor.rgb*=mix(wood*.34+.018*grit,clamp(whitewash*vec3(.94,.88,.78),.054,1.37),paint);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.43,.42,.28),moss);
         `,
           );
       };
@@ -611,7 +614,7 @@ function groundCover(g: Ground, group: T.Group) {
     const y = g.height(x, z);
     if (y < 0.17 || r() > 0.68 + 0.31 * Math.sin(x * 0.91 + z * 0.61)) continue;
     const a = r() * 6.28,
-      w = 0.024 + r() * (north ? 0.066 : 0.052),
+      w = 0.029 + r() * (north ? 0.066 : 0.061),
       u = Math.cos(a) * w,
       v = Math.sin(a) * w;
     const q = g.height(x + u, z + v) + 0.012,
@@ -777,6 +780,11 @@ export function fieldwork(
     );
   }
   const season = { value: 0 };
+  const planting = shorelinePlanting(group, g, roads, wind);
+  surface.geometry.setAttribute(
+    "bankDistance",
+    new T.BufferAttribute(g.shore, 1),
+  );
   surface.material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       leafFall: season,
@@ -788,18 +796,32 @@ export function fieldwork(
       bedSample: { value: tex.autumn },
     });
     shader.vertexShader =
-      "varying vec3 slope;\n" +
+      "attribute float bankDistance;varying float toBank;varying vec3 slope;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n slope=position;",
+        "#include <begin_vertex>\n slope=position;toBank=bankDistance;",
       );
     shader.fragmentShader =
-      "varying vec3 slope;uniform sampler2D meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
+      "varying float toBank;varying vec3 slope;uniform sampler2D meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `
      #include <color_fragment>
      vec2 p=slope.xz;
+     // Rotate the medium and fine samples independently. Wet soil, cut
+     // turf and old litter use the same signed shore distance as the mesh.
+     vec2 warped=p+.18*sin(.43*p.yx)+.071*cos(.91*p+.6*p.yx);
+     vec3 patchA=texture2D(meadow,warped*.133).rgb;
+     vec3 patchB=texture2D(turfSample,mat2(.6,.8,-.8,.6)*warped*.168).rgb;
+     vec3 fine=texture2D(meadow,(p.yx+patchB.rb*.085)*vec2(.89,.65)).rgb;
+     float shade=.49+.28*sin(.221*p.x-.267*p.y)+.18*sin(.817*p.x+.69*p.y)+.21*(patchB.g-.15);
+     vec3 lawn=mix(patchA,patchB,clamp(shade,.05,.96));
+     lawn*=mix(vec3(.75,1.73,.75),vec3(1.06,1.39,.81),leafFall);
+     lawn*=.93+.36*shade+1.37*(fine.g-.118);
+     vec3 ground=mix(vec3(.061,.043,.028),vec3(.18,.116,.064),smoothstep(-.17,1.15,toBank));
+     ground*=.58+min(.96,patchB.g*3.1);
+     vec3 margin=mix(ground,lawn,smoothstep(.29,2.32,toBank+shade*.47));
+     diffuseColor.rgb=mix(diffuseColor.rgb,margin,.92*smoothstep(-.21,.46,toBank));
      float local=(1.-smoothstep(28.,44.,abs(p.x+87.)))*(1.-smoothstep(60.,87.,abs(p.y-188.)));
      if(local>.001){
        vec2 rel=p-vec2(-73.36308,174.);
@@ -814,14 +836,16 @@ export function fieldwork(
        float autumn=clamp((.14+.78*north+.43*noise)*leafFall,0.,1.);
        vec3 soil=mix(mix(turf,field,clamp(.39+.45*noise,.03,.95))*vec3(.92,1.13,.97),fallen,autumn);
        soil=mix(soil,max(vec3(.007),soil*1.32-vec3(.047,.035,.018)),north*leafFall);
-       soil*=mix(vec3(.69,1.25,.74),vec3(1.),leafFall);
+       soil*=mix(vec3(.68,1.32,.64),vec3(.88,1.18,.76),leafFall);
+       soil=mix(soil,lawn*.91,.32*smoothstep(2.5,5.,d));
        float pass=abs(along-1.32*d-16.35+noise*.68);
        float bloom=(1.-smoothstep(1.,2.3,abs(d-2.16+.47*noise+.26*sin(along*1.37))))*
          smoothstep(-5.7,-2.4,along)*(1.-smoothstep(21.,24.,along-d))*smoothstep(1.1,2.38,pass);
        float trail=abs(along-.45*d+.26*noise);
        float trample=max(1.-smoothstep(.21,1.51,trail),1.-smoothstep(.64,1.89,pass))*(1.-smoothstep(4.,8.,d));
        vec3 dirt=fallen*vec3(.72,.69,.86);
-       soil=mix(soil,dirt,clamp(trample+.24*noise,0.,.93));
+       float bankWear=1.-smoothstep(.22,.93,d+noise*.24);
+       soil=mix(soil,dirt,clamp(trample+.21*noise+bankWear,0.,.93));
        vec2 entry=p-vec2(-110.65,258.03);
        float depth=dot(entry,vec2(-.722,.692));
        float offset=abs(dot(entry,vec2(.692,.722)));
@@ -831,10 +855,13 @@ export function fieldwork(
        soil=mix(soil,mix(floralPatch*1.13,flower,.33+noise*.13),bloom*(.51+.49*leafFall));
        soil=mix(soil,texture2D(bedSample,q*.28).rgb,beds);
        vec3 grit=texture2D(turfSample,q.yx*.73).rgb;
-       soil*=(.78+min(grit.g, .43)*1.44)*(.99+.19*noise);
+       soil*=(.79+min(grit.g, .43)*1.34)*(.96+.22*noise)*(.8+min(fine.g,.49)*1.85);
        float roots=min(length(p-vec2(-92.65,193.94)),length(p-vec2(-91.83,188.75)));
        roots=min(roots,min(length(p-vec2(-91.04,145.84)),length(p-vec2(-93.02,148.29))));
-       soil*=.31+.69*smoothstep(.22,.91,roots);
+       roots=min(roots,min(length(p-vec2(-91.56,185.8)),length(p-vec2(-90.,178.5))));
+       roots=min(roots,min(length(p-vec2(-91.17,182.43)),length(p-vec2(-88.50,174.12))));
+       soil=mix(dirt*.44,soil,smoothstep(.31,.78,roots+.16*noise));
+       soil*=.16+.84*smoothstep(.17,1.03,roots+.09*noise);
        diffuseColor.rgb=mix(diffuseColor.rgb,soil*1.32,local*smoothstep(.012,.24,slope.y));
      }
     `,
@@ -962,8 +989,10 @@ export function fieldwork(
   board.position.set(0, 1.48, 0.032);
   sign.add(board);
   return {
+    update: planting.update,
     season(s: number, day: number, cover: number) {
       illuminate(day);
+      planting.tint(s, day);
       transmission.value = 0.61 * day;
       petals.mesh.material.color.setHex(
         [0xffcfbe, 0xffeadc, 0xfeffcb, 0xffceac][s],

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { start } from "../tools/asset-server/server.mjs";
 const assets = await start(
   47163,
-  ["--m13", "--m15", "--m16", "--m17", "--m18"].some((k) =>
+  ["--m13", "--m15", "--m16", "--m17", "--m18", "--m19"].some((k) =>
     process.argv.includes(k),
   ),
 );
@@ -21,7 +21,7 @@ try {
     args: ["--enable-unsafe-swiftshader"],
   });
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-  page.setDefaultTimeout(45000);
+  page.setDefaultTimeout(process.argv.includes("--m19") ? 90000 : 45000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
@@ -38,9 +38,17 @@ try {
   );
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/west.png" });
-  const study = ["m10", "m11", "m12", "m13", "m15", "m16", "m17", "m18"].find(
-    (name) => process.argv.includes("--" + name),
-  );
+  const study = [
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+  ].find((name) => process.argv.includes("--" + name));
   if (study) {
     await mkdir("out/" + study, { recursive: true });
     const clock = async () =>
@@ -54,7 +62,11 @@ try {
     assert.equal(await page.locator("#view").innerText(), "冬季桥楼机位");
     assert.deepEqual(await clock(), values);
     await page.screenshot({ path: "out/" + study + "/preset.png" });
-    if (study === "m15" || study === "m16" || ["m17", "m18"].includes(study)) {
+    if (
+      study === "m15" ||
+      study === "m16" ||
+      ["m17", "m18", "m19"].includes(study)
+    ) {
       assert.deepEqual(values, ["2026-12-14", "0", "2"]);
       assert.equal(
         await page
@@ -63,7 +75,7 @@ try {
         0,
       );
       for (const [key, label] of [
-        ...(study === "m16" || ["m17", "m18"].includes(study)
+        ...(study === "m16" || ["m17", "m18", "m19"].includes(study)
           ? [["4", "麦当劳"]]
           : []),
         ["6", "三拱"],
@@ -137,7 +149,7 @@ try {
     await page.waitForTimeout(1400);
     await page.keyboard.up("w");
     await shot("boat");
-    if (["m17", "m18"].includes(study)) {
+    if (["m17", "m18", "m19"].includes(study)) {
       await page.click("#climate");
       assert.equal(await page.inputValue("#steering"), "hydro");
       await page.fill("#flow-east", "0.35");

@@ -5,11 +5,22 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { hash } from "../tools/m9/bundle.mjs";
 import { storageKey } from "../packages/vessel/assembly.ts";
 import { start } from "../tools/asset-server/server.mjs";
+const m19 = process.argv.includes("--m19");
 const m18 = process.argv.includes("--m18");
 const m17 = process.argv.includes("--m17");
 const m16 = process.argv.includes("--m16");
-const streaming = m18 || m17 || m16 || process.argv.includes("--m13");
-const id = m18 ? "m18" : m17 ? "m17" : m16 ? "m16" : streaming ? "m13" : "m12";
+const streaming = m19 || m18 || m17 || m16 || process.argv.includes("--m13");
+const id = m19
+  ? "m19"
+  : m18
+    ? "m18"
+    : m17
+      ? "m17"
+      : m16
+        ? "m16"
+        : streaming
+          ? "m13"
+          : "m12";
 const out = "out/" + id + "/";
 await mkdir(out, { recursive: true });
 const app = await preview({
@@ -26,7 +37,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 800 },
   });
-  page.setDefaultTimeout(25000);
+  page.setDefaultTimeout(m19 ? 90000 : 25000);
   const errors = [],
     images = {};
   page.on("pageerror", (e) => {

@@ -2,9 +2,42 @@ import { atRest, hydrodynamics, type State } from "./hydrodynamics.ts";
 
 export const patterns = ["楔形", "横队", "纵队"] as const;
 export type Pattern = (typeof patterns)[number];
-export const course = { x: -35, z: 295, radius: 26, speed: 1.53 };
+// Synthetic centroids in the same east/south metre frame as the lake mesh.
+const a = { x: -54, z: 359 },
+  b = { x: -34, z: 166 };
+const length = Math.hypot(b.x - a.x, b.z - a.z);
+const dx = (b.x - a.x) / length,
+  dz = (b.z - a.z) / length;
+const heading = Math.atan2(dx, -dz);
+const speed = 1.53,
+  ramp = 5,
+  duration = length / speed + ramp;
+const transition = 13;
+export const course = {
+  a,
+  b,
+  length,
+  speed,
+  ramp,
+  duration,
+  stop: Math.ceil(duration) + 6,
+  latestChange: duration - ramp - transition,
+};
+function along(t: number) {
+  if (t <= ramp) return (speed * t * t) / (2 * ramp);
+  if (t < duration - ramp) return speed * (t - ramp / 2);
+  return length - (speed * Math.max(duration - t, 0) ** 2) / (2 * ramp);
+}
+export function progress(frame: Frame) {
+  const travelled =
+    frame.boats.reduce(
+      (sum, boat) => sum + (boat.x - a.x) * dx + (boat.z - a.z) * dz,
+      0,
+    ) / frame.boats.length;
+  return clamp(travelled / length, 0, 1);
+}
 export const sampleHz = 10,
-  historySeconds = 120;
+  historySeconds = course.stop;
 const stepHz = 60,
   dt = 1 / stepHz,
   axis = [0, -1, 1, -2, 2];
@@ -70,20 +103,16 @@ function sample(s: State, target: Point): Sample {
 function follow(s: State, goal: Point, next: Point) {
   const east = (next.x - goal.x) / dt + 0.52 * (goal.x - s.x);
   const north = (goal.z - next.z) / dt + 0.52 * (s.z - goal.z);
-  const speed = clamp(hypot(east, north), 0, 2.23);
-  const heading =
-    Math.atan2(east, north) +
-    Math.atan(
-      ((p.massKg + p.addedSurgeKg) * speed) / (course.radius * p.linearSway),
-    );
-  const r = clamp(
-    1.55 * norm(heading + s.yaw) + speed / course.radius,
-    -0.8,
-    0.8,
-  );
+  // At the berth hold the final bearing. A small overshoot calls for
+  // reverse thrust along the course, not a U-turn towards the waypoint.
+  const demand = hypot(east, north);
+  const slow = demand < 0.4;
+  const speed = slow ? dx * east - dz * north : Math.min(demand, 2.23);
+  const bearing = slow ? heading : Math.atan2(east, north);
+  const r = clamp(1.55 * norm(bearing + s.yaw), -0.8, 0.8);
   const f =
     (p.linearSurge * speed +
-      p.quadraticSurge * speed * speed +
+      p.quadraticSurge * speed * Math.abs(speed) +
       29 * (speed - s.u)) *
     0.5;
   const delta =
@@ -109,7 +138,7 @@ export function formation() {
   function placement(i: number, t: number) {
     const to = slot(i, pattern),
       from = source[i],
-      k = smoothing(clamp((t - start) / 13, 0, 1));
+      k = smoothing(clamp((t - start) / transition, 0, 1));
     return {
       side: from.side + (to.side - from.side) * k,
       aft: from.aft + (to.aft - from.aft) * k,
@@ -121,10 +150,11 @@ export function formation() {
     // rearmost member need not make up four spacings at full speed.
     const center =
       axis.reduce((sum, _, j) => sum + placement(j, t).aft, 0) / axis.length;
-    const a =
-      (course.speed * (t - 1 + Math.exp(-t)) + center - aft) / course.radius;
-    const radius = course.radius - side;
-    return { x: course.x - radius * cos(a), z: course.z - radius * sin(a), a };
+    const forward = along(t) + center - aft;
+    return {
+      x: a.x + dx * forward - dz * side,
+      z: a.z + dz * forward + dx * side,
+    };
   }
   function read(): Frame {
     const t = step / stepHz,
@@ -138,7 +168,7 @@ export function formation() {
       pattern,
       boats,
       separation,
-      blend: clamp((t - start) / 13, 0, 1),
+      blend: clamp((t - start) / transition, 0, 1),
     };
   }
   function reset() {
@@ -147,12 +177,12 @@ export function formation() {
     source = axis.map((_, i) => slot(i, pattern));
     for (let i = 0; i < axis.length; i++) {
       const q = target(i, 0);
-      state.push(atRest(q.x, q.z, -q.a));
+      state.push(atRest(q.x, q.z, -heading));
     }
     frames.push(read());
   }
   function change(to: Pattern) {
-    if (pattern === to) return;
+    if (pattern === to || step / stepHz >= course.latestChange) return;
     const t = step / stepHz;
     source = axis.map((_, i) => placement(i, t));
     start = t;
@@ -163,8 +193,8 @@ export function formation() {
     tick?: (states: ReadonlyArray<Readonly<State>>, step: number) => void,
   ) {
     if (!Number.isFinite(seconds) || seconds < 0) throw Error("无效编队时间");
-    debt += seconds;
-    while (debt >= dt - 1e-10) {
+    debt += Math.min(seconds, course.stop - step / stepHz);
+    while (step < course.stop * stepHz && debt >= dt - 1e-10) {
       debt -= dt;
       for (let i = 0; i < state.length; i++) {
         state[i] = follow(
@@ -188,6 +218,9 @@ export function formation() {
     advance,
     read,
     frames,
+    get done() {
+      return step === course.stop * stepHz;
+    },
     get pattern() {
       return pattern;
     },
@@ -198,7 +231,7 @@ export function formation() {
       return step * dt;
     },
     get blend() {
-      return clamp((step * dt - start) / 13, 0, 1);
+      return clamp((step * dt - start) / transition, 0, 1);
     },
     get trackAge() {
       return (step % 4) * dt + debt;

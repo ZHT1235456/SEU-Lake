@@ -14,9 +14,14 @@ const study = [
   "m16",
   "m17",
   "m18",
+  "m19",
 ].find((name) => process.argv.includes("--" + name));
 const child = spawn(
-  study && study !== "m16" && study !== "m17" && study !== "m18"
+  study &&
+    study !== "m16" &&
+    study !== "m17" &&
+    study !== "m18" &&
+    study !== "m19"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--tour"],

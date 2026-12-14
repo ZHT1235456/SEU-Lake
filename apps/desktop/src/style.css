@@ -1,11 +1,15 @@
 :root {
   /* Southeast University VIS A5-1, screen colours */
   --seu-green: #4c7d2c;
-  --seu-ink: #231815;
-  --sheet: rgba(255, 255, 253, 0.95);
+  --seu-ink: #202d25;
+  --sheet: rgba(250, 253, 250, 0.64);
+  --glass: linear-gradient(128deg, #fcfffc8a, #f7fcf675);
+  --frost: blur(17px) saturate(1.12);
+  --gutter: clamp(16px, 2.3vw, 52px);
+  --top: clamp(15px, 3.1vh, 40px);
   --edge: #23181521;
-  --dim: #635d56;
-  --float: 0 3px 18px #2318151c, 0 1px 3px #23181510;
+  --dim: #465549;
+  --float: 0 5px 24px #152f4214, inset 0 1px #ffffff4a;
   color-scheme: light;
 }
 * {
@@ -39,14 +43,14 @@ aside {
   z-index: 1;
 }
 header {
-  left: 3.3vw;
-  right: 3.3vw;
+  left: var(--gutter);
+  right: var(--gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 header {
-  top: 4vh;
+  top: var(--top);
 }
 .brand,
 .controls,
@@ -54,59 +58,16 @@ header {
   display: flex;
   align-items: center;
 }
-.brand::before {
-  content: "";
-  width: 34px;
-  height: 34px;
-  background: url("./seu-lake.png") center / contain no-repeat;
-}
-.brand strong {
-  letter-spacing: 3px;
-  font-size: 19px;
-  margin: 0 18px 0 12px;
-}
-.brand span {
-  border-left: 1px solid var(--edge);
-  padding-left: 18px;
-  letter-spacing: 2px;
-}
-.brand,
-.controls button,
-.switches,
-aside,
-#launch,
-#film,
-#drive button {
-  box-shadow: var(--float);
-}
-.brand {
-  background: var(--sheet);
-  color: var(--seu-ink);
-  padding: 0 18px 0 14px;
-  height: 44px;
-  border-radius: 12px;
-}
-.brand strong {
-  font-size: 16px;
-  letter-spacing: 2px;
-}
-.brand span {
-  color: var(--dim);
-  font-size: 13px;
-}
-.controls {
-  gap: 8px;
-}
 button,
 .switches,
 aside {
   color: var(--seu-ink);
   border: 1px solid var(--edge);
   background: var(--sheet);
-  border-radius: 12px;
+  border-radius: 11px;
 }
 button {
-  height: 42px;
+  height: 39px;
   min-width: 42px;
   font: inherit;
   cursor: pointer;
@@ -114,13 +75,59 @@ button {
   place-items: center;
   transition: background 0.15s;
 }
-button svg {
-  width: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.brand,
+header .controls,
+.switches,
+aside,
+#launch,
+#film,
+#drive button {
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--float);
+  border: 1px solid #ffffff85;
+  border-radius: 12px;
+}
+.brand {
+  padding: 0 16px;
+  height: 43px;
+  color: var(--seu-ink);
+  white-space: nowrap;
+}
+.brand strong {
+  font-size: 16px;
+  letter-spacing: 2.2px;
+}
+.brand span {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid #485c4f42;
+  color: var(--dim);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.controls {
+  gap: 8px;
+}
+header .controls {
+  padding: 4px;
+  gap: 1px;
+}
+header .controls button {
+  padding: 0 12px;
+  height: 33px;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+}
+header .controls #fleet-open {
+  font-weight: 650;
+  color: #365d21;
+  background: #f8fff88c;
+}
+header .controls #fleet-open:hover {
+  background: #f7fff3;
 }
 button:hover,
 button:focus-visible {
@@ -167,14 +174,14 @@ button:focus-visible {
   text-shadow: 0 1px 5px #231815;
 }
 aside {
-  top: calc(4vh + 55px);
-  right: 3.3vw;
+  top: calc(var(--top) + 55px);
+  right: var(--gutter);
   padding: 19px;
   line-height: 1.9;
   white-space: pre-wrap;
   max-width: min(430px, 92vw);
   border-radius: 14px;
-  background: #fffefbfa;
+  background: #f9fcf9c9;
   overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
@@ -194,8 +201,8 @@ aside {
 }
 #tools {
   position: fixed;
-  left: 3.3vw;
-  top: calc(4vh + 58px);
+  left: var(--gutter);
+  top: calc(var(--top) + 58px);
   display: flex;
   gap: 12px;
   align-items: center;
@@ -226,6 +233,14 @@ select {
 }
 button:active {
   transform: scale(0.96);
+}
+@media (min-width: 1250px) {
+  #tools {
+    left: 50%;
+    transform: translateX(-50%);
+    top: var(--top);
+    flex-direction: column;
+  }
 }
 @media (max-width: 760px) {
   #tools {
@@ -264,9 +279,7 @@ aside select {
   font: inherit;
   accent-color: var(--seu-green);
 }
-aside button,
-#climate,
-#edit {
+aside button {
   padding: 0 15px;
 }
 aside button,
@@ -353,7 +366,7 @@ dialog button {
 }
 #map-key span {
   position: absolute;
-  right: 3.3vw;
+  right: var(--gutter);
   bottom: 16vh;
   border-bottom: 2px solid white;
   padding-bottom: 5px;
@@ -374,12 +387,17 @@ body.clean #world {
     gap: 4px;
   }
   header .controls button {
-    padding: 0 9px;
+    padding: 0 8px;
   }
 }
 @media (max-width: 648px) {
   header .brand {
     display: none;
+  }
+  header .controls button {
+    font-size: 12px;
+    min-width: 0;
+    padding: 0 6px;
   }
   header {
     justify-content: flex-end;

@@ -47,13 +47,13 @@ test("Changing formation moves only the references and permits interruption with
   assert.throws(() => f.advance(NaN));
   assert.throws(() => f.advance(-1));
 });
-test("120 s buffer and north-positive SI telemetry stay consistent across the 360 degree crossing", () => {
+test("Full passage and north-positive SI telemetry stay consistent after arrival", () => {
   const f = formation();
-  f.advance(133);
+  f.advance(300);
   assert.equal(f.frames.length, historySeconds * sampleHz + 1);
-  assert.equal(f.frames[0].t, 13);
+  assert.equal(f.frames[0].t, 0);
   const csv = exportTracks(f.frames).trim().split("\r\n");
-  assert.equal(csv.length, 1 + 5 * 1201);
+  assert.equal(csv.length, 1 + 5 * f.frames.length);
   const b = f.read().boats[4],
     row = csv.at(-1).split(",");
   assert.equal(row.length, 17);

@@ -3,7 +3,9 @@ import { chromium } from "playwright-core";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { bundle, hash } from "../m9/bundle.mjs";
 import assert from "node:assert/strict";
-const wakeDir = "out/m17/wake/";
+const current = process.argv.includes("--m19");
+const output = current ? "out/m19/" : "out/m18/";
+const wakeDir = current ? output + "wake/" : "out/m17/wake/";
 const base = "out/m16/",
   json = async (name) => JSON.parse(await readFile(name));
 const html = (await readFile("apps/desktop/index.html", "utf8"))
@@ -107,16 +109,16 @@ try {
       facade: process.argv.includes("--facade"),
     });
     if (process.argv.includes("--facade")) {
-      await mkdir("out/m18", { recursive: true });
+      await mkdir(output, { recursive: true });
       for (const f of frames) {
         await writeFile(
-          "out/m18/facade-" + f.name + ".jpg",
+          output + "facade-" + f.name + ".jpg",
           Buffer.from(f.image.split(",")[1], "base64"),
         );
         delete f.image;
       }
       await writeFile(
-        "out/m18/facades.json",
+        output + "facades.json",
         JSON.stringify(frames, null, 2) + "\n",
       );
       console.table(frames);
