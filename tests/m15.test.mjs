@@ -23,7 +23,7 @@ test("M15 has three arches on the mapped axis and retains historical M13 geometr
   assert.equal(old.bridge.arches.length, 4);
   assert.equal(bridge.arches.length, 3);
   assert.equal(bridge.piers.length, 4);
-  assert.equal(site.fit.revision, "west-m15.2");
+  assert.equal(site.fit.revision, "west-m16.1");
   assert.equal(bridge.dx, old.bridge.dx);
   assert.equal(bridge.dz, old.bridge.dz);
   assert.equal(site.fence.id, "F1");

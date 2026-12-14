@@ -1,3 +1,4 @@
+import { atlas } from "../../tools/m16/atlas.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -11,8 +12,8 @@ export default defineConfig(({ mode }) => {
     );
   const manifest = file("parts.json");
   const survey =
-    mode === "m15" ||
-    (mode === "development" && existsSync(file("../m15/textures/index.json")));
+    mode === "m16" ||
+    (mode === "development" && existsSync(file("../m16/textures/index.json")));
   const active =
     survey ||
     mode === "m12" ||
@@ -29,30 +30,15 @@ export default defineConfig(({ mode }) => {
         load(id) {
           if (id === "\0virtual:seu-field") {
             if (!survey) return "export default null";
-            const inventory = JSON.parse(
-              readFileSync(file("../m15/textures/index.json"), "utf8"),
-            );
-            const entries = Object.entries(inventory).map(
-              ([name, digest], i) => {
-                if (!/^[a-z]+\.(jpg|png)$/.test(name))
-                  throw Error("实景样本路径错误");
-                const p = file("../m15/textures/" + name);
-                if (
-                  createHash("sha256").update(readFileSync(p)).digest("hex") !==
-                  digest
-                )
-                  throw Error("实景样本校验失败 " + name);
-                return {
-                  stmt:
-                    "import sample" +
-                    i +
-                    " from " +
-                    JSON.stringify(p + "?url") +
-                    ";",
-                  prop: name.split(".")[0] + ": sample" + i,
-                };
-              },
-            );
+            const entries = [...atlas()].map(([id, path], i) => ({
+              stmt:
+                "import sample" +
+                i +
+                " from " +
+                JSON.stringify(normalizePath(path) + "?url") +
+                ";",
+              prop: id + ":sample" + i,
+            }));
             return (
               entries.map((e) => e.stmt).join("\n") +
               "\nexport default {" +

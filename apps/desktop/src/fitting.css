@@ -11,9 +11,9 @@
   max-height: calc(96vh - 122px);
   padding: 0;
   overflow: hidden;
-  background: #0d2734f7;
-  border: 1px solid #9bc4c447;
-  box-shadow: 0 22px 52px #00141c55;
+  background: #fffefbfa;
+  border: 1px solid #23181522;
+  box-shadow: 0 22px 52px #23181533;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -26,9 +26,9 @@
 }
 #fitting button[aria-pressed="true"],
 #fitting #fit-save {
-  color: #0c393b;
+  color: #231815;
   font-weight: 600;
-  background: #9ee7d1;
+  background: #fdd000;
 }
 #fitting button:disabled {
   opacity: 0.45;
@@ -57,7 +57,7 @@
 .fit-title span {
   margin-left: 14px;
   font-size: 12px;
-  color: #b2c8cd;
+  color: #635d56;
 }
 #fit-close {
   font-size: 19px;
@@ -67,13 +67,13 @@
   min-height: 0;
   flex: 1;
   gap: 0;
-  border-block: 1px solid #88a2ab40;
+  border-block: 1px solid #23181521;
 }
 .fit-view {
   position: relative;
   flex: 1;
   min-width: 0;
-  background: linear-gradient(#e1eae8, #bccdcc);
+  background: linear-gradient(#f3f1ec, #d8d6d2);
   overflow: hidden;
 }
 .fit-view .fit-bar {
@@ -96,15 +96,15 @@
   position: absolute;
   bottom: 53px;
   left: 12px;
-  color: #304b52;
+  color: #524742;
   font-size: 11px;
   pointer-events: none;
 }
 #fit-contacts {
   position: absolute;
   bottom: 0;
-  background: #133543f2;
-  color: #dfefed;
+  background: #fffffff7;
+  color: #231815;
   width: 100%;
   padding: 6px 12px;
   min-height: 45px;
@@ -113,14 +113,14 @@
   pointer-events: none;
 }
 #fitting .warning {
-  color: #ffb586;
+  color: #a43c15;
 }
 .fit-form {
   width: 365px;
   overflow-y: auto;
   padding: 6px 16px 12px;
   scrollbar-width: thin;
-  scrollbar-color: #62938e transparent;
+  scrollbar-color: #4c7d2c transparent;
 }
 #fitting label {
   margin-top: 6px;
@@ -129,10 +129,10 @@
 #fitting input:not([type="range"]):not([type="checkbox"]) {
   padding: 4px 7px;
   border-radius: 6px;
-  border: 1px solid #8bb5bd55;
+  border: 1px solid #23181530;
   height: 29px;
-  background: #061e29;
-  color: #ebf7f6;
+  background: #ffffff;
+  color: #231815;
   min-width: 0;
 }
 #fitting input[type="range"] {
@@ -167,7 +167,7 @@
 .fit-section small {
   font-size: 11px;
   font-weight: 400;
-  color: #a1c5c8;
+  color: #625b54;
 }
 .fit-values {
   gap: 5px;
@@ -178,7 +178,7 @@
 }
 .fit-values span {
   flex: 1;
-  color: #abd0dc;
+  color: #605750;
 }
 #fit-base {
   flex: 1;
@@ -186,15 +186,15 @@
 #fit-gap {
   font-size: 12px;
   margin-top: 6px;
-  color: #a5e5cb;
+  color: #4c7d2c;
 }
 #fit-gap.warning {
-  color: #ffb586;
+  color: #a43c15;
 }
 #fit-note {
   margin-right: auto;
   font-size: 12px;
-  color: #bceadf;
+  color: #4d572a;
 }
 @media (max-height: 650px) {
   #fitting {

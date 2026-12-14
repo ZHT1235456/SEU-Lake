@@ -1,9 +1,10 @@
+import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { mkdir, copyFile } from "node:fs/promises";
 import { start } from "./asset-server/server.mjs";
 import { createServer, build } from "vite";
 const dev = process.argv[2] === "dev";
-const study = ["m10", "m11", "m12", "m13", "m15"].includes(process.argv[2])
+const study = ["m10", "m11", "m12", "m13"].includes(process.argv[2])
   ? process.argv[2]
   : null;
 const root = "apps/desktop";
@@ -38,7 +39,8 @@ try {
       "-p",
       root,
     ]);
-    await build({ root, mode: study ?? "production" });
+    const local = existsSync("out/m16/textures/index.json");
+    await build({ root, mode: study ?? (local ? "m16" : "production") });
   }
   const manifest = root + "/src-tauri/Cargo.toml";
   await run("cargo", [
@@ -56,10 +58,7 @@ try {
       (process.env.CARGO_TARGET_DIR || root + "/src-tauri/target") +
         "/release/seu-lake.exe",
       study
-        ? "out/SEU-Lake-" +
-            study.toUpperCase() +
-            (study === "m15" ? ".2" : "") +
-            ".exe"
+        ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
         : "out/SEU-Lake.exe",
     );
   }

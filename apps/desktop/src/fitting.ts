@@ -136,7 +136,7 @@ function setup(craft: Craft) {
   const sliders = { BowHatch: "fit-bow", SternHatch: "fit-stern" };
   let mode: "translate" | "rotate" | "inspect" = "translate";
   const frameBox = new T.Box3(),
-    box = new T.Box3Helper(frameBox, 0x16716d);
+    box = new T.Box3Helper(frameBox, 0x4c7d2c);
   scene.add(box);
   const contacts: Record<Hatch, Contact[]> = { BowHatch: [], SternHatch: [] };
   const warningLines = covers.map(() => {

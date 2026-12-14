@@ -75,7 +75,9 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
       trees.push({
         id: "west:shore:" + i,
         position,
-        scale: 9.5 + i * 1.7,
+        scale: g.site.field
+          ? [11.7, 12.1, 12.65, 10.36, 10.8][i]
+          : 9.5 + i * 1.7,
         tone: (i % 3) + 1,
       });
     const [x, z] = bank.station(3.8, 12.5);

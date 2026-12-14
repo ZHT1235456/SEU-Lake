@@ -71,7 +71,13 @@ function granite(rock: Rock) {
   const color = new T.Color(),
     damp = new T.Color(0x3f4a27),
     dark = new T.Color(0x756553);
-  const stone = rock.id === "S1" ? 0xeeeef5 : 0xfcfdff;
+  const variation = parseInt(rock.id.slice(1), 10);
+  const boulder = variation > 2;
+  const stone = boulder
+    ? [0xdededd, 0xa4a29a, 0xebece6, 0xc8c6bd][variation % 4]
+    : rock.id === "S1"
+      ? 0xeeeef5
+      : 0xfcfdff;
   function put(x: number, y: number, z: number, rough: number) {
     vertices.push(x, y, z);
     uv.push(x * 0.87 + y * 0.35, z * 0.87 + y * 0.85);
@@ -121,7 +127,13 @@ function granite(rock: Rock) {
         Math.sin(9 * dx + 14 * dz) * 0.007 +
         Math.sin(17 * dx - 19 * dz) * 0.005 +
         Math.cos(u * 181 + k * 83) * 0.005;
-      const y = rock.top + offset + fold - 0.026 * cut - 0.027 * radius ** 5;
+      const cleft = boulder
+        ? 0.05 * Math.sin(variation + dx * 6 + dz * 2.35) +
+          0.032 * Math.cos(variation + dz * 7.43) -
+          0.085 * radius ** 3
+        : 0;
+      const y =
+        rock.top + offset + fold - 0.026 * cut - 0.027 * radius ** 5 + cleft;
       put(x, y, z, clamp(cut + 0.24 * radius ** 3, 0, 1));
       const i = 1 + k * ring + u,
         j = 1 + k * ring + ((u + 1) % ring);

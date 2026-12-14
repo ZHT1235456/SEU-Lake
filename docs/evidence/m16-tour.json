@@ -1,0 +1,124 @@
+[
+  {
+    "event": "ready",
+    "fullscreen": true,
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "height": 1080,
+    "origin": "完整缓存 · 离线",
+    "pack": "1add7f7a2712d8b27dc04077fdba9f82c406e54e6658e821d07216cf47f7a83b",
+    "readyMs": 10159.09999999404,
+    "reconstruction": "west-m16.1",
+    "version": "2026.12.2",
+    "vessel": "ca0d07fa7d5698c06341a27be0217401cca6448d13071c5a150fbdeaa93336b2",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "width": 1920
+  },
+  {
+    "drawCalls": 144,
+    "event": "frame-sample",
+    "fps": 59.97001499250375,
+    "fullscreen": true,
+    "glError": 0,
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "height": 1080,
+    "origin": "完整缓存 · 离线",
+    "p95": 17.100000000000364,
+    "pack": "1add7f7a2712d8b27dc04077fdba9f82c406e54e6658e821d07216cf47f7a83b",
+    "readyMs": 10159.09999999404,
+    "reconstruction": "west-m16.1",
+    "shadersOK": true,
+    "triangles": 3770814,
+    "version": "2026.12.2",
+    "vessel": "ca0d07fa7d5698c06341a27be0217401cca6448d13071c5a150fbdeaa93336b2",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "width": 1920
+  },
+  {
+    "event": "tour",
+    "origin": "完整缓存 · 离线",
+    "returnPosition": [
+      -19.162853221119324,
+      173.58153964994688
+    ],
+    "revision": "0 条本地修正",
+    "samples": [
+      {
+        "hour": 17,
+        "mode": 0,
+        "month": 4,
+        "season": "春季",
+        "speed": 0,
+        "transition": 44.099999994039536,
+        "weather": 0,
+        "x": 0,
+        "z": 0
+      },
+      {
+        "hour": 17,
+        "mode": 4,
+        "month": 10,
+        "season": "秋季",
+        "speed": 0,
+        "transition": 32.80000001192093,
+        "weather": 1,
+        "x": -8.66483171316889,
+        "z": 173.34060764701903
+      },
+      {
+        "hour": 21,
+        "mode": 4,
+        "month": 7,
+        "season": "夏季",
+        "speed": 0.6758630211148743,
+        "transition": 54.10000002384186,
+        "weather": 3,
+        "x": -18.671161794196152,
+        "z": 173.5702552188545
+      },
+      {
+        "hour": 9,
+        "mode": 1,
+        "month": 1,
+        "season": "冬季",
+        "speed": 0.13322787005530626,
+        "transition": 23.299999982118607,
+        "weather": 4,
+        "x": -19.073099271743683,
+        "z": 173.5794797762099
+      },
+      {
+        "hour": 12,
+        "mode": 2,
+        "month": 6,
+        "season": "夏季",
+        "speed": 0.02568445406723128,
+        "transition": 33.5,
+        "weather": 2,
+        "x": -19.15275819038301,
+        "z": 173.58130796667467
+      },
+      {
+        "hour": 12,
+        "mode": 3,
+        "month": 7,
+        "season": "夏季",
+        "speed": 0,
+        "transition": 23.299999982118607,
+        "weather": 0,
+        "x": -19.162853221119324,
+        "z": 173.58153964994688
+      },
+      {
+        "hour": 12,
+        "mode": 4,
+        "month": 4,
+        "season": "春季",
+        "speed": 0,
+        "transition": 33.599999994039536,
+        "weather": 0,
+        "x": -19.162853221119324,
+        "z": 173.58153964994688
+      }
+    ]
+  }
+]

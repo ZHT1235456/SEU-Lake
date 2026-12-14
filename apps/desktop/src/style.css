@@ -1,10 +1,21 @@
+:root {
+  /* Southeast University VIS A5-1, screen colours */
+  --seu-green: #4c7d2c;
+  --seu-yellow: #fdd000;
+  --seu-ink: #231815;
+  --sheet: rgba(255, 255, 253, 0.95);
+  --edge: #23181521;
+  --dim: #635d56;
+  --float: 0 3px 18px #2318151c, 0 1px 3px #23181510;
+  color-scheme: light;
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
   color: white;
-  background: #132b39;
+  background: #ebe9e4;
   font:
     14px "Segoe UI",
     "Microsoft YaHei UI",
@@ -29,10 +40,10 @@ body:after {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #0c253a66,
-    transparent 23%,
+    transparent,
+    transparent 28%,
     transparent 60%,
-    #041922ad
+    #140f0caf
   );
   z-index: 0;
 }
@@ -67,20 +78,51 @@ header {
   margin: 0 18px 0 12px;
 }
 .brand span {
-  border-left: 1px solid #ffffff77;
+  border-left: 1px solid var(--edge);
   padding-left: 18px;
   letter-spacing: 2px;
 }
+.brand,
+.controls button,
+.switches,
+aside,
+#launch,
+#film,
+#drive button {
+  box-shadow: var(--float);
+}
+.brand {
+  background: var(--sheet);
+  color: var(--seu-ink);
+  padding: 0 18px 0 14px;
+  height: 44px;
+  border-radius: 12px;
+}
+.brand svg {
+  width: 31px;
+  color: var(--seu-green);
+}
+.brand svg path:first-child {
+  stroke: var(--seu-green);
+}
+.brand strong {
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+.brand span {
+  color: var(--dim);
+  font-size: 13px;
+}
 .controls {
-  gap: 10px;
+  gap: 8px;
 }
 button,
 .switches,
 aside {
-  color: white;
-  border: 1px solid #ffffff44;
-  background: #102b39a6;
-  border-radius: 25px;
+  color: var(--seu-ink);
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  border-radius: 12px;
 }
 button {
   height: 42px;
@@ -101,39 +143,40 @@ button svg {
 }
 button:hover,
 button:focus-visible {
-  background: #36606f;
-  outline: 1px solid #ffffff99;
+  background: #fff5c2;
+  outline: 1px solid var(--seu-green);
 }
 #exit:hover {
-  background: #974537;
+  background: #af3e25;
+  color: white;
 }
 #intro {
-  bottom: 16vh;
+  bottom: max(15vh, 90px);
   left: 3.5vw;
-  text-shadow: 0 2px 14px #092231;
+  text-shadow: 0 2px 14px #231815a8;
 }
 .eyebrow {
   font-size: 12px;
   letter-spacing: 2px;
-  color: #d5fff4;
+  color: #fff;
   font-weight: 600;
 }
 i {
   display: block;
-  background: #9ce9d5;
+  background: var(--seu-yellow);
   width: 27px;
   height: 2px;
   margin-right: 11px;
 }
 h1 {
-  font-size: clamp(34px, 3.4vw, 62px);
+  font-size: clamp(28px, 2.55vw, 46px);
   font-weight: 500;
   letter-spacing: 0.09em;
   margin: 9px 0;
 }
 #caption {
   letter-spacing: 1.4px;
-  color: #f1f5f6;
+  color: #fffefa;
 }
 footer {
   bottom: 4vh;
@@ -142,22 +185,27 @@ footer {
 .switches {
   padding: 4px;
 }
+.switches button:hover {
+  background: #f3f4ed;
+}
 .switches button {
+  border-radius: 8px;
+  font-weight: 500;
   background: none;
   border: 0;
   height: 33px;
   padding: 0 21px;
 }
 .switches button[aria-pressed="true"] {
-  background: #e2f8ee;
-  color: #13383e;
+  background: var(--seu-yellow);
+  color: var(--seu-ink);
   font-weight: bold;
 }
 .help,
 #state {
   font-size: 13px;
   letter-spacing: 0.8px;
-  text-shadow: 0 1px 5px #091b24;
+  text-shadow: 0 1px 5px #231815;
 }
 #state {
   margin-left: auto;
@@ -170,7 +218,7 @@ aside {
   white-space: pre-wrap;
   max-width: min(430px, 92vw);
   border-radius: 14px;
-  background: #0a2231e8;
+  background: #fffefbfa;
   overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
@@ -215,10 +263,10 @@ aside {
 select {
   padding: 0 14px;
   height: 38px;
-  border-radius: 25px;
-  background: #102b39ca;
-  color: white;
-  border: 1px solid #ffffff44;
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--seu-ink);
+  border: 1px solid var(--edge);
   font: inherit;
 }
 #tools .switches button {
@@ -265,9 +313,12 @@ aside label {
 }
 aside input,
 aside select {
-  color-scheme: dark;
+  color-scheme: light;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  color: var(--seu-ink);
   font: inherit;
-  accent-color: #99efd1;
+  accent-color: var(--seu-green);
 }
 aside button,
 #climate,
@@ -290,17 +341,17 @@ aside select {
 }
 #revision {
   max-width: 240px;
-  color: #a7f6dc;
+  color: var(--seu-green);
 }
 dialog {
-  background: #0e2938;
-  color: white;
-  border: 1px solid #ffffff40;
+  background: var(--sheet);
+  color: var(--seu-ink);
+  border: 1px solid var(--edge);
   border-radius: 16px;
   padding: 20px;
 }
 dialog::backdrop {
-  background: #051a2877;
+  background: #23181565;
 }
 dialog button {
   padding: 0 18px;
@@ -327,7 +378,7 @@ dialog button {
   font-size: 12px;
   padding: 4px 9px;
   height: auto;
-  background: #102e32de;
+  background: var(--sheet);
 }
 #map-key .west {
   transform: translate(-100%, -50%);
@@ -337,8 +388,8 @@ dialog button {
 }
 #map-key .vessel {
   transform: translate(-50%, 6px);
-  color: #ffd096;
-  background: #392713;
+  color: var(--seu-ink);
+  background: var(--seu-yellow);
 }
 #map-key .west::after,
 #map-key .east::before {
@@ -347,7 +398,7 @@ dialog button {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #aaffdd;
+  background: var(--seu-green);
   top: calc(50% - 4px);
 }
 #map-key .west::after {
@@ -385,7 +436,7 @@ footer:has([data-camera="8"]) .switches {
   flex-shrink: 0;
 }
 footer:has([data-camera="8"]) .switches button {
-  padding-inline: clamp(10px, 1.03vw, 22px);
+  padding-inline: clamp(8px, 0.84vw, 18px);
   white-space: nowrap;
 }
 @media (max-width: 1410px) {
@@ -402,4 +453,75 @@ footer:has([data-camera="8"]) .switches button {
 }
 .clean::after {
   display: none;
+}
+
+#apply,
+#launch,
+button[value="accept"] {
+  background: var(--seu-yellow);
+  font-weight: 600;
+}
+#editor input:not([hidden]),
+input[type="date"] {
+  padding: 5px 8px;
+}
+#stamp,
+#season {
+  color: var(--seu-green);
+  font-weight: 600;
+}
+body:has(#editor:not([hidden])) #edit,
+body:has(#environment:not([hidden])) #climate,
+body:has(#info:not([hidden])) #stats {
+  background: var(--seu-yellow);
+}
+header,
+.brand,
+#intro,
+footer {
+  pointer-events: none;
+}
+header button,
+footer .switches {
+  pointer-events: auto;
+}
+footer .switches button::before {
+  content: attr(aria-keyshortcuts);
+  color: var(--seu-green);
+  font: 600 10px "Segoe UI";
+  margin-right: 6px;
+}
+footer .switches button[aria-pressed="true"]::before {
+  color: var(--seu-ink);
+}
+footer .switches button {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 1180px) {
+  footer .switches button::before {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .brand span {
+    display: none;
+  }
+  #state {
+    font-size: 11px;
+  }
+}
+@media (max-height: 670px) {
+  #intro {
+    bottom: 80px;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+  h1 {
+    margin: 4px 0;
+  }
+  #caption {
+    font-size: 12px;
+  }
 }

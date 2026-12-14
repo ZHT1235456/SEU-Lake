@@ -1,5 +1,6 @@
 import type { MapData, Point } from "./index.ts";
-import field from "./field-fit.json" with { type: "json" };
+import deck from "./deck-fit.json" with { type: "json" };
+import field from "./terrace-fit.json" with { type: "json" };
 import original from "./west-fit.json" with { type: "json" };
 
 // All positions below are relative to a versioned shore or bridge, never to a camera.
@@ -15,12 +16,12 @@ function interpolate(keys: number[], values: number[], at: number) {
   );
 }
 export function westLayout(map: MapData, detailed = false, survey = false) {
-  const data = survey ? field : null;
+  const data = survey ? { ...field, ...deck } : null;
   const ref = field.views.find((v) => v.key === "D27")!;
   const fit = data
     ? {
         ...original,
-        revision: "west-m15.2",
+        revision: "west-m16.1",
         spans: 3,
         eastPierFraction: 2 / 3,
         front: data.front,
@@ -35,15 +36,15 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
           springHeight: 0.42,
           halfPier: 0.78,
         },
-        trunkStations: [-22, -17.6, -12.7, -7.9],
+        trunkStations: [-17, -12.45, -8.48, -4.71, 38.05],
         rocks: [
           ...original.rocks,
-          [-6, -0.19, 1.12, 0.65, 0.38],
-          [5.2, 0.16, 1.49, 0.66, 0.47],
-          [10.7, -0.21, 1.24, 0.86, 0.41],
-          [14.7, 0.22, 0.8, 0.64, 0.32],
-          [17.4, -0.1, 0.61, 0.55, 0.39],
-          [23.6, 0.16, 1.15, 0.62, 0.46],
+          [-6.3, 1.65, 1.07, 0.73, 0.67],
+          [5.65, 0.12, 1.12, 0.66, 0.43],
+          [7.5, 0.19, 1.31, 0.73, 0.5],
+          [8.95, 0.24, 0.59, 0.5, 0.29],
+          [13.53, -0.02, 0.47, 0.55, 0.21],
+          [-4.68, 1.22, 0.87, 0.61, 0.72],
         ],
         eye: ref.eye,
         projection: { angles: ref.angles, vfov: ref.vfov },
@@ -136,7 +137,18 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
           apron * unit((d - 0.3) / 1.66) * unit((11 - d + plaza * 2) / 3.9);
         old = mix(old, y, blend);
       }
-      const [, edge, start] = data.terrace;
+      // The path below the restaurant is at the base of a separate set
+      // of wide steps. A continuous ramp here would hide the lower windows.
+      const [, edge, start, end] = data.terrace;
+      if (x > -4 && x < 56 && z > start - 1 && z < end + 21) {
+        const apron =
+          unit((z - start + 1) / 5) *
+          unit((end + 21 - z) / 10) *
+          unit((56 - x) / 8) *
+          unit((x + 4) / 4);
+        const plaza = data.lower - 0.055 - 0.45 * unit((edge - 1.3 - x) / 3.2);
+        old = mix(old, plaza, apron * unit(d / 2.6));
+      }
       const stair = start - data.run;
       const plateau =
         unit((7 - Math.abs(x - edge - 1.85)) / 4) *
@@ -163,11 +175,49 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
         old = mix(old, Math.min(old, 0.93), shelf);
       }
     }
-    if (Math.abs(x - centre.x) > 32 || Math.abs(z - centre.z) > 32 || d > 22)
+    if (
+      Math.abs(x - centre.x) <= 32 &&
+      Math.abs(z - centre.z) <= 32 &&
+      d <= 22
+    ) {
+      const { along } = coordinates(x, z);
+      const influence = unit((24 - Math.abs(along)) / 11) * unit((22 - d) / 10);
+      old = mix(old, profile(along, d), influence);
+    }
+    if (!data || d <= 0 || x >= -50 || x <= -122 || z <= 123 || z >= 206)
       return old;
-    const { along } = coordinates(x, z);
-    const influence = unit((24 - Math.abs(along)) / 11) * unit((22 - d) / 10);
-    return mix(old, profile(along, d), influence);
+    // A measured image height constrains relative relief only. Keep the
+    // waterline and the original normalized launch cross sections at the toe.
+    const blend =
+      unit((z - 123) / 12) * unit((206 - z) / 6) * unit((122 + x) / 18);
+    const north = unit((180 - z) / 22);
+    const crown = unit((d - 5.2) / 7.5);
+    const ridge =
+      3.27 +
+      0.79 * north +
+      0.16 * north * Math.exp(-((x + 79) ** 2) / 26) +
+      0.14 * Math.sin(z * 0.23) +
+      0.06 * Math.sin(x * 0.86 + z * 0.65);
+    const target = mix(old, ridge, crown);
+    const bankGrade = interpolate(
+      [0, 0.55, 2, 5.2, 9.8, 13.8],
+      [0, 0.1, 0.46, 1.41, 2.31 + 0.72 * north, ridge],
+      d,
+    );
+    const strip = unit((202 - z) / 4) * unit((z - 182) / 6);
+    const y = mix(target, bankGrade, Math.max(strip, 0.97 * north));
+    const folds =
+      (0.041 * Math.sin(x * 1.42 + z * 0.86) +
+        0.063 * Math.cos(z * 0.82 - x * 0.37)) *
+      unit(d / 0.41) *
+      unit((6.5 - d) / 2.2);
+    const worn =
+      0.072 *
+      Math.exp(-((coordinates(x, z).along - d * 0.39) ** 2) / 0.63) *
+      unit(d / 0.8) *
+      unit((7 - d) / 3);
+    const bridgeDeck = 1 - unit((151 - z) / 9) * unit((17 - d) / 11);
+    return mix(old, Math.max(0.02, y + folds - worn), blend * bridgeDeck);
   }
   const rocks = fit.rocks.map(([s, d, w, l, y], i) => {
     const points = [
@@ -228,6 +278,7 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
     deck: fit.deck,
   };
   const [front, north, south] = fit.front;
+  const shop = data?.storefront[0] ?? front;
   const [top, edge, start, end] = fit.terrace;
   const rear = data ? data.wing[5] : footprint.points[0][0] + 1.3;
   const returnX = data ? rear : front + 3,
@@ -236,10 +287,10 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
     id: "west-face",
     points: data
       ? [
-          [front, north],
+          [shop, north],
           [rear, north],
           [rear, south],
-          [front, south],
+          [shop, south],
         ]
       : [
           [front, north],
@@ -259,9 +310,18 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
     edge,
     start,
     end,
-    front,
+    front: shop,
     stepRun: fit.structure.stepRun,
     width: fit.structure.stairWidth,
+    lowerSteps: data
+      ? Array.from({ length: 4 }, (_, i) => ({
+          x: edge - 4.5 + i * 0.8,
+          width: 0.8,
+          north: start + 2.3,
+          south: end + 8,
+          y: data.lower - 0.45 + (0.45 * (i + 1)) / 4,
+        }))
+      : [],
     count: fit.structure.stepCount,
   };
   const supports = [] as {
@@ -270,6 +330,7 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
     points: Point[];
     height: number;
   }[];
+  const shelter = { x: -1.24, z: 213.3, width: 1.14, span: 2.42 };
   if (data) {
     const [wx, wn, ws, , , back] = data.wing;
     const block = (cx: number, cz: number, w: number, d: number) => {
@@ -293,7 +354,24 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
     block(wx + 9, ws - 6, 22, 14);
     for (let i = 0; i < 4; i++) block(wx + 1.7, wn + 5 + 10.1 * i, 0.68, 0.62);
   }
-  const trees = fit.trunkStations.map((s) => station(s, treeInland));
+  if (data) {
+    const { x, z, width, span } = shelter;
+    supports.push({
+      id: "east-timber",
+      name: "东岸木构 · 外形推测",
+      height: 3.2,
+      points: [
+        [x - width / 2, z - span / 2],
+        [x + width / 2, z - span / 2],
+        [x + width / 2, z + span / 2],
+        [x - width / 2, z + span / 2],
+      ],
+    });
+  }
+  // Four slender trees seen across two angles plus the waterside tree by the rail.
+  const trees = fit.trunkStations.map((s, i) =>
+    station(s, data ? [6.07, 5.67, 4.47, 3.62, 0.68][i] : treeInland),
+  );
   const bank = {
     station,
     coordinates,
@@ -311,7 +389,7 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
   const marks = {
     west: station(0, walkMargin),
     bridge: axis(length / 2),
-    dining: [front, (north + south) / 2],
+    dining: [shop, (north + south) / 2],
   };
   const fence = data
     ? { id: "F1", a: [atZ(149.8).x - 0.62, 149.8], b: [-69.1, 136.4] }
@@ -333,6 +411,7 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
       : null;
   return {
     field: data,
+    shelter,
     supports,
     fit,
     bank,
@@ -355,20 +434,24 @@ export function refineBank(raw: Int32Array, site: WestLayout) {
   function split(a: Point, b: Point, c: Point) {
     const pts = [a, b, c];
     let index = -1,
-      longest = 1100 * 1100;
+      longest = 0;
     for (let i = 0; i < 3; i++) {
       const u = pts[i],
         v = pts[(i + 1) % 3];
       const distance = (u[0] - v[0]) ** 2 + (u[1] - v[1]) ** 2;
       const ex = (u[0] + v[0]) / 2,
         ez = (u[1] + v[1]) / 2;
+      const close =
+        site.field && ex > -103000 && ex < -62800 && ez > 138000 && ez < 201000;
       const stair =
         site.field &&
         ((Math.abs(ex + 104000) < 15500 && Math.abs(ez - 233000) < 31000) ||
           (ex > -14000 && ex < 100000 && ez > 135000 && ez < 450000));
       if (
         distance <= longest ||
-        (!stair &&
+        distance <= (close ? 470 * 470 : 1100 * 1100) ||
+        (!close &&
+          !stair &&
           (Math.abs((u[0] + v[0]) / 2 - 1000 * x) > 24500 ||
             Math.abs((u[1] + v[1]) / 2 - 1000 * z) > 24500))
       )

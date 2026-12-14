@@ -39,9 +39,10 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
       }
       woodGeo.computeVertexNormals();
       mat.onBeforeCompile = (shader) => {
-        shader.uniforms.bark = { value: tex.bark };
+        shader.uniforms.bark = { value: tex.trunk };
+        shader.uniforms.lime = { value: tex.lime };
         shader.fragmentShader =
-          "uniform sampler2D bark;\n" +
+          "uniform sampler2D bark,lime;\n" +
           shader.fragmentShader.replace(
             "#include <map_fragment>",
             `
@@ -52,12 +53,26 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
           float paint=smoothstep(edge,edge+.053,q.y+.16*(grit.r-.4))*
             (1.-smoothstep(.94,.959,q.y+.09*(grit.r-.4)+.007*sin(q.x*102.)));
           vec3 stripe=texture2D(map,q*vec2(2.,1.)+.008*grit.rg).rgb;
-          vec3 whitewash=mix(stripe,grit,.48)*1.64+1.8*(grit-.4);
-          diffuseColor.rgb*=mix(wood*2.25+.053*grit,clamp(whitewash,.054,1.54),paint);
+          vec3 whitewash=texture2D(lime,q*vec2(2.08,1.02)+.012*grit.rg).rgb*1.46+.69*(grit-.4)+.48*(stripe-.4);
+          diffuseColor.rgb*=mix(wood*.39+.027*grit,clamp(whitewash,.054,1.54),paint);
         `,
           );
       };
     }
+    if (!white)
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.trunk = { value: tex.trunk };
+        shader.fragmentShader =
+          "uniform sampler2D trunk;\n" +
+          shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            `
+        #include <map_fragment>
+        vec3 cambium=texture2D(trunk,vMapUv*vec2(2.04,1.37)).rgb;
+        diffuseColor.rgb+=cambium*(.21+.67*min(1.,cambium.r*3.));
+      `,
+          );
+      };
     const b = batch(group, woodGeo, n, mat);
     b.mesh.receiveShadow = b.mesh.castShadow = true;
     return (a: T.Vector3, z: T.Vector3, w: number, tint = 0xffffff) => {
@@ -132,20 +147,50 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
     );
   };
   const crowns = batch(group, new T.PlaneGeometry(), 2000, fineMat);
+  // Broadleaf evergreens remain in the winter canopy. Two crops of sky
+  // and branches give variable spatial frequencies on different limbs.
+  const spray = (map: T.Texture) => {
+    const mat = new T.MeshLambertMaterial({
+      map,
+      side: T.DoubleSide,
+      alphaTest: 0.46,
+    });
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
+        vec3 leaf=texture2D(map,vMapUv).rgb;
+        float detail=texture2D(map,vMapUv.yx*3.91).g;
+        vec2 p=vMapUv*2.-1.;
+        float opacity=(1.-smoothstep(.053,.29,leaf.g+.42*detail))*(1.-smoothstep(.27,1.,dot(p,p)+.43*detail));
+        diffuseColor.a*=opacity;
+        diffuseColor.rgb*=.47+leaf.g*4.6;
+      `,
+      );
+    };
+    return batch(group, new T.PlaneGeometry(), 1650, mat);
+  };
+  const sprays = [spray(tex.crown), spray(tex.sprig)];
+  const rngLeaf = rng(16095);
   const places = [
-    [-92.65, 193.94, 0.47],
-    [-91.83, 188.75, 0.51],
+    [-92.65, 193.94, 0.47, 1.706, 0.062],
+    [-91.83, 188.75, 0.51, 1.74, 0.035],
     [-91.56, 185.8, 0.42],
     [-90, 178.5, 0.51],
     [-87.1, 169.5, 0.42],
     [-91.4, 162.7, 0.43],
-    [-87.1, 154.1, 0.48],
-    [-83.2, 146.4, 0.45],
-    [-73.6, 143.5, 0.5],
+    [-86.8, 152.79, 0.226, 1.52, 0.015],
+    [-77.2, 146.45, 0.4, 1.71, 0.0],
+    [-73.6, 141.2, 0.41],
     [-107.5, 209.5, 0.39],
     [-111, 225, 0.42],
     [-111, 237, 0.55],
     [-116, 249, 0.37],
+    [-93.02, 148.16, 0.204, 1.47, 0.086],
+    [-91.04, 145.84, 0.377, 1.33, 0.104],
+    [-91.17, 182.43, 0.4],
+    [-88.5, 174.12, 0.36],
+    [-89.7, 171.37, 0.46],
   ];
   for (let i = 0; i < 15; i++)
     places.push([-79 + draw() * 32, 102 + draw() * 17, 0.21 + draw() * 0.27]);
@@ -174,12 +219,13 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
         );
     }
   }
-  for (const [x, z, w] of places) {
+  for (const [x, z, w, wash, tilt] of places) {
     const y = g.height(x, z),
       a = new T.Vector3(x, y - 0.11, z);
-    const h = 1.51 + draw() * 0.26,
-      lean = x === -92.65 ? 0.145 : (draw() - 0.5) * 0.14;
-    const at = (k: number) => new T.Vector3(x + k * lean, y + k, z + k * 0.045);
+    const h = wash ?? 1.51 + draw() * 0.26,
+      lean = x === -92.65 ? 0.198 : (draw() - 0.5) * 0.14;
+    const at = (k: number) =>
+      new T.Vector3(x + k * lean, y + k, z + k * (tilt ?? 0.045));
     base(a, at(h), w * 1.13);
     // Buttress roots follow the local ground normal instead of a flat foot.
     for (let i = 0; i < 6; i++) {
@@ -188,11 +234,12 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
         H = g.height(u, v);
       base(at(0.092), new T.Vector3(u, H - 0.123, v), w * 0.37, 0x72654c);
     }
-    branch(at(h - 0.011), at(3.52), w * 1.05);
+    const fork = x === -77.2 ? 3.13 : x === -87.27 ? 3.72 : 3.52;
+    branch(at(h - 0.011), at(fork), w * 1.05);
     for (let i = 0; i < 5; i++) {
       const angle = i * 2.4 + draw() * 0.49,
         side = new T.Vector3(Math.cos(angle), 0, Math.sin(angle));
-      const start = at(2.75 + draw() * 0.68),
+      const start = at(fork - 0.75 + draw() * 0.68),
         end = start.clone().addScaledVector(side, 0.66 + draw() * 1.47);
       end.y += 1.9 + draw() * 2.55;
       branch(start, end, w * (0.35 + draw() * 0.25), 0xc9b69d);
@@ -230,30 +277,91 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
             e.z,
           );
         }
-        crowns.put(
-          b.x,
-          b.y + 0.55,
-          b.z,
-          3.62,
-          3.36,
-          1,
-          [0x4a3630, 0x6b4c3e, 0x393323][j % 3],
-          angle + j * 0.38,
-          0.26,
-          draw() - 0.5,
-        );
-        canopy.put(
-          b.x,
-          b.y + 0.31,
-          b.z,
-          2.8 + draw(),
-          2.4 + draw(),
-          1,
-          [0x70754a, 0x6c644b, 0x484d26, 0x4b552c][Math.floor(draw() * 4)],
-          angle + draw(),
-          draw() - 0.5,
-        );
+        if (z < 130 || (x !== -77.2 && x !== -87.27 && i % 2 === 0))
+          crowns.put(
+            b.x,
+            b.y + 0.55,
+            b.z,
+            3.62,
+            3.36,
+            1,
+            [0x4a3630, 0x6b4c3e, 0x393323][j % 3],
+            angle + j * 0.38,
+            0.26,
+            draw() - 0.5,
+          );
+        if (z > 130 && (x < -66 || j < 2)) {
+          const green =
+            x === -77.2 || x === -93.02 || x === -92.65 || x === -91.04;
+          const p = green ? b.clone().lerp(a, 0.22) : b;
+          for (let k = 0; k < (green ? 3 : 1); k++) {
+            const f = rngLeaf() * 0.94 + 0.72;
+            sprays[(i + j + k) % 2].put(
+              p.x + rngLeaf() - 0.5,
+              p.y + rngLeaf() * 0.85,
+              p.z + rngLeaf() - 0.5,
+              f * (2.1 + rngLeaf()),
+              f * (1.89 + rngLeaf()),
+              1,
+              green
+                ? [0x475537, 0x36412f, 0x555e39, 0x38412e][(i + j + k) % 4]
+                : 0x716148,
+              angle + k * 1.45 + rngLeaf(),
+              rngLeaf() - 0.5,
+              rngLeaf() * 2 - 1,
+            );
+          }
+        }
+        if (x !== -77.2 || j % 2 === 0)
+          canopy.put(
+            b.x,
+            b.y + 0.31,
+            b.z,
+            2.8 + draw(),
+            2.4 + draw(),
+            1,
+            [0x70754a, 0x6c644b, 0x484d26, 0x4b552c][Math.floor(draw() * 4)],
+            angle + draw(),
+            draw() - 0.5,
+          );
       }
+    }
+  }
+  // Low, broken clusters leave the working strip open for launching.
+  for (const [x, z, height, radius] of [
+    [-79.42, 185.36, 0.84, 0.79],
+    [-74.23, 169.34, 0.54, 0.74],
+    [-75.1, 168.37, 0.63, 0.88],
+    [-96, 159, 1.24, 1.15],
+    [-98, 156, 1.14, 1.67],
+    [-98.9, 153, 1.1, 1.41],
+    [-67.6, 153, 0.84, 1.58],
+    [-68.8, 153, 0.81, 1.1],
+    [-64.1, 146, 1.29, 1.76],
+    [2.4, 201, 1.45, 2.43],
+    [4.1, 205, 1.73, 2.14],
+    [5.1, 209, 1.53, 2.38],
+  ]) {
+    for (let j = 0; j < 88; j++) {
+      const angle = rngLeaf() * 6.283,
+        d = Math.sqrt(rngLeaf());
+      const X = x + Math.cos(angle) * d * radius,
+        Z = z + Math.sin(angle) * d * radius * 0.78;
+      const h =
+        height * (0.73 + rngLeaf() * 0.27) * Math.sqrt(1 - 0.91 * d * d);
+      const tint = [0x525c31, 0x74814b, 0x45502f, 0x6f773b, 0x7e8142][j % 5];
+      sprays[j % 2].put(
+        X,
+        g.height(X, Z) + h * 0.41,
+        Z,
+        0.65 * radius,
+        1.24 * h,
+        1,
+        tint,
+        angle,
+        rngLeaf() * 0.69 - 0.31,
+        rngLeaf() - 0.5,
+      );
     }
   }
   return mat;
@@ -271,25 +379,32 @@ function wetland(
     indices: number[] = [],
     flex: number[] = [];
   const color = new T.Color();
-  function reed(x: number, z: number, y: number, h: number, broad: boolean) {
+  function reed(
+    x: number,
+    z: number,
+    y: number,
+    h: number,
+    broad: boolean,
+    bent = false,
+  ) {
     const a = random() * 6.28,
       dx = Math.sin(a),
       dz = Math.cos(a),
-      lean = (0.11 + random() ** 1.9) * h;
-    const w = (0.5 + random()) * (broad ? 0.104 : 0.014);
+      lean = (bent ? 0.18 + random() * 0.49 : 0.11 + random() ** 1.9) * h;
+    const w = (0.5 + random()) * (broad ? 0.104 : 0.011);
     const c = broad
       ? [0x64673a, 0x403e19, 0x738352, 0x574132]
       : [0xaf8957, 0xddc9a2, 0x90754f, 0xdac898];
     const hue = c[Math.floor(random() * 4)];
     const k = pos.length / 3;
     for (const t of [0, 0.31, 0.62, 0.85, 1]) {
-      const turn = lean * t ** 1.68;
+      const turn = lean * t ** (bent ? 2.2 : 1.68);
       for (const s of [-1, 1]) {
         const offset =
           s * w * (broad ? Math.sin(t * Math.PI) ** 0.62 : 1 - 0.66 * t);
         pos.push(
           x + dx * turn + dz * offset,
-          y + h * (t - (0.52 * lean * t ** 3) / h),
+          y + h * (t - ((bent ? 1.18 : 0.52) * lean * t ** (bent ? 5 : 3)) / h),
           z + dz * turn - dx * offset,
         );
         color.setHex(hue).multiplyScalar(0.16 + t * (1.44 + 0.43 * s));
@@ -299,7 +414,7 @@ function wetland(
     }
     for (let i = k; i < k + 8; i += 2)
       indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
-    if (!broad && random() < (x < -79 && z < 214 ? 0.31 : 0.14)) {
+    if (!bent && !broad && random() < (x < -79 && z < 214 ? 0.052 : 0.14)) {
       const x0 = x + dx * lean,
         z0 = z + dz * lean,
         y0 = y + h - 0.52 * lean;
@@ -324,7 +439,7 @@ function wetland(
           b + 0.096,
           v + 0.03 * dz + tipZ,
         );
-        const pale = 0.09 + random() * 0.38;
+        const pale = 0.31 + random() * 0.75;
         for (let a = 0; a < 3; a++) {
           colors.push(pale, pale * 0.83, pale * 0.63);
           flex.push(h);
@@ -404,6 +519,46 @@ function wetland(
         z > 217 && Math.cos(z * 0.57) > 0.05,
       );
   }
+  // Tussocks inside the bend near the boardwalk. Each leaf starts at a
+  // common crown and curves out then down under its own weight.
+  for (let i = 0; i < 110; i++) {
+    const z = 202.2 + random() * 3.6,
+      x = -88.25 + random() * 2.11;
+    const y = g.height(x, z);
+    if (g.distance(x, z) < 0 || roads.path!.sample(x, z) !== undefined)
+      continue;
+    const h = 2.31 + 0.47 * random();
+    for (let j = 0; j < 24; j++)
+      reed(
+        x + 0.064 * random(),
+        z + 0.09 * random(),
+        y - 0.08,
+        h * (0.61 + 0.55 * random()),
+        false,
+        true,
+      );
+  }
+  for (const [s, d, h] of [
+    [-2.6, 0.05, 0.83],
+    [-2.2, -0.28, 0.61],
+    [12.89, -0.25, 0.52],
+    [14.3, -0.08, 0.49],
+    [16.5, -0.38, 0.34],
+  ]) {
+    const [x, z] = g.site!.bank.station(s, d);
+    for (let j = 0; j < 112; j++) {
+      const X = x + random() * 0.46,
+        Z = z + random() * 0.47;
+      reed(
+        X,
+        Z,
+        g.height(X, Z) - 0.072,
+        h * (0.67 + 0.96 * random()),
+        false,
+        true,
+      );
+    }
+  }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
@@ -438,13 +593,15 @@ function groundCover(g: Ground, group: T.Group) {
     tints.push(c.r * m, c.g * m, c.b * m);
   }
   // Curled, tapered individual leaves sit on the actual triangulated bank.
-  for (let i = 0; i < 13900; i++) {
-    const z = 146 + r() * 56,
-      x = -63 - 0.423 * (z - 149) - r() * 19;
+  for (let i = 0; i < 27100; i++) {
+    const north = i >= 13900;
+    const z = north ? 141 + r() * 19 : 146 + r() * 56,
+      x = north ? -73 - r() * 26 : -63 - 0.423 * (z - 149) - r() * 19;
+    if (north && z < 144 && x > -88) continue;
     const y = g.height(x, z);
     if (y < 0.17 || r() > 0.68 + 0.31 * Math.sin(x * 0.91 + z * 0.61)) continue;
     const a = r() * 6.28,
-      w = 0.027 + r() * 0.051,
+      w = 0.024 + r() * (north ? 0.066 : 0.052),
       u = Math.cos(a) * w,
       v = Math.sin(a) * w;
     const q = g.height(x + u, z + v) + 0.012,
@@ -454,7 +611,7 @@ function groundCover(g: Ground, group: T.Group) {
     const mid = y + 0.008;
     c.setHex(
       [
-        0xd19959, 0x927140, 0x705134, 0xa2885a, 0xb69838, 0x8d5340, 0xe2c487,
+        0xb48b55, 0x927140, 0x705134, 0xc5a870, 0xa29442, 0x8d5340, 0xe2c487,
         0x64462e,
       ][Math.floor(r() * 8)],
     );
@@ -513,7 +670,7 @@ export function fieldwork(
     );
   };
   stonework(scene, g, roads, tex);
-  hall(scene, g, roads, tex);
+  const illuminate = hall(scene, g, roads, tex);
   const beds = garden(scene, g, roads, tex);
   const leaves = planeTrees(group, g, tex, roads),
     reeds = wetland(group, g, roads, wind),
@@ -527,7 +684,7 @@ export function fieldwork(
   for (let i = 0; i < 53; i++) {
     const a = prng() * Math.PI * 2,
       r = prng() * 49;
-    const m = 90 + i * 3;
+    const m = 140 + i * 2;
     brush.fillStyle = "rgb(" + m + "," + m + "," + m + ")";
     brush.beginPath();
     brush.ellipse(
@@ -551,6 +708,21 @@ export function fieldwork(
       side: T.DoubleSide,
     }),
   );
+  // A small amount of diffuse transmission keeps the petals from turning
+  // into black pinholes on back faces. Scale with daylight and instance tint.
+  const transmission = { value: 0 };
+  petals.mesh.material.onBeforeCompile = (s) => {
+    s.uniforms.transmissionGain = transmission;
+    s.fragmentShader =
+      "uniform float transmissionGain;\n" +
+      s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+        outgoingLight+=diffuseColor.rgb*transmissionGain;
+        #include <opaque_fragment>
+      `,
+      );
+  };
   const noise = rng(1007),
     axis = roads.path!.entry;
   for (let i = 0; i < 7900; i++) {
@@ -559,17 +731,24 @@ export function fieldwork(
     const d = entry
       ? (1.23 + noise() * 2.84) * (noise() > 0.5 ? -1 : 1)
       : 0.74 + noise() * 4.46 + 0.52 * Math.sin(s);
+    if (
+      !entry &&
+      ((s > 14.7 + d * 1.32 + noise() * 0.83 && s < 18 + d * 1.32) ||
+        d > 3.9 + noise() * 0.81 ||
+        s > 22.5 + d)
+    )
+      continue;
     const [x, z] = entry ? axis.at(s / axis.l, d) : site.bank.station(s, d);
     const h = g.height(x, z);
     if (h < 0.1 || roads.path!.sample(x, z) !== undefined) continue;
-    const y = h + 0.066 + noise() * 0.096;
+    const y = h + 0.034 + noise() * (entry ? 0.125 : 0.042);
     for (let k = 0; k < 2; k++)
       petals.put(
         x,
-        y - 0.065,
+        y - 0.047,
         z,
-        0.21,
-        0.2,
+        entry ? 0.206 : 0.087,
+        entry ? 0.2 : 0.068,
         1,
         [0x797c45, 0x927046, 0xadad68, 0x808447][i % 4],
         noise() * 5 + k * 1.7,
@@ -579,10 +758,10 @@ export function fieldwork(
       x,
       y + 0.008,
       z,
-      0.079 + noise() * 0.042,
-      0.101,
+      0.049 + noise() * 0.052,
+      entry ? 0.09 : 0.077,
       1,
-      [0xeb8c96, 0xde6866, 0xf0bfa8, 0xf1bf71, 0xe8a3aa, 0xb44f63][i % 6],
+      [0xffaabc, 0xe46b76, 0xffbfa8, 0xf1bf71, 0xffb3bc, 0xcc6873][i % 6],
       noise() * 4,
       -0.95 - noise(),
     );
@@ -592,7 +771,9 @@ export function fieldwork(
     Object.assign(shader.uniforms, {
       leafFall: season,
       meadow: { value: tex.meadow },
-      litter: { value: tex.litter },
+      litter: { value: tex.crackle },
+      turfSample: { value: tex.bank },
+      petals: { value: tex.carpet },
       flowers: { value: tex.flowers },
       bedSample: { value: tex.autumn },
     });
@@ -603,40 +784,48 @@ export function fieldwork(
         "#include <begin_vertex>\n slope=position;",
       );
     shader.fragmentShader =
-      "varying vec3 slope;uniform sampler2D meadow,litter,flowers,bedSample;uniform float leafFall;\n" +
+      "varying vec3 slope;uniform sampler2D meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
       shader.fragmentShader.replace(
-        "#include <map_fragment>",
+        "#include <color_fragment>",
         `
-     #include <map_fragment>
+     #include <color_fragment>
      vec2 p=slope.xz;
-     float local=(1.-smoothstep(32.,57.,abs(p.x+87.)))*(1.-smoothstep(46.,90.,abs(p.y-188.)));
+     float local=(1.-smoothstep(28.,44.,abs(p.x+87.)))*(1.-smoothstep(60.,87.,abs(p.y-188.)));
      if(local>.001){
-       float edge=dot(p-vec2(-73.36,174.),normalize(vec2(-1.,-.424)));
-       vec2 q=p+.021*sin(p.yx*4.32)+.035*sin(p*2.37);
-       vec3 turf=texture2D(meadow,q*vec2(.186,.248)).rgb;
-       vec3 fallen=texture2D(litter,mat2(.71,.71,-.71,.71)*q*.21).rgb;
-       float autumn=.61+.23*sin(p.x*.45-p.y*.54)+.22*cos(p.x*1.12+p.y*.47);
-       vec3 soil=mix(turf*vec3(1.13,1.35,1.1),fallen*1.32,clamp(leafFall*autumn,.0,.84));
-       float bloom=1.-smoothstep(1.41,3.13,abs(edge-3.11+.72*cos(p.y*.58)+.34*sin(q.x*4.1)));
-       bloom*=smoothstep(167.4,174.1,p.y)*(1.-smoothstep(195.,201.,p.y));
+       vec2 rel=p-vec2(-73.36308,174.);
+       float d=dot(rel,normalize(vec2(-1.,-.429)));
+       float along=dot(rel,normalize(vec2(-.429,1.)));
+       vec2 q=p+.026*sin(p.yx*4.32)+.087*sin(p*2.37)+.15*cos(p.yx*1.14);
+       vec3 turf=texture2D(turfSample,q*vec2(.174,.281)).rgb;
+       vec3 fallen=texture2D(litter,mat2(.71,.71,-.71,.71)*q*vec2(.157,.212),-.27).rgb;
+       vec3 field=texture2D(meadow,mat2(.82,-.57,.57,.82)*q*.201).rgb;
+       float noise=.48*sin(q.x*.91-q.y*.58)+.28*sin(q.x*2.53+q.y*.84)+.11*sin(q.x*5.13+q.y*7.43);
+       float north=1.-smoothstep(156.,181.,p.y);
+       float autumn=clamp((.14+.78*north+.43*noise)*leafFall,0.,1.);
+       vec3 soil=mix(mix(turf,field,clamp(.39+.45*noise,.03,.95))*vec3(.92,1.13,.97),fallen,autumn);
+       soil=mix(soil,max(vec3(.007),soil*1.32-vec3(.047,.035,.018)),north*leafFall);
+       soil*=mix(vec3(.69,1.25,.74),vec3(1.),leafFall);
+       float pass=abs(along-1.32*d-16.35+noise*.68);
+       float bloom=(1.-smoothstep(1.,2.3,abs(d-2.16+.47*noise+.26*sin(along*1.37))))*
+         smoothstep(-5.7,-2.4,along)*(1.-smoothstep(21.,24.,along-d))*smoothstep(1.1,2.38,pass);
+       float trail=abs(along-.45*d+.26*noise);
+       float trample=max(1.-smoothstep(.21,1.51,trail),1.-smoothstep(.64,1.89,pass))*(1.-smoothstep(4.,8.,d));
+       vec3 dirt=fallen*vec3(.72,.69,.86);
+       soil=mix(soil,dirt,clamp(trample+.24*noise,0.,.93));
        vec2 entry=p-vec2(-110.65,258.03);
        float depth=dot(entry,vec2(-.722,.692));
        float offset=abs(dot(entry,vec2(.692,.722)));
        float beds=smoothstep(-.9,.1,depth)*(1.-smoothstep(10.,12.8,depth))*smoothstep(.95,1.28,offset)*(1.-smoothstep(3.15,4.62,offset));
-       float foot=abs(p.y-174.+.42*(p.x+73.36)-.82*edge);
-       soil=mix(soil,texture2D(flowers,q*.47).rgb,bloom*(.52+.45*leafFall));
-       soil=mix(soil,fallen*.77,(1.-smoothstep(.17,.88,foot))*(1.-smoothstep(6.,9.,edge)));
-       vec2 floral=q+.14*sin(q.yx*2.4);
-       soil=mix(soil,texture2D(bedSample,floral*.24).rgb,clamp(max(beds,bloom*.87)*(.72+.23*leafFall),0.,1.));
-       vec3 speck=texture2D(litter,mat2(.76,-.65,.65,.76)*q*.65).rgb;
-       float earth=.73+.27*sin(q.y*1.26+q.x*.36)+.17*sin(q.x*.36+q.y*3.46);
-       soil*=vec3(3.54,2.83,2.94)*(.73+.24*earth);
-       soil+=vec3(.036,.028,.024)*leafFall+vec3(.95,.87,.69)*min(speck,.45)*(.39+.66*leafFall);
-       vec3 detail=texture2D(litter,q*.48).rgb;
-       soil*=vec3(.94,.94,3.04)*(.32+clamp(detail.g*6.8,.02,2.6));
-       soil=mix(soil,soil*vec3(1.43,.99,1.16),bloom*leafFall);
-       soil*=.5+.5*smoothstep(.05,.81,min(length(p-vec2(-92.65,193.94)),length(p-vec2(-91.83,188.75))));
-       diffuseColor.rgb=mix(diffuseColor.rgb,soil,local*smoothstep(.02,.29,slope.y));
+       vec3 flower=texture2D(flowers,q*.47).rgb;
+       vec3 floralPatch=texture2D(petals,q*vec2(.253,.31)).rgb;
+       soil=mix(soil,mix(floralPatch*1.13,flower,.33+noise*.13),bloom*(.51+.49*leafFall));
+       soil=mix(soil,texture2D(bedSample,q*.28).rgb,beds);
+       vec3 grit=texture2D(turfSample,q.yx*.73).rgb;
+       soil*=(.78+min(grit.g, .43)*1.44)*(.99+.19*noise);
+       float roots=min(length(p-vec2(-92.65,193.94)),length(p-vec2(-91.83,188.75)));
+       roots=min(roots,min(length(p-vec2(-91.04,145.84)),length(p-vec2(-93.02,148.29))));
+       soil*=.31+.69*smoothstep(.22,.91,roots);
+       diffuseColor.rgb=mix(diffuseColor.rgb,soil*1.32,local*smoothstep(.012,.24,slope.y));
      }
     `,
       );
@@ -713,9 +902,9 @@ export function fieldwork(
       );
   const sign = new T.Group();
   scene.add(sign);
-  const [sx, sz] = site.bank.station(-23.2, 2.3);
+  const [sx, sz] = [-73.3, 154.28];
   sign.position.set(sx, g.height(sx, sz), sz);
-  sign.rotation.y = -1.02;
+  sign.rotation.y = -1.66;
   const supports = batch(sign, new T.BoxGeometry(), 3);
   for (const x of [-0.36, 0.36])
     supports.put(x, 0.88, 0, 0.049, 1.81, 0.05, 0xb7b4aa);
@@ -753,6 +942,8 @@ export function fieldwork(
   sign.add(board);
   return {
     season(s: number, day: number, cover: number) {
+      illuminate(day);
+      transmission.value = 0.61 * day;
       petals.mesh.material.color.setHex(
         [0xffcfbe, 0xffeadc, 0xfeffcb, 0xffceac][s],
       );
@@ -765,7 +956,7 @@ export function fieldwork(
       leaves.alphaTest = [0.72, 0.48, 0.29, 0.53][s];
       reeds.color
         .setHex([0xffefdb, 0xbada86, 0xbcee72, 0xffd583][s])
-        .multiplyScalar(0.059 + day * (0.71 - cover * 0.44));
+        .multiplyScalar(0.059 + day * (0.99 - cover * 0.44));
     },
   };
 }

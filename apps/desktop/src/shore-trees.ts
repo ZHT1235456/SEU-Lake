@@ -25,7 +25,7 @@ function drySpray() {
         y = p * len;
       const k = 145 + Math.floor(110 * r());
       g.strokeStyle = "rgb(" + k + "," + k + "," + k + ")";
-      g.lineWidth = 1.3 + 2 * r();
+      g.lineWidth = 0.97 + 1.22 * r();
       g.beginPath();
       g.moveTo(x, y);
       g.lineTo(x + (r() - 0.5) * 38, y + 4 + 14 * r());
@@ -38,7 +38,7 @@ function drySpray() {
   return new T.MeshLambertMaterial({
     map,
     side: T.DoubleSide,
-    alphaTest: 0.34,
+    alphaTest: 0.32,
   });
 }
 
@@ -79,12 +79,20 @@ export function shoreTrees(group: T.Group, count: number, whole = false) {
       scale: h,
       tone,
     } = tree;
-    const r = rng(tree.id.endsWith("0") ? 322 : 181);
+    const r = rng(
+      whole
+        ? 349 + 127 * Number(tree.id.slice(-1))
+        : tree.id.endsWith("0")
+          ? 322
+          : 181,
+    );
     const origin = new T.Vector3(x, y - 0.05, z),
       tip = new T.Vector3(x + 0.08, y + h, z - 0.025);
-    stem(origin, tip, 0.018 * h);
+    stem(origin, tip, (whole ? 0.014 : 0.018) * h);
     for (let i = 0; i < 48; i++) {
-      const t = 0.18 + 0.8 * ((i + 0.48 * r()) / 48),
+      const t =
+          (whole && tree.id.endsWith("4") ? 0.122 : 0.18) +
+          0.8 * ((i + 0.48 * r()) / 48),
         angle = 2.4 * i + 0.2 * r();
       const u = new T.Vector3(Math.cos(angle), 0, Math.sin(angle));
       const v = new T.Vector3(-u.z, 0, u.x);
@@ -143,7 +151,7 @@ export function shoreTrees(group: T.Group, count: number, whole = false) {
           );
         }
         if (r() > 0.21) {
-          const d = len * (0.19 + r() * 0.34);
+          const d = len * (whole ? 0.33 + r() * 0.54 : 0.19 + r() * 0.34);
           for (const a of [angle, angle + Math.PI / 2])
             winter.put(
               twig.x,
@@ -152,7 +160,7 @@ export function shoreTrees(group: T.Group, count: number, whole = false) {
               d,
               d * 0.76,
               1,
-              tree.id.endsWith("0") ? 0x725044 : 0x995739,
+              tree.id.endsWith("0") ? 0x725044 : j % 3 ? 0xa57656 : 0x855142,
               a,
               0.35,
               r(),

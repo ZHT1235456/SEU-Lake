@@ -1,3 +1,4 @@
+import { arcade } from "./arcade";
 import * as T from "three";
 import type { Ground } from "../../../packages/geo";
 import type { Paths } from "../../../packages/geo/paths";
@@ -11,9 +12,7 @@ export function hall(
   roads: Paths,
   tex: Record<string, T.Texture>,
 ) {
-  const site = g.site!,
-    f = site.field!,
-    { terrace } = site;
+  const f = g.site!.field!;
   const [x, n, s] = f.front,
     [low, h] = f.glass,
     [wx, wn, ws, wh, wl, back] = f.wing;
@@ -30,16 +29,8 @@ export function hall(
   const trim = 0xf6f6f5,
     shade = 0xbcbfc2,
     black = 0x20232b,
-    dark = 0x16202d,
     lite = 0xdce2ec,
     rust = 0x71403b;
-  const glazing = new T.MeshLambertMaterial({
-    color: 0xbcd5dc,
-    transparent: true,
-    opacity: 0.23,
-    depthWrite: false,
-  });
-  const panels = batch(group, new T.BoxGeometry(), 120, glazing);
   function face(
     key: string,
     X: number,
@@ -52,7 +43,7 @@ export function hall(
     const mat = new T.MeshLambertMaterial({
       map: tex[key],
       emissiveMap: tex[key],
-      emissive: 0x999999,
+      emissive: key === "curtain" ? 0xbababa : 0xa9a9a9,
     });
     const mesh = new T.Mesh(new T.PlaneGeometry(width, height), mat);
     mesh.name = key;
@@ -126,70 +117,8 @@ export function hall(
     }
     slab(x1 - 0.32, x2 + 0.25, b + 0.19, z1 - 0.32, z2 + 0.32, 0.3, shade);
   }
-  // Front atrium, a recessed dark shopfront under the wrap-around glazed overhang.
-  const { edge, start, end, stepRun, top: y, width } = terrace;
-  box((back + x) / 2, (low + 2) * 0.5, m, depth, low - 2, w, 0x111a24);
-  for (let j = 0; j < 18; j++) {
-    const z = n + (w * (j + 0.5)) / 18;
-    box(
-      x - 0.085,
-      (y + low) / 2,
-      z,
-      0.11,
-      low - y,
-      w / 18 - 0.055,
-      [0x334559, 0x253448, 0x293341, 0x344759][j % 4],
-    );
-    box(x - 0.19, (y + low) / 2, z - w / 36, 0.1, low - y, 0.057, shade);
-    box(x - 0.1, (2 + y) / 2, z, 0.1, y - 2, w / 18 - 0.07, 0x202630);
-    if (j % 4 !== 3)
-      box(
-        x - 0.16,
-        y + 1,
-        z,
-        0.11,
-        0.12,
-        w / 18 - 0.39,
-        j % 3 === 0 ? 0xe9cc87 : 0x677481,
-      );
-  }
-  const r = new T.Color();
-  for (let j = 0; j < 24; j++) {
-    const z = n + ((j + 0.5) * w) / 24;
-    const shade = 0.35 + 0.46 * Math.cos(j * 4.9) ** 2;
-    for (const [a, b] of [
-      [2, y - 1.12],
-      [y + 0.22, y + 3.43],
-      [y + 3.5, low],
-    ]) {
-      box(
-        x - 0.187,
-        (a + b) * 0.5,
-        z,
-        0.04,
-        b - a - 0.08,
-        w / 24 - 0.039,
-        r
-          .setHex(a > y + 3 ? 0x435267 : 0x1d2b35)
-          .multiplyScalar(shade)
-          .getHex(),
-      );
-      if ((j * 7) % 11 < 3)
-        box(x - 0.213, a + 0.88, z, 0.037, 0.82, 0.124, 0x5f656d);
-    }
-  }
-  for (let i = 0; i < 18; i++)
-    box(
-      x - 0.22,
-      y + 1.93,
-      n + 1 + i * 0.132,
-      0.025,
-      0.074,
-      0.039,
-      i % 4 === 0 ? 0xe1a867 : 0xeee5bc,
-    );
-  for (const Y of [y + 2.8, low - 0.4, 3.65])
-    box(x - 0.236, Y, m, 0.17, 0.08, w, black);
+  // Shopfronts are recessed below the overhanging glass hall.
+  const illuminate = arcade(group, g, roads, tex);
   box((back + x) / 2, (h + low) / 2, m, depth, h - low, w, 0x587088);
   face("curtain", x - 0.03, (low + h) / 2, m, w, h - low);
   face(
@@ -209,10 +138,10 @@ export function hall(
       0.15,
       h - low,
       0.068,
-      i < 3 ? lite : 0x344253,
+      i < 3 ? lite : 0x566c84,
     );
   for (let i = 0; i <= 5; i++)
-    box(x - 0.095, low + ((h - low) * i) / 5, m, 0.155, 0.065, w, 0x3e5265);
+    box(x - 0.095, low + ((h - low) * i) / 5, m, 0.155, 0.052, w, 0x566c84);
   for (const z of [n, n + w * 0.173, s])
     box(x - 0.22, (h + low) / 2, z, 0.55, h - low + 0.15, 0.31, trim);
   slab(x - 0.52, back, low + 0.11, n - 0.23, n + w * 0.2, 0.31, trim);
@@ -228,6 +157,8 @@ export function hall(
       k % 4 === 0 ? trim : lite,
     );
   grid(x, back, n, s, h, top, 14, 1, 24);
+  face("rib", x - 0.05, (top + h) * 0.5, m, w, top - h);
+  face("south", (back + x) * 0.5, low - 2.85, s + 0.02, depth, 5.52, true);
   slab(x - 0.5, back, h + 0.1, n - 0.18, s + 0.38, 0.3, trim);
   // Shadowed loggia, raised south wing, piers and the red vertical screen.
   box((back + wx) / 2, (wl + top) / 2, s - 6, wx - back, top - wl, 18, black);
@@ -267,78 +198,82 @@ export function hall(
     box(wx + 1.7, wl - 0.61, wn + 5 + 10.1 * j, 0.91, 0.77, 0.89, black);
   }
   box(wx + 9, 9, ws - 6, 22, 14, 14, 0x292637);
+  face("logs", wx - 2.06, 9, ws - 5.34, 15, 14);
   for (let i = 0; i <= 16; i++) {
     box(wx - 2.32, 9, ws - 13 + 0.95 * i, 1, 14, 0.26, rust);
     box(wx - 2.8, 9, ws - 13 + 0.95 * i, 0.13, 14, 0.3, 0x96554d);
     box(wx + i * 1.25, 9, ws + 1.75, 0.28, 14, 1.2, rust);
   }
   // Stepped upper storeys. Depth and unseen elevations remain estimates.
-  grid(x + 14, back + 16, n + 3, s + 3, top + 0.2, top + 6.8, 15, 2, 24);
-  grid(back + 4, wx + 43, n - 6, s + 1, 24, 56, 18, 8, 23);
-  grid(wx + 37, wx + 79, n + 3, ws - 1, 24, 48, 31, 6, 22);
-  face("office", back + 3.95, 40, (n + s - 5) / 2, s - n + 7, 31.8);
-  face("office", wx + 36.95, 36, (n + ws + 2) / 2, ws - n - 4, 23.8);
-  box(wx + 16, 57, n + 11, 39, 6, 25, 0x442b30);
-  for (let j = 0; j < 68; j++)
-    box(wx - 3.57, 57, n - 1.5 + j * 0.37, 0.24, 6, 0.095, 0x8c5151);
-  for (let j = 0; j < 88; j++)
-    box(wx - 3.5 + j * 0.45, 57, n + 23.6, 0.11, 6, 0.36, 0x663932);
-  // Deck, independent glass safety panels, nosings, railing shoes and risers.
-  slab(edge, x + 0.12, y, start, end, 1.26, trim);
-  slab(edge + 0.3, x + 0.15, y - 0.94, start, end, 0.52, 0x27282a);
-  slab(x, back, y, s, end, 0.98, shade);
-  for (let z = start + 0.9; z < end; z += 5.4)
-    box(edge + 1.57, y / 2, z, 0.56, y, 0.55, shade);
-  for (let z = start; z < end; z += 0.96) {
-    box(edge + 0.12, y + 0.58, z, 0.045, 1.18, 0.052, 0x67727b);
-    panels.put(edge + 0.15, y + 0.64, z + 0.466, 0.02, 1.02, 0.91, 0xffffff);
-  }
-  for (const Y of [y + 0.12, y + 1.19])
-    box(edge + 0.12, Y, (start + end) / 2, 0.071, 0.067, end - start, lite);
-  for (const t of roads.treads) {
-    box(
-      edge + width / 2,
-      t.y - 0.59,
-      (t.lo + t.hi) / 2,
-      width,
-      1.18,
-      t.hi - t.lo + 0.003,
-      trim,
-    );
-    box(edge + width / 2, t.y - 0.027, t.lo, width, 0.053, 0.04, shade);
-  }
-  for (const X of [edge + 0.1, edge + width - 0.1]) {
-    const rise = y - f.foot;
-    box(
-      X,
-      y - rise * 0.5 + 1.16,
-      start - stepRun * 0.5,
-      0.065,
-      0.084,
-      Math.hypot(rise, stepRun),
-      shade,
-      0,
-      -Math.atan2(rise, stepRun),
-    );
-    for (let i = 0; i <= 5; i++)
+  grid(x + 18, back + 13, n + 9.4, s + 1.3, top + 0.2, top + 7.4, 12, 2, 19);
+  face("rib", x + 17.94, top + 3.8, m + 5.35, w - 8.1, 6.9);
+  const north = n + 10.9,
+    south = s + 6;
+  grid(back + 4, wx + 24, north, south, 24, 56, 16, 8, 18);
+  grid(wx + 37, wx + 79, n + 10, ws - 1, 24, 58, 29, 9, 22);
+  face("tower", back + 3.95, 40, (north + south) / 2, south - north, 31.8);
+  face("office", wx + 36.95, 41, (n + ws + 9) / 2, ws - n - 11, 33.8);
+  face("rib", wx + 36.93, 26, (n + ws + 9) / 2, ws - n - 11, 3.91);
+  box(back + 21.1, 59, n + 21, 30, 6, 18, 0x442b30);
+  for (let j = 0; j < 54; j++)
+    box(back + 6.04, 59, n + 12.17 + j * 0.334, 0.31, 6, 0.112, 0x975855);
+  for (let j = 0; j < 72; j++)
+    box(back + 6.1 + j * 0.42, 59, n + 30.06, 0.125, 6, 0.34, 0x824641);
+  // The small brown roof at the break in the reed bed is visible at
+  // 16:58 and 16:59. The reverse and the contents are unknown.
+  const hut = g.site!.shelter;
+  const { x: X, z: Z, width: W, span: L } = hut,
+    H = g.height(X, Z);
+  for (const u of [-1, 1]) {
+    for (const v of [-1, 1])
       box(
-        X,
-        y - (rise * i) / 5 + 0.56,
-        start - (stepRun * i) / 5,
-        0.07,
-        1.17,
-        0.067,
-        shade,
+        X + u * W * 0.45,
+        H + 0.66,
+        Z + v * L * 0.45,
+        0.14,
+        1.94,
+        0.15,
+        0x543527,
+      );
+    box(
+      X + u * W * 0.365,
+      H + 1.904,
+      Z,
+      W * 0.97,
+      0.12,
+      L + 0.55,
+      0x633c32,
+      0,
+      0,
+      -u * 0.441,
+    );
+    for (let j = 0; j < 15; j++)
+      box(
+        X + u * W * 0.365,
+        H + 1.963,
+        Z - (L + 0.54) / 2 + j * 0.21,
+        W * 0.96,
+        0.05,
+        0.045,
+        0x815442,
+        0,
+        0,
+        -u * 0.441,
       );
   }
-  box(
-    edge + width * 0.5,
-    f.foot * 0.5,
-    start - stepRun + 0.26,
-    width,
-    f.foot,
-    0.53,
-    trim,
-  );
+  box(X, H + 2.18, Z, 0.13, 0.153, L + 0.61, 0x4f3229);
+  box(X, H + 1.03, Z, 0.18, 1.06, L - 0.18, 0x523729);
+  for (let i = 0; i < 16; i++)
+    box(
+      X - 0.103,
+      H + 1.01,
+      Z - L * 0.43 + i * L * 0.057,
+      0.054,
+      0.83,
+      0.123,
+      i % 3 === 0 ? 0x846858 : 0x856050,
+    );
+  box(X - 0.162, H + 0.48, Z, 0.32, 0.094, L - 0.13, 0x573728);
   if (solids.mesh.count > 4700) throw Error("临湖建筑实例过多");
+  return illuminate;
 }

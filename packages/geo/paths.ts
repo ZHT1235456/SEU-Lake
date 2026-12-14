@@ -61,7 +61,19 @@ export function paths(g: Ground) {
         strips.push({ a, b, width, bridge: true, kind: r.kind, id: r.id });
       continue;
     }
-    const p = r.points;
+    // The mapped centreline plus its inferred 6 m width covered the grass
+    // and the limewashed trees at 17:46–17:50. Adjust only two internal
+    // vertices of this section. Keep the original junctions and map intact.
+    const p =
+      site?.field && r.id === "630686733"
+        ? r.points.map(([x, z]) =>
+            x === -95.538 && z === 146.945
+              ? [-97.86, 144.12]
+              : x === -80.118 && z === 135.413
+                ? [-80.95, 134.38]
+                : [x, z],
+          )
+        : r.points;
     for (let i = 1; i < p.length; i++) {
       const [ax, az] = p[i - 1],
         [bx, bz] = p[i],
@@ -120,10 +132,42 @@ export function paths(g: Ground) {
     if (!y && g.distance(x, z) < (site?.bank.walkMargin ?? 0.4)) return null;
     if (site) {
       const { edge, front, start, end, top, width } = site.terrace;
-      if (x >= edge && x <= front && z >= start && z <= end) return top;
+      if (site.field) {
+        const u = site.terrace;
+        for (const step of u.lowerSteps)
+          if (
+            x >= step.x &&
+            x < step.x + step.width &&
+            z >= step.north &&
+            z <= step.south
+          )
+            return step.y;
+        // Keep the two guardrails clear and follow the deck around the south corner.
+        if (x >= edge - 1.3 && x < edge && z >= start + 2.6 && z <= end + 6.2)
+          return site.field.lower;
+        const atFront = x >= edge && x <= front && z >= start && z <= end;
+        const atSide =
+          x > front &&
+          x <= site.field.returnEnd &&
+          z >= site.field.front[2] &&
+          z <= end;
+        if (atFront || atSide) {
+          if (
+            x < edge + 0.26 ||
+            z > end - 0.26 ||
+            (z < start + 0.23 && x > edge + width - 0.15) ||
+            x > site.field.returnEnd - 0.2
+          )
+            return null;
+          return top;
+        }
+      } else if (x >= edge && x <= front && z >= start && z <= end) return top;
       if (x >= edge && x <= edge + width) {
         const stair = treads.find((t) => z >= t.lo && z < t.hi);
-        if (stair) return stair.y;
+        if (stair)
+          return site.field && Math.min(x - edge, edge + width - x) < 0.23
+            ? null
+            : stair.y;
       }
       for (const rock of site.bank.rocks)
         if (boundary(x, z, rock.points).d <= 0)

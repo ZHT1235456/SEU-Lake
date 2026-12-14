@@ -82,7 +82,7 @@ export function explore(
   const site = g.site;
   const caption =
     (site?.field
-      ? "M15 · 影像拟合"
+      ? "西岸实景拟合"
       : world.craft?.revision === "west-m13.1"
         ? "M13"
         : shape
@@ -100,9 +100,20 @@ export function explore(
     presets[0] = {
       name: "西岸草坡",
       p: [x, g.height(x, z) + 1.65, z],
-      pitch: -0.31,
+      pitch: site.field ? -0.047 : -0.31,
     };
     presets[3] = { name: "对岸建筑", p: [-13, 5, 154], pitch: 0.23 };
+    if (site.field) {
+      presets[3] = {
+        name: "麦当劳 · 临湖平台",
+        p: [-25.3, 5.27, 162.4],
+        pitch: 0.119,
+      };
+      const button =
+        document.querySelector<HTMLButtonElement>('[data-camera="3"]')!;
+      button.textContent = "麦当劳";
+      button.title = "麦当劳与楼前平台（4）";
+    }
     const angles = site.fit.projection.angles;
     presets.push({
       name: "冬季桥楼机位",
@@ -153,6 +164,11 @@ export function explore(
       btn.textContent = "砖径";
       presetButton.parentElement!.append(btn);
     }
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-camera]")
+      .forEach((btn, i) =>
+        btn.setAttribute("aria-keyshortcuts", String((i + 1) % 10)),
+      );
     el("view").textContent = presets[0].name;
     el("caption").textContent = caption;
   }
@@ -162,8 +178,8 @@ export function explore(
     pitch = presets[0].pitch,
     roll = 0,
     yaw = -Math.PI / 2,
-    fov = 56,
-    oldFov = 56,
+    fov = site?.field ? 32 : 56,
+    oldFov = fov,
     span = 900,
     since = -2000,
     film = 0,
@@ -306,7 +322,7 @@ export function explore(
     pos.fromArray(presets[i].p);
     pitch = presets[i].pitch;
     yaw = i === 2 ? 0 : -Math.PI / 2;
-    fov = 56;
+    fov = site?.field && i === 0 ? 32 : site?.field && i === 3 ? 34 : 56;
     roll = 0;
     if (i >= 4 && site) {
       const projection = i === 4 ? site.fit.projection : photos[i - 5];
@@ -323,7 +339,9 @@ export function explore(
         site ? caption : "西岸候选区 · 位置未实测",
         "虚拟水面 · 贴水视角",
         "北向上 · 拖动平移 · 滚轮缩放",
-        "建筑外观为推测复原",
+        site?.field
+          ? "上层玻璃后方 · 店面与平台按实拍拟合"
+          : "建筑外观为推测复原",
         "12 月第 27 秒 · 仅恢复机位，时间天气独立",
       ][i] ??
       (i === 9

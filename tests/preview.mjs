@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { start } from "../tools/asset-server/server.mjs";
 const assets = await start(
   47163,
-  process.argv.includes("--m13") || process.argv.includes("--m15"),
+  ["--m13", "--m15", "--m16"].some((k) => process.argv.includes(k)),
 );
 let browser, app;
 try {
@@ -36,7 +36,7 @@ try {
   );
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/west.png" });
-  const study = ["m10", "m11", "m12", "m13", "m15"].find((name) =>
+  const study = ["m10", "m11", "m12", "m13", "m15", "m16"].find((name) =>
     process.argv.includes("--" + name),
   );
   if (study) {
@@ -52,10 +52,11 @@ try {
     assert.equal(await page.locator("h1").innerText(), "冬季桥楼机位");
     assert.deepEqual(await clock(), values);
     await page.screenshot({ path: "out/" + study + "/preset.png" });
-    if (study === "m15") {
+    if (study === "m15" || study === "m16") {
       assert.deepEqual(values, ["2026-12-14", "0", "2"]);
       assert.equal(await page.locator("[data-camera]").count(), 10);
       for (const [key, label] of [
+        ...(study === "m16" ? [["4", "麦当劳"]] : []),
         ["6", "三拱"],
         ["7", "幕墙"],
         ["8", "草坡"],
@@ -66,7 +67,16 @@ try {
         await page.waitForTimeout(1140);
         assert.ok((await page.locator("h1").innerText()).includes(label));
         assert.deepEqual(await clock(), values);
-        await page.screenshot({ path: "out/m15/preset-" + key + ".png" });
+        if (key === "4")
+          assert.equal(
+            await page
+              .locator('[data-camera="3"]')
+              .evaluate((btn) => getComputedStyle(btn).backgroundColor),
+            "rgb(253, 208, 0)",
+          );
+        await page.screenshot({
+          path: "out/" + study + "/preset-" + key + ".png",
+        });
       }
     }
     await page.keyboard.press("3");
