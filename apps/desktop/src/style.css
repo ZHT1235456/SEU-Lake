@@ -1,7 +1,6 @@
 :root {
   /* Southeast University VIS A5-1, screen colours */
   --seu-green: #4c7d2c;
-  --seu-yellow: #fdd000;
   --seu-ink: #231815;
   --sheet: rgba(255, 255, 253, 0.95);
   --edge: #23181521;
@@ -126,7 +125,7 @@ button svg {
 }
 button:hover,
 button:focus-visible {
-  background: #fff5c2;
+  background: #edf5e9;
   outline: 1px solid var(--seu-green);
 }
 #exit:hover {
@@ -145,7 +144,7 @@ button:focus-visible {
   padding: 4px;
 }
 .switches button:hover {
-  background: #f3f4ed;
+  background: #edf5e9;
 }
 .switches button {
   border-radius: 8px;
@@ -156,8 +155,8 @@ button:focus-visible {
   padding: 0 21px;
 }
 .switches button[aria-pressed="true"] {
-  background: var(--seu-yellow);
-  color: var(--seu-ink);
+  background: var(--seu-green);
+  color: white;
   font-weight: bold;
 }
 #state {
@@ -334,8 +333,8 @@ dialog button {
 }
 #map-key .vessel {
   transform: translate(-50%, 6px);
-  color: var(--seu-ink);
-  background: var(--seu-yellow);
+  background: var(--seu-green);
+  color: white;
 }
 #map-key .west::after,
 #map-key .east::before {
@@ -376,7 +375,8 @@ dialog button {
 #apply,
 #launch,
 button[value="accept"] {
-  background: var(--seu-yellow);
+  background: var(--seu-green);
+  color: white;
   font-weight: 600;
 }
 #editor input:not([hidden]),
@@ -391,7 +391,8 @@ input[type="date"] {
 body:has(#editor:not([hidden])) #edit,
 body:has(#environment:not([hidden])) #climate,
 body:has(#info:not([hidden])) #stats {
-  background: var(--seu-yellow);
+  background: var(--seu-green);
+  color: white;
 }
 header,
 .brand {
@@ -407,4 +408,31 @@ header button {
   #state {
     font-size: 11px;
   }
+}
+
+#dynamics {
+  margin-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+#flow label {
+  gap: 8px;
+  font-size: 13px;
+}
+#flow small {
+  display: block;
+  color: var(--dim);
+  margin-top: 8px;
+}
+#flow input {
+  width: 125px;
+}
+#flow output {
+  width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#launch:disabled {
+  cursor: default;
+  background: var(--sheet);
+  color: var(--dim);
 }

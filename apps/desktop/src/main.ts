@@ -224,7 +224,38 @@ async function run() {
     sampled = false,
     tick = 0;
   const times: number[] = [];
-  let due = 0;
+  let due = 0,
+    performanceLine = "";
+  function updateInfo() {
+    const { state: fluid, model, b } = nav.boat;
+    const velocity = (n: number) => n.toFixed(2);
+    const next = [
+      "运行信息　/　" + (meta.reconstruction ?? "V0.1"),
+      ...(craft ? ["艇模 · " + craft.detail] : []),
+      ...(b.exists && model === "hydro"
+        ? [
+            "三自由度 · 待标定",
+            "对水纵速 " +
+              velocity(fluid.u) +
+              "　横速 " +
+              velocity(fluid.v) +
+              " m/s",
+            "艏摇 " + velocity((fluid.r * 180) / Math.PI) + " °/s　右转为正",
+            "左右推力 " +
+              velocity(fluid.port) +
+              " / " +
+              velocity(fluid.starboard) +
+              " N",
+            "对地航速 " + velocity(nav.boat.groundSpeed) + " m/s",
+          ]
+        : []),
+      state.textContent,
+      canvas.width + " × " + canvas.height,
+      performanceLine,
+      gpu,
+    ].join("\n");
+    if (info.textContent !== next) info.textContent = next;
+  }
   function frame(now: number) {
     if (limit.value === "30") {
       if (now < due - 2) {
@@ -251,14 +282,8 @@ async function run() {
     if (times.length >= 60) {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
-      info.textContent = [
-        "运行信息　/　" + (meta.reconstruction ?? "V0.1"),
-        ...(craft ? ["艇模 · " + craft.detail] : []),
-        state.textContent,
-        canvas.width + " × " + canvas.height,
-        fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",
-        gpu,
-      ].join("\n");
+      performanceLine =
+        fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms";
       times.length = 0;
       if (!sampled) {
         sampled = true;
@@ -278,6 +303,7 @@ async function run() {
         });
       }
     }
+    if (!info.hidden) updateInfo();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

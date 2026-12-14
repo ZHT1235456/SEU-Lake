@@ -15,6 +15,7 @@
     "test:m13": "node --test tests/m13.test.mjs && node tools/m13/coverage.mjs && node tests/preview.mjs --m13 --editor --tour --weather && node tests/m13-cache.mjs && node tests/recovery.mjs --m13 && node tests/recovery.mjs --m13 --dev && node tests/m12-fitting.mjs --m13",
     "m14": "node tools/m14/freeze.mjs && python tools/m14/camera.py && node tools/m14/gallery.mjs && node tools/m13/performance.mjs && node tools/m14/report.mjs && node tests/m14-review.mjs",
     "test:m14": "node tests/m14-review.mjs",
+    "trials": "node tools/m17/trials.mjs",
     "review": "node tools/m16/camera.mjs --review && node tools/m16/report.mjs && node tests/m16-report.mjs",
     "test:m15": "node --test tests/m15.test.mjs && node tools/m15/verified.mjs && node tests/m15-report.mjs",
     "dev": "node tools/desktop.mjs dev",

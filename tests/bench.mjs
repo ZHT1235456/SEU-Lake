@@ -10,12 +10,13 @@ const path = join(
   "org.seulake.desktop/startup.jsonl",
 );
 const before = (await readFile(path, "utf8").catch(() => "")).length;
-const study = ["m10", "m11", "m12", "m13", "m15", "m15.2", "m16"].find((name) =>
-  process.argv.includes("--" + name),
+const study = ["m10", "m11", "m12", "m13", "m15", "m15.2", "m16", "m17"].find(
+  (name) => process.argv.includes("--" + name),
 );
 const extended =
     study === "m13" ||
-    ((study?.startsWith("m15") || study === "m16") && mode === "water"),
+    ((study?.startsWith("m15") || study === "m16" || study === "m17") &&
+      mode === "water"),
   load = [];
 const repeat = extended && process.argv.includes("--repeat");
 const late = [];
@@ -59,7 +60,7 @@ const interval = extended
     )
   : null;
 const proc = spawn(
-  study && study !== "m16"
+  study && study !== "m16" && study !== "m17"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--" + mode],

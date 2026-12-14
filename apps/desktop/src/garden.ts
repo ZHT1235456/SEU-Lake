@@ -102,6 +102,41 @@ export function garden(
   );
   const bushes = batch(group, new T.IcosahedronGeometry(1, 0), 2300);
   const draw = rng(216);
+  // Slatted timber boxes between the paving and the broad-leaf wetland.
+  for (const { a, b } of roads.access!.planters) {
+    const x = (a[0] + b[0]) / 2,
+      z = (a[1] + b[1]) / 2,
+      h = (a[2] + b[2]) / 2;
+    const yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    box(x, h + 0.24, z, 0.68, 0.5, len, 0x593a30, yaw);
+    for (let j = 0; j < 4; j++)
+      box(
+        x,
+        h + 0.095 + j * 0.118,
+        z,
+        0.72,
+        0.092,
+        len + 0.04,
+        j % 2 ? 0x965945 : 0x88513d,
+        yaw,
+      );
+    box(x, h + 0.505, z, 0.77, 0.048, len + 0.075, 0x6d4033, yaw);
+    box(x, h + 0.533, z, 0.61, 0.021, len - 0.12, 0x40372c, yaw);
+    for (let k = 0; k < 11; k++) {
+      const u = draw() - 0.5;
+      bushes.put(
+        x + (b[0] - a[0]) * u,
+        h + 0.55,
+        z + (b[1] - a[1]) * u + 0.34 * (draw() - 0.5),
+        0.2,
+        0.09 + draw() * 0.14,
+        0.2,
+        [0x637039, 0x7d7635, 0x915e33][k % 3],
+        draw() * 6,
+      );
+    }
+  }
   for (const { a, b, kind } of path.runs) {
     const dx = b[0] - a[0],
       dz = b[1] - a[1],

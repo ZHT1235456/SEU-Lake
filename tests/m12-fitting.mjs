@@ -5,9 +5,10 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { hash } from "../tools/m9/bundle.mjs";
 import { storageKey } from "../packages/vessel/assembly.ts";
 import { start } from "../tools/asset-server/server.mjs";
+const m17 = process.argv.includes("--m17");
 const m16 = process.argv.includes("--m16");
-const streaming = m16 || process.argv.includes("--m13");
-const id = m16 ? "m16" : streaming ? "m13" : "m12";
+const streaming = m17 || m16 || process.argv.includes("--m13");
+const id = m17 ? "m17" : m16 ? "m16" : streaming ? "m13" : "m12";
 const out = "out/" + id + "/";
 await mkdir(out, { recursive: true });
 const app = await preview({

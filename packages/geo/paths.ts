@@ -1,4 +1,5 @@
 import { boundary, segment, type Ground, type Point } from "./index.ts";
+import { shoreAccess } from "./shore.ts";
 import { trail } from "./trail.ts";
 import { promenade } from "./promenade.ts";
 export function paths(g: Ground) {
@@ -14,6 +15,7 @@ export function paths(g: Ground) {
   const site = g.site;
   const path = site?.field ? promenade(g) : null;
   const east = site?.field ? trail(g) : null;
+  const access = east && path ? shoreAccess(g, east, path) : null;
   const ramps: { a: Point; b: Point; width: number }[] = [];
   const obstructions = site ? [...site.bridge.piers, ...site.bank.rocks] : [];
   const treads: { lo: number; hi: number; y: number }[] = [];
@@ -123,7 +125,7 @@ export function paths(g: Ground) {
   function walk(x: number, z: number) {
     const onPath = path?.sample(x, z);
     if (onPath !== undefined) return onPath;
-    if (east?.blocked(x, z)) return null;
+    if (east?.blocked(x, z) || access?.blocked(x, z)) return null;
     if (site?.fence && segment(x, z, site.fence.a, site.fence.b).d < 0.24)
       return null;
     if (Math.abs(x) > 575 || z < -475 || z > 875 || g.building(x, z))
@@ -180,7 +182,19 @@ export function paths(g: Ground) {
     }
     return Math.max(g.height(x, z), y);
   }
+  // A sprint at 10 Hz travels further than a handrail is thick.
+  function step(x: number, z: number, y: number, X: number, Z: number) {
+    const n = Math.max(1, Math.ceil(Math.hypot(X - x, Z - z) / 0.1));
+    for (let i = 1; i <= n; i++) {
+      const h = walk(x + ((X - x) * i) / n, z + ((Z - z) * i) / n);
+      if (h === null || Math.abs(h - y) > 0.46) return null;
+      y = h;
+    }
+    return y;
+  }
   return {
+    access,
+    step,
     east,
     path,
     strips,

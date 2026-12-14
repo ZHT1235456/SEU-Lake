@@ -1,0 +1,19 @@
+{
+  "id": "seu-3dof-provisional-1",
+  "calibration": "unidentified",
+  "massKg": 16,
+  "yawInertiaKgM2": 1.95,
+  "addedSurgeKg": 2.1,
+  "addedSwayKg": 6,
+  "addedYawKgM2": 0.55,
+  "linearSurge": 15,
+  "quadraticSurge": 6.2,
+  "linearSway": 65,
+  "quadraticSway": 85,
+  "linearYaw": 7.2,
+  "quadraticYaw": 3.3,
+  "armM": 0.17,
+  "thrustForwardN": 36,
+  "thrustReverseN": 19,
+  "responseSeconds": 0.22
+}

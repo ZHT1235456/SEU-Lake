@@ -4,11 +4,11 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 const log = join(process.env.LOCALAPPDATA, "org.seulake.desktop/startup.jsonl");
 const before = (await readFile(log, "utf8").catch(() => "")).length;
-const study = ["m10", "m11", "m12", "m13", "m15", "m15.2", "m16"].find((name) =>
-  process.argv.includes("--" + name),
+const study = ["m10", "m11", "m12", "m13", "m15", "m15.2", "m16", "m17"].find(
+  (name) => process.argv.includes("--" + name),
 );
 const child = spawn(
-  study && study !== "m16"
+  study && study !== "m16" && study !== "m17"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--tour"],

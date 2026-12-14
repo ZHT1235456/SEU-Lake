@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>九龙湖 · 操纵试验与岸线检查</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #231815;
+        background: #f5f7f3;
+        font:
+          15px/1.55 "Segoe UI",
+          "Microsoft Yahei",
+          sans-serif;
+        --g: #4c7d2c;
+        --muted: #5e675e;
+      }
+      header,
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: 22px 4%;
+      }
+      header,
+      nav,
+      .between,
+      .time {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      .between {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #dce3d8;
+      }
+      header b {
+        letter-spacing: 2px;
+        color: var(--g);
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      p {
+        color: var(--muted);
+        margin: 5px 0 16px;
+      }
+      button,
+      a.action {
+        border: 0;
+        background: white;
+        padding: 9px 15px;
+        border-radius: 7px;
+        cursor: pointer;
+        color: #30372e;
+        text-decoration: none;
+        font: inherit;
+      }
+      button:hover,
+      a.action:hover {
+        background: #e6efe0;
+      }
+      button[aria-pressed="true"],
+      #play {
+        background: var(--g);
+        color: white;
+      }
+      nav {
+        margin: 18px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: white;
+        border-radius: 13px;
+        padding: 18px;
+        min-width: 0;
+        border: 1px solid #dce3d8;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+      }
+      #route,
+      #coast {
+        aspect-ratio: 1;
+      }
+      #coast {
+        cursor: crosshair;
+      }
+      #speedPlot,
+      #thrustPlot {
+        aspect-ratio: 3.6;
+      }
+      input {
+        flex: 1;
+        accent-color: var(--g);
+        min-width: 75px;
+      }
+      output,
+      .mono {
+        font-variant-numeric: tabular-nums;
+      }
+      small {
+        color: var(--muted);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        padding: 15px 0 6px;
+      }
+      .stats b {
+        font-size: 18px;
+        display: block;
+      }
+      hr {
+        border: none;
+        border-bottom: 1px solid #dce3d8;
+      }
+      a {
+        color: var(--g);
+      }
+      details {
+        margin-top: 18px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--g);
+      }
+      pre {
+        font:
+          13px/1.5 Consolas,
+          monospace;
+        white-space: pre-wrap;
+      }
+      .tip {
+        background: #eaf2e4;
+        border-radius: 9px;
+        padding: 9px 15px;
+        color: #365c20;
+        font-size: 14px;
+      }
+      #counts div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid #eee;
+        padding: 5px 0;
+      }
+      #counts span {
+        color: var(--muted);
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header,
+        main {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        button,
+        a.action {
+          font-size: 13px;
+          padding: 7px 10px;
+        }
+        .card {
+          padding: 12px;
+        }
+        .stats b {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>SEU LAKE　/　九龙湖</b>
+      <div>
+        <button id="dynamics" aria-pressed="true">操纵试验</button>
+        <button id="shore" aria-pressed="false">岸线检查</button>
+      </div>
+    </header>
+    <main>
+      <section id="hydro">
+        <div class="between">
+          <h1>平面三自由度试验</h1>
+          <a id="download" class="action" download="coast.csv"
+            >导出当前 CSV ↓</a
+          >
+        </div>
+        <p>
+          静水或均匀流中的虚拟试航，起点为局部原点，初始艇首朝北。每组 24
+          秒，固定步长 1/60 秒。
+        </p>
+        <div class="tip">
+          模型参数待实艇标定。所有曲线均为计算结果，不含实艇记录、碰撞或风浪载荷。
+        </div>
+        <nav id="cases"></nav>
+        <div class="grid">
+          <div class="card">
+            <div class="between">
+              <strong>对地航迹</strong><small>东向 →　北向 ↑　单位 m</small>
+            </div>
+            <canvas width="960" height="960" id="route"></canvas>
+            <div class="time">
+              <button id="play">播放</button
+              ><input
+                aria-label="试验时刻"
+                type="range"
+                min="0"
+                max="1440"
+                step="1"
+                value="480"
+                id="time"
+              /><output id="clock"></output>
+            </div>
+          </div>
+          <div class="card">
+            <strong id="case"></strong>
+            <p id="note"></p>
+            <div class="between">
+              <strong>航速 · m/s</strong
+              ><small>绿色为对地航速，灰色为对水纵速</small>
+            </div>
+            <canvas width="900" height="250" id="speedPlot"></canvas>
+            <div class="between">
+              <strong>推力 · N</strong><small>绿色为左侧，灰色为右侧</small>
+            </div>
+            <canvas width="900" height="250" id="thrustPlot"></canvas>
+            <hr />
+            <div id="stats" class="stats mono"></div>
+          </div>
+        </div>
+        <details>
+          <summary>参数、坐标与复算方法</summary>
+          <p>
+            模型使用艇体坐标系，纵向朝艇首，横向朝右舷，航向角由北向东为正。推力输入为归一化指令。CSV
+            每行含时刻、位置、连续航向角、对水速度、艏摇角速度、推力、对地航速、相对水体的动能、左右指令与流速。修改
+            packages/vessel/hydro.json 后运行 pnpm.cmd trials 可复算。
+          </p>
+          <pre id="config"></pre>
+        </details>
+      </section>
+      <section id="banks" hidden>
+        <h1>从陆地到水面的放艇检查</h1>
+        <p id="sample"></p>
+        <div class="grid">
+          <div class="card">
+            <canvas id="coast" width="960" height="960"></canvas>
+            <p id="poi" class="tip">在岸线上点选或移动鼠标查看阻挡原因。</p>
+            <small
+              >↑ 北　·　© OpenStreetMap contributors ·
+              <a href="https://www.openstreetmap.org/copyright"
+                >ODbL 1.0</a
+              ></small
+            >
+          </div>
+          <div class="card">
+            <strong>抽样点统计</strong>
+            <p>
+              深绿色表示模型中可以下水，红褐色表示遇到障碍或净空不足。统计只检查这条下水路线，不代表存在通向起点的步行路径。
+            </p>
+            <div id="counts" class="mono"></div>
+            <p>
+              玻璃栏、木栏、扶手、挺水植物与花箱按现场视频估计布置。其他岸段仍有资料缺口。所有结果仅供模型复查，不能据此选择实际下水点。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const data = /*DATA*/ null,
+        $ = (id) => document.getElementById(id),
+        green = "#4c7d2c",
+        gray = "#697b81";
+      let active,
+        playing = false,
+        start,
+        url;
+      const canvas = (id) => {
+        const c = $(id).getContext("2d");
+        c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+        c.lineCap = "round";
+        c.font = "23px Segoe UI";
+        return c;
+      };
+      function line(c, points, color, width = 2) {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.stroke();
+      }
+      function plot(id, a, b, lo, hi, t) {
+        const c = canvas(id),
+          x = (i) => 78 + (i / 1440) * 793,
+          y = (v) => 199 - ((v - lo) / (hi - lo)) * 165;
+        c.fillStyle = gray;
+        for (const v of [lo, 0, hi]) {
+          line(
+            c,
+            [
+              [78, y(v)],
+              [871, y(v)],
+            ],
+            "#dce3d8",
+          );
+          c.fillText(String(v), 13, y(v) + 8);
+        }
+        for (let i = 0; i <= 24; i += 6)
+          c.fillText(i + " s", x(i * 60) - 24, 237);
+        for (const j of [b, a])
+          line(
+            c,
+            active.data.map((d, i) => [x(i), y(d[j])]),
+            j === a ? green : gray,
+            j === a ? 4 : 7,
+          );
+        line(
+          c,
+          [
+            [x(t), 16],
+            [x(t), 207],
+          ],
+          "#163226",
+          2,
+        );
+      }
+      function draw() {
+        const rows = active.data,
+          t = +$("time").value,
+          d = rows[t];
+        $("clock").value = d[0].toFixed(2) + " s";
+        const c = canvas("route"),
+          xs = rows.map((v) => v[1]),
+          ys = rows.map((v) => v[2]),
+          cx = (Math.max(...xs) + Math.min(...xs)) / 2,
+          cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+        const span =
+            Math.max(
+              6,
+              Math.max(...xs) - Math.min(...xs),
+              Math.max(...ys) - Math.min(...ys),
+            ) * 1.22,
+          scale = 856 / span;
+        const pos = (x, y) => [488 + (x - cx) * scale, 467 - (y - cy) * scale];
+        const grid = span > 20 ? 5 : span > 9 ? 2 : 1;
+        c.fillStyle = gray;
+        for (let k = -50; k <= 50; k += grid) {
+          const [x, y] = pos(k, k);
+          if (x >= 62 && x < 927) {
+            line(
+              c,
+              [
+                [x, 35],
+                [x, 904],
+              ],
+              "#e1e8de",
+            );
+            c.fillText(String(k), x - 7, 940);
+          }
+          if (y >= 35 && y < 903) {
+            line(
+              c,
+              [
+                [60, y],
+                [930, y],
+              ],
+              "#e1e8de",
+            );
+            c.fillText(String(k), 8, y + 8);
+          }
+        }
+        const pts = rows.map((v) => pos(v[1], v[2]));
+        line(c, pts, "#cdd6ca", 6);
+        line(c, pts.slice(0, t + 1), green, 7);
+        c.fillStyle = gray;
+        c.beginPath();
+        c.arc(...pts[0], 9, 0, 2 * Math.PI);
+        c.fill();
+        c.save();
+        c.translate(...pts[t]);
+        c.rotate((d[3] * Math.PI) / 180);
+        c.beginPath();
+        c.moveTo(0, -25);
+        c.lineTo(15, 16);
+        c.lineTo(0, 9);
+        c.lineTo(-15, 16);
+        c.closePath();
+        c.fillStyle = "#173a2b";
+        c.fill();
+        c.restore();
+        plot("speedPlot", 9, 4, -2, 3, t);
+        plot("thrustPlot", 7, 8, -22, 40, t);
+        $("stats").innerHTML = [
+          ["纵速", 4, "m/s"],
+          ["横速", 5, "m/s"],
+          ["艏摇", 6, "°/s"],
+          ["东向", 1, "m"],
+          ["北向", 2, "m"],
+          ["对地", 9, "m/s"],
+        ]
+          .map(
+            ([name, i, u]) =>
+              "<div><small>" +
+              name +
+              " · " +
+              u +
+              "</small><b>" +
+              d[i].toFixed(2) +
+              "</b></div>",
+          )
+          .join("");
+      }
+      function pause() {
+        playing = false;
+        $("play").textContent = "播放";
+        cancelAnimationFrame(timer);
+      }
+      let timer;
+      function animate(now) {
+        if (!playing) return;
+        $("time").value = Math.min(1440, Math.floor((now - start) * 0.06));
+        draw();
+        if (+$("time").value >= 1440) pause();
+        else timer = requestAnimationFrame(animate);
+      }
+      $("play").onclick = () => {
+        if (playing) return pause();
+        playing = true;
+        $("play").textContent = "暂停";
+        const t = +$("time").value;
+        start = performance.now() - ((t === 1440 ? 0 : t) * 1000) / 60;
+        timer = requestAnimationFrame(animate);
+      };
+      $("time").oninput = () => {
+        pause();
+        draw();
+      };
+      $("config").textContent = JSON.stringify(data.parameters, null, 2);
+      data.series.forEach((s, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = s.name;
+        $("cases").append(btn);
+        btn.onclick = () => {
+          pause();
+          active = s;
+          $("case").textContent = s.name;
+          $("note").textContent = s.note;
+          [...$("cases").children].forEach((b) =>
+            b.setAttribute("aria-pressed", String(btn === b)),
+          );
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(
+            new Blob(
+              [
+                [data.fields, ...s.data].map((r) => r.join(",")).join("\r\n") +
+                  "\r\n",
+              ],
+              { type: "text/csv" },
+            ),
+          );
+          $("download").download = s.id + ".csv";
+          $("download").href = url;
+          draw();
+        };
+      });
+      $("cases").children[1].click();
+      function tab(show) {
+        pause();
+        $("hydro").hidden = show;
+        $("banks").hidden = !show;
+        $("dynamics").setAttribute("aria-pressed", String(!show));
+        $("shore").setAttribute("aria-pressed", String(show));
+      }
+      $("dynamics").onclick = () => tab(false);
+      $("shore").onclick = () => tab(true);
+      $("sample").textContent =
+        "沿模型岸线约 " +
+        Math.round(data.survey.metres) +
+        " 米逐段抽样，共 " +
+        data.survey.stations +
+        " 个点。每次从垂直岸线、向陆侧偏移 4 米处尝试放艇。";
+      for (const [name, n] of Object.entries(data.survey.counts).sort(
+        (a, b) => b[1] - a[1],
+      )) {
+        const row = document.createElement("div");
+        row.innerHTML = "<span>" + name + "</span><b>" + n + "</b>";
+        $("counts").append(row);
+      }
+      const c = canvas("coast"),
+        point = (x, z) => [465 + x * 1.13, 480 + (z - 165) * 1.13];
+      line(
+        c,
+        data.coast.map((p) => point(...p)),
+        "#b8cfd4",
+      );
+      c.fillStyle = "#dfeced";
+      c.fill();
+      function shoreMarker(i) {
+        const [x, z, name] = data.stations[i];
+        const [X, Y] = point(x, z);
+        c.beginPath();
+        c.arc(X, Y, 4, 0, 2 * Math.PI);
+        c.fillStyle = name === "通过模拟检查" ? green : "#a74230";
+        c.fill();
+      }
+      data.stations.forEach((v, i) => shoreMarker(i));
+      const base = c.getImageData(0, 0, 960, 960);
+      function show(e) {
+        const rect = c.canvas.getBoundingClientRect(),
+          x = (960 * (e.clientX - rect.left)) / rect.width,
+          y = (960 * (e.clientY - rect.top)) / rect.height;
+        let best = Infinity,
+          item;
+        for (const s of data.stations) {
+          const [u, v] = point(...s),
+            d = (x - u) ** 2 + (y - v) ** 2;
+          if (d < best) {
+            best = d;
+            item = s;
+          }
+        }
+        c.putImageData(base, 0, 0);
+        c.strokeStyle = "#231815";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.arc(...point(...item), 13, 0, 2 * Math.PI);
+        c.stroke();
+        $("poi").textContent =
+          item[2] +
+          "　起点 X " +
+          item[3].toFixed(1) +
+          " m · Z " +
+          item[4].toFixed(1) +
+          " m";
+      }
+      c.canvas.onpointermove = c.canvas.onpointerdown = show;
+    </script>
+  </body>
+</html>

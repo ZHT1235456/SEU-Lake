@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { bundle, hash } from "../m9/bundle.mjs";
 import assert from "node:assert/strict";
+const wakeDir = "out/m17/wake/";
 const base = "out/m16/",
   json = async (name) => JSON.parse(await readFile(name));
 const html = (await readFile("apps/desktop/index.html", "utf8"))
@@ -56,6 +57,7 @@ shots.push(
 );
 if (process.argv.includes("--review"))
   shots.push(...(await json("docs/evidence/m16-final.json")).views);
+const survey = process.argv.includes("--flight");
 const wake = process.argv.includes("--wake"),
   samples = process.argv.includes("--samples");
 const select = process.argv.slice(2).filter((k) => !k.startsWith("--"));
@@ -85,10 +87,10 @@ try {
     await page.goto("http://127.0.0.1:1420/");
     await page.addScriptTag({ content: script });
     if (wake) {
-      await mkdir(base + "wake", { recursive: true });
+      await mkdir(wakeDir, { recursive: true });
       await page.exposeFunction("captureFrame", (i, img) =>
         writeFile(
-          base + "wake/" + String(i).padStart(3, "0") + ".jpg",
+          wakeDir + String(i).padStart(3, "0") + ".jpg",
           Buffer.from(img.split(",")[1], "base64"),
         ),
       );
@@ -101,14 +103,41 @@ try {
       boat,
       wake,
       samples,
+      survey,
     });
+    if (survey) {
+      await mkdir("out/m17", { recursive: true });
+      for (const f of frames) {
+        await writeFile(
+          "out/m17/flight-" + f.name + ".jpg",
+          Buffer.from(f.image.split(",")[1], "base64"),
+        );
+        delete f.image;
+      }
+      await writeFile(
+        "out/m17/flight.json",
+        JSON.stringify(frames, null, 2) + "\n",
+      );
+      console.table(
+        frames.map(({ name, delta, p99, largePercent, mean, maxBias }) => ({
+          name,
+          delta,
+          p99,
+          largePercent,
+          mean,
+          maxBias,
+        })),
+      );
+      await page.close();
+      continue;
+    }
     if (wake) {
-      assert.equal(frames.length, samples ? 10 : 288);
+      assert.equal(frames.length, samples ? 10 : 336);
       assert.equal(frames[0].active, 0);
       assert.ok(frames.find((f) => f.frame === 72).active);
       assert.equal(frames.at(-1).active, 0);
       await writeFile(
-        base + "wake/trial.json",
+        wakeDir + "trial.json",
         JSON.stringify(frames, null, 2) + "\n",
       );
       console.log(

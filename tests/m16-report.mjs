@@ -33,7 +33,7 @@ try {
     await loc("nav button")
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-    "rgb(253, 208, 0)",
+    "rgb(76, 125, 44)",
   );
   const b = await loc("#stage").boundingBox();
   await page.mouse.move(b.x + b.width * 0.3, b.y + 45);

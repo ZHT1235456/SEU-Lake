@@ -5,7 +5,7 @@
 <title>九龙湖 · 平台与西岸实景对照</title>
 <style>
 *{box-sizing:border-box}html{--ink:#231815;--mute:#665f56;--line:#dcdad3;--mint:#4c7d2c;--paper:#faf9f5;background:var(--paper);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
-body{margin:0}button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;border-radius:6px;padding:6px 10px}button:hover{background:#f1f3e8}button:focus-visible,summary:focus-visible{outline:3px solid #bd7b2e;outline-offset:2px}button[aria-pressed=true]{color:var(--ink);background:#fdd000}[hidden]{display:none!important}
+body{margin:0}button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;border-radius:6px;padding:6px 10px}button:hover{background:#f1f3e8}button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:2px}button[aria-pressed=true]{color:white;background:var(--mint)}[hidden]{display:none!important}
 header{border-bottom:1px solid var(--line);padding:17px 3vw;display:flex;align-items:center;gap:20px}
 header svg{width:39px;height:33px}strong{letter-spacing:2px}header strong{font-size:18px;letter-spacing:2.6px}header div{display:flex;align-items:center;gap:12px}header span{color:var(--mute);font-size:13px}
 header .id{margin-left:auto;font:13px Consolas,monospace;letter-spacing:1px}
@@ -83,7 +83,7 @@ function version(i){
    $("dots").replaceChildren();
    for(const m of Object.values(s.check.checked)){
       const [x,y]=m.xy,X=x+m.dxy[0],Y=y+m.dxy[1];
-      for(const [tag,attrs] of [["line",{x1:x,y1:y,x2:X,y2:Y,stroke:"#fdd000","stroke-width":3}],["circle",{cx:x,cy:y,r:8,stroke:"white","stroke-width":2.4,fill:"#23181566"}],["circle",{cx:X,cy:Y,r:4.7,fill:"#fdd000",stroke:"#56270d"}]]){
+      for(const [tag,attrs] of [["line",{x1:x,y1:y,x2:X,y2:Y,stroke:"#4c7d2c","stroke-width":3}],["circle",{cx:x,cy:y,r:8,stroke:"white","stroke-width":2.4,fill:"#23181566"}],["circle",{cx:X,cy:Y,r:4.7,fill:"#4c7d2c",stroke:"white"}]]){
         const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);$("dots").append(node);
       }
    }

@@ -94,7 +94,7 @@ export function boatVisuals(world: World, boat: ReturnType<typeof createBoat>) {
       "YXZ",
     );
 
-    patch.w = field.update(boat.track, boat.trackAge) ? 1 : 0;
+    patch.w = field.update(boat.track, boat.trackAge, boat.current) ? 1 : 0;
     if (patch.w) {
       patch.set(field.origin.x, field.origin.z, patch.z, 1);
       map.needsUpdate = true;

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { start } from "../tools/asset-server/server.mjs";
 const assets = await start(
   47163,
-  ["--m13", "--m15", "--m16"].some((k) => process.argv.includes(k)),
+  ["--m13", "--m15", "--m16", "--m17"].some((k) => process.argv.includes(k)),
 );
 let browser, app;
 try {
@@ -36,7 +36,7 @@ try {
   );
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/west.png" });
-  const study = ["m10", "m11", "m12", "m13", "m15", "m16"].find((name) =>
+  const study = ["m10", "m11", "m12", "m13", "m15", "m16", "m17"].find((name) =>
     process.argv.includes("--" + name),
   );
   if (study) {
@@ -52,7 +52,7 @@ try {
     assert.equal(await page.locator("#view").innerText(), "冬季桥楼机位");
     assert.deepEqual(await clock(), values);
     await page.screenshot({ path: "out/" + study + "/preset.png" });
-    if (study === "m15" || study === "m16") {
+    if (study === "m15" || study === "m16" || study === "m17") {
       assert.deepEqual(values, ["2026-12-14", "0", "2"]);
       assert.equal(
         await page
@@ -61,7 +61,7 @@ try {
         0,
       );
       for (const [key, label] of [
-        ...(study === "m16" ? [["4", "麦当劳"]] : []),
+        ...(study === "m16" || study === "m17" ? [["4", "麦当劳"]] : []),
         ["6", "三拱"],
         ["7", "幕墙"],
         ["8", "草坡"],
@@ -77,7 +77,7 @@ try {
             await page
               .locator('[data-mode][aria-pressed="true"]')
               .evaluate((btn) => getComputedStyle(btn).backgroundColor),
-            "rgb(253, 208, 0)",
+            "rgb(76, 125, 44)",
           );
         await page.screenshot({
           path: "out/" + study + "/preset-" + key + ".png",
@@ -133,6 +133,22 @@ try {
     await page.waitForTimeout(1400);
     await page.keyboard.up("w");
     await shot("boat");
+    if (study === "m17") {
+      await page.click("#climate");
+      assert.equal(await page.inputValue("#steering"), "hydro");
+      await page.fill("#flow-east", "0.35");
+      assert.equal(await page.innerText("#flow-e"), "0.35");
+      await shot("m17/flow");
+      await page.selectOption("#steering", "simple");
+      assert.ok(await page.locator("#flow").isHidden());
+      await page.selectOption("#steering", "hydro");
+      await page.fill("#flow-east", "0");
+      await page.click("#climate");
+      await page.click("#stats");
+      await page.getByText(/对水纵速/).waitFor();
+      await shot("m17/measure");
+      await page.click("#stats");
+    }
     await page.keyboard.press("v");
     await page.waitForTimeout(1200);
     await shot("aboard");

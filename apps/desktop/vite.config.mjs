@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
   const manifest = file("parts.json");
   const survey =
     mode === "m16" ||
+    mode === "m17" ||
     (mode === "development" && existsSync(file("../m16/textures/index.json")));
   const active =
     survey ||

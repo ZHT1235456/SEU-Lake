@@ -16,8 +16,26 @@ export function explore(
 ) {
   const { g, roads, launch } = world;
   const shape = world.craft?.shape;
-  const boat = createBoat(g, roads, shape),
+  const boat = createBoat(g, roads, shape, world.field ? "hydro" : "simple"),
     b = boat.b;
+  if (world.field) {
+    el("dynamics").hidden = false;
+    const selector = el("steering") as HTMLSelectElement;
+    const east = el("flow-east") as HTMLInputElement,
+      north = el("flow-north") as HTMLInputElement;
+    function configure() {
+      const simple = selector.value === "simple";
+      el("flow").hidden = simple;
+      el("flow-e").textContent = (+east.value).toFixed(2);
+      el("flow-n").textContent = (+north.value).toFixed(2);
+      boat.configure(
+        simple ? "simple" : "hydro",
+        simple ? undefined : { east: +east.value, north: +north.value },
+      );
+    }
+    selector.onchange = east.oninput = north.oninput = configure;
+    configure();
+  }
   const updateBoat = boatVisuals(world, boat);
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3500);
   const keys = new Set<string>();
@@ -243,7 +261,18 @@ export function explore(
       z = clamp(target.z, -470, 870);
     if (i === 4) {
       if (shape) fov = 56;
-      if (!b.exists || relaunch) boat.launch(x, z);
+      if (
+        !b.exists &&
+        prev === 0 &&
+        roads.access &&
+        g.distance(pos.x, pos.z) <= 6
+      ) {
+        const reason = boat.launch(pos.x, pos.z, true);
+        if (reason) {
+          el("launch").title = reason;
+          return;
+        }
+      } else if (!b.exists || relaunch) boat.launch(x, z);
       offset = 0;
       pitch = first ? -0.065 : shape ? -0.203 : -0.23;
       if (
@@ -255,7 +284,32 @@ export function explore(
         offset = Math.atan2(b.x - x, b.z - z) - b.yaw;
       }
     } else if (i === 0) {
-      const [a, c] = nearest(x, z, (X, Z) => roads.walk(X, Z) !== null);
+      const eye = camera.position;
+      const h = roads.walk(eye.x, eye.z);
+      const local =
+        prev === 1 &&
+        roads.access &&
+        eye.y - g.height(eye.x, eye.z) < 4 &&
+        g.distance(eye.x, eye.z) > 0;
+      let [a, c] = nearest(
+        local ? eye.x : x,
+        local ? eye.z : z,
+        (X, Z) => roads.walk(X, Z) !== null,
+      );
+      // At pedestrian height stay on this bank even if the gaze crosses the lake.
+      // If the launch strip is one step ahead, approach it only over walkable ground.
+      if (local && h !== null) {
+        const shore = boundary(a, c, g.lake);
+        if (shore.d > 6 && shore.d <= 7.25) {
+          const fraction = (shore.d - 5.85) / shore.d;
+          const sx = a + fraction * (shore.x - a),
+            sz = c + fraction * (shore.z - c);
+          if (roads.step(a, c, h, sx, sz) !== null) {
+            a = sx;
+            c = sz;
+          }
+        }
+      }
       pos.set(a, roads.walk(a, c)! + 1.65, c);
       if (Math.hypot(a - x, c - z) > 0.5) yaw = Math.atan2(a - x, c - z);
       pitch = shape
@@ -361,8 +415,8 @@ export function explore(
         dz = ds * (-Math.cos(yaw) * throttle + Math.sin(yaw) * turn);
       if (mode === 0) {
         const tryStep = (x: number, z: number) => {
-          const h = roads.walk(x, z);
-          if (h === null || Math.abs(h + 1.65 - pos.y) > 0.46) return false;
+          const h = roads.step(pos.x, pos.z, pos.y - 1.65, x, z);
+          if (h === null) return false;
           pos.set(x, h + 1.65, z);
           return true;
         };
@@ -453,13 +507,18 @@ export function explore(
         );
       pos.y = Math.max(pos.y, g.height(pos.x, pos.z) + (shape ? 0.13 : 0.45));
       goal.rotation.set(pitch, yaw, 0, "YXZ");
-      el("speed").textContent = Math.abs(b.speed).toFixed(1) + " m/s";
+      el("speed").textContent = boat.groundSpeed.toFixed(1) + " m/s";
     }
     const nearby = mode === 0 && boundary(pos.x, pos.z, g.lake).d <= 6;
     el("launch").hidden = !nearby || (!shape && !!roads.deck(pos.x, pos.z));
     if (shape && mode === 0) {
       const reason = nearby ? boat.plan(pos.x, pos.z, true).reason : "";
-      el("launch").textContent = reason ? "此处受阻" : "此处虚拟放艇";
+      el("launch").textContent = reason
+        ? reason.includes("挡住")
+          ? reason.split("挡住")[0] + "阻挡"
+          : "此处受阻"
+        : "此处虚拟放艇";
+      (el("launch") as HTMLButtonElement).disabled = !!reason;
       el("launch").title = reason;
     }
     const f = T.MathUtils.smoothstep(now - since, 0, 950);

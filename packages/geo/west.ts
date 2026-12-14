@@ -21,7 +21,7 @@ export function westLayout(map: MapData, detailed = false, survey = false) {
   const fit = data
     ? {
         ...original,
-        revision: "west-m16.1",
+        revision: "west-m17.1",
         spans: 3,
         eastPierFraction: 2 / 3,
         front: data.front,

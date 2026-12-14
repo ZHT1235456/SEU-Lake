@@ -1,0 +1,70 @@
+{
+  "kind": "synthetic, no measured data",
+  "parameters": {
+    "id": "seu-3dof-provisional-1",
+    "calibration": "unidentified",
+    "massKg": 16,
+    "yawInertiaKgM2": 1.95,
+    "addedSurgeKg": 2.1,
+    "addedSwayKg": 6,
+    "addedYawKgM2": 0.55,
+    "linearSurge": 15,
+    "quadraticSurge": 6.2,
+    "linearSway": 65,
+    "quadraticSway": 85,
+    "linearYaw": 7.2,
+    "quadraticYaw": 3.3,
+    "armM": 0.17,
+    "thrustForwardN": 36,
+    "thrustReverseN": 19,
+    "responseSeconds": 0.22
+  },
+  "stepSeconds": 0.016666666666666666,
+  "durationSeconds": 24,
+  "trials": {
+    "coast": {
+      "endEast": 0,
+      "endNorth": 20.157008,
+      "peakSOG": 2.406429,
+      "finalYawRate": 0,
+      "csvSHA256": "20a05d003b50c59da4165f1148bb4c3ee7eda85f99880290f36491fdaee63bd1"
+    },
+    "port": {
+      "endEast": -3.227278,
+      "endNorth": 10.546771,
+      "peakSOG": 2.406084,
+      "finalYawRate": -44.667016,
+      "csvSHA256": "004926936e65cdee8c0356938077c753e2a36c9d0d08f3d8290ebe5960274d05"
+    },
+    "starboard": {
+      "endEast": 3.227278,
+      "endNorth": 10.546771,
+      "peakSOG": 2.406084,
+      "finalYawRate": 44.667016,
+      "csvSHA256": "fe466f08330643248efb6e94cf8fa5b4df397313dd8305c37c0349d0324bdf31"
+    },
+    "zigzag": {
+      "endEast": -25.040078,
+      "endNorth": 16.409629,
+      "peakSOG": 2.406084,
+      "finalYawRate": -36.664269,
+      "csvSHA256": "47c742349a78a3ac4c4177aabd7d19752499cb488a73e4a8393c22b68faf90eb"
+    },
+    "cross": {
+      "endEast": 6,
+      "endNorth": 20.157008,
+      "peakSOG": 2.41938,
+      "finalYawRate": 0,
+      "csvSHA256": "7a41c67513896fa6c01e9447f7bb0210419872564cc1526e75f784b85361b29d"
+    },
+    "reverse": {
+      "endEast": 0,
+      "endNorth": -12.877799,
+      "peakSOG": 1.545744,
+      "finalYawRate": 0,
+      "csvSHA256": "eee108f8308cfe45f6c9e3a0f188819095a4c058bc6aecfad521bcaf8a718c8b"
+    }
+  },
+  "coastAfter8s": 2.583521,
+  "driftEast": 6
+}

@@ -40,7 +40,7 @@ try {
       root,
     ]);
     const local = existsSync("out/m16/textures/index.json");
-    await build({ root, mode: study ?? (local ? "m16" : "production") });
+    await build({ root, mode: study ?? (local ? "m17" : "production") });
   }
   const manifest = root + "/src-tauri/Cargo.toml";
   await run("cargo", [

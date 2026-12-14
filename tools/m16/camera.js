@@ -1,10 +1,18 @@
+import { flight } from "../m17/flight";
 import { trial } from "./trial";
 import * as T from "three";
 import { source } from "../../apps/desktop/src/source";
 import { environment } from "../../apps/desktop/src/environment";
 import { makeWorld } from "../../apps/desktop/src/scene";
 import { vessel } from "../../apps/desktop/src/vessel";
-window.renderField = async ({ shots, textures, boat, wake, samples }) => {
+window.renderField = async ({
+  shots,
+  textures,
+  boat,
+  wake,
+  samples,
+  survey,
+}) => {
   const { config } = await source(),
     craft = await vessel(boat);
   const world = await makeWorld(config, "m11", craft, textures);
@@ -17,6 +25,7 @@ window.renderField = async ({ shots, textures, boat, wake, samples }) => {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   const env = environment(world, renderer);
+  if (survey) return flight(world, renderer, env);
   if (wake) return trial(world, renderer, env, samples);
   const el = (id) => document.getElementById(id);
   const result = [];

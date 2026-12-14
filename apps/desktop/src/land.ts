@@ -35,8 +35,23 @@ export function batch(
   return { mesh, put };
 }
 export function land(scene: T.Scene, g: Ground, paths: Paths) {
+  // Extend the ground outside the survey only. A second full plane 15 cm
+  // below the lake can win the depth test when flying above the campus.
+  const apron = new T.Shape();
+  apron.moveTo(-3000, -3000);
+  apron.lineTo(-3000, 3000);
+  apron.lineTo(3000, 3000);
+  apron.lineTo(3000, -3000);
+  apron.closePath();
+  const opening = new T.Path();
+  opening.moveTo(-590, -890);
+  opening.lineTo(590, -890);
+  opening.lineTo(590, 490);
+  opening.lineTo(-590, 490);
+  opening.closePath();
+  apron.holes.push(opening);
   const horizon = new T.Mesh(
-    new T.PlaneGeometry(6000, 6000),
+    new T.ShapeGeometry(apron),
     new T.MeshLambertMaterial({ color: 0x748545 }),
   );
   horizon.rotation.x = -Math.PI / 2;

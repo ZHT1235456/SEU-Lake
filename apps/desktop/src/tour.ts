@@ -46,6 +46,16 @@ export async function tour(
   await step(0, 0, 4, 17);
   check(!el("launch").hidden, "west launch");
   el("launch").click();
+  if (world.field)
+    check(
+      b.exists &&
+        world.g.site!.bank.coordinates(b.x, b.z).inland < 0 &&
+        Math.hypot(
+          b.x - world.g.site!.marks.west[0],
+          b.z - world.g.site!.marks.west[1],
+        ) < 15,
+      "west bank landing",
+    );
   await step(4, 1, 10, 17);
   const x = b.x,
     z = b.z,

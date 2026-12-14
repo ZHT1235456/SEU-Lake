@@ -112,6 +112,17 @@
       <label
         >风浪<input id="waves" type="range" min="0" max="2" step=".1" value="1"
       /></label>
+      <div id="dynamics" hidden>
+        <label>操纵模型<select id="steering">
+          <option value="hydro">三自由度 · 待标定</option>
+          <option value="simple">简易驾驶</option>
+        </select></label>
+        <div id="flow">
+          <label>东向流速 <input type="range" id="flow-east" min="-1" max="1" step=".05" value="0" /><output for="flow-east" id="flow-e">0.00</output></label>
+          <label>北向流速 <input type="range" id="flow-north" min="-1" max="1" step=".05" value="0" /><output for="flow-north" id="flow-n">0.00</output></label>
+          <small>均匀流 · m/s　负值分别向西、向南</small>
+        </div>
+      </div>
     </aside>
     <aside hidden id="info"></aside>
     <span id="view" role="status" class="sr-only">西岸远眺</span>

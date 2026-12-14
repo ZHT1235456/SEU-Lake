@@ -26,9 +26,9 @@
 }
 #fitting button[aria-pressed="true"],
 #fitting #fit-save {
-  color: #231815;
+  color: white;
   font-weight: 600;
-  background: #fdd000;
+  background: var(--seu-green);
 }
 #fitting button:disabled {
   opacity: 0.45;

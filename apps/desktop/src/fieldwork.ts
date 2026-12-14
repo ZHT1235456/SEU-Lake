@@ -503,11 +503,8 @@ function wetland(
   }
   for (let i = 0; i < 940; i++) {
     const z = 198.5 + random() * 60;
-    const x =
-      (z < 224.376
-        ? -82.597 - (z - 195.501) * 0.378
-        : -93.504 - (z - 224.376) * 0.1276) -
-      random() * 2.37;
+    const x = roads.access!.reedBank(z) - random() * 2.37;
+    if (!roads.access!.clearOfTrunks(x, z)) continue;
     const y = g.height(x, z);
     if (roads.path?.sample(x, z) !== undefined) continue;
     for (let j = 0; j < 9; j++)
@@ -518,6 +515,19 @@ function wetland(
         0.71 + random() * 1.62,
         z > 217 && Math.cos(z * 0.57) > 0.05,
       );
+  }
+  // Southern bank, 09:54–10:41. Use the collision band itself as the
+  // planting line, preserving the openings between successive beds.
+  for (const { a, b, radius } of roads.access!.beds) {
+    for (let j = 0; j < 27; j++) {
+      const f = random();
+      const x = a[0] + (b[0] - a[0]) * f,
+        z = a[1] + (b[1] - a[1]) * f + (random() * 2 - 1) * radius;
+      const y = g.height(x, z) - 0.06;
+      const h = 0.52 + random() * 0.69;
+      for (let i = 0; i < 4; i++)
+        reed(x, z, y, h * (0.65 + 0.52 * random()), i !== 0);
+    }
   }
   // Tussocks inside the bend near the boardwalk. Each leaf starts at a
   // common crown and curves out then down under its own weight.
@@ -843,6 +853,11 @@ export function fieldwork(
   waves.needsUpdate = true;
   const { dx, dz, width, length } = site.bridge;
   const [mx, mz] = site.bridge.axis(length * 0.5);
+  // Filter the reflection before offsetting it by wave slopes. With a
+  // single mip level a subpixel change can swap a dark window for the sky.
+  const mirror = water.material.uniforms.mirrorSampler.value as T.Texture;
+  mirror.generateMipmaps = true;
+  mirror.minFilter = T.LinearMipmapLinearFilter;
   const overcast = { value: 0 };
   Object.assign(water.material.uniforms, {
     facets: { value: waves },
@@ -865,17 +880,23 @@ export function fieldwork(
     vec2 across=vec2(-air.y,air.x);
     vec2 phase=vec2(dot(uv,across),dot(uv,air));
     float chop=clamp((distortionScale-.45)*.49,0.,1.2);
-    vec2 sw=texture2D(facets,phase/vec2(168.,72.)+vec2(.002,-.038)*time,-.35).xy-.5;
-    vec2 cut=texture2D(facets,vec2(phase.x,phase.y+.055*phase.x)/vec2(76.,23.)-vec2(.009,.081)*time,-.36).yz-.5;
-    vec2 cap=texture2D(facets,vec2(phase.x,phase.y-.086*phase.x)/vec2(23.,6.)+vec2(.028,-.134)*time).zx-.5;
-    vec2 veer=texture2D(facets,uv.yx/vec2(49.,19.)+vec2(-.014,.097)*time).xy-.5;
+    vec2 sw=texture2D(facets,phase/vec2(168.,72.)+vec2(.002,-.038)*time,.34).xy-.5;
+    vec2 cut=texture2D(facets,vec2(phase.x,phase.y+.055*phase.x)/vec2(76.,23.)-vec2(.009,.081)*time,.58).yz-.5;
+    vec2 cap=texture2D(facets,vec2(phase.x,phase.y-.086*phase.x)/vec2(23.,6.)+vec2(.028,-.134)*time,.74).zx-.5;
+    vec2 veer=texture2D(facets,uv.yx/vec2(49.,19.)+vec2(-.014,.097)*time,.55).xy-.5;
     vec2 tilt=.57*sw+.84*cut+.63*cap+.38*veer;
     noise.xy=noise.xy*.36+(.001+.102*chop)*(air*tilt.y+.58*across*tilt.x);
     vec3 surfaceNormal = normalize`,
       )
       .replace(
         "( 0.001 + 1.0 / distance )",
-        "( .235 + .34 / max(distance,2.) )",
+        `( .039 + .38 / max(distance,2.) )`,
+      )
+      .replace(
+        "texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion )",
+        `textureLod(mirrorSampler,clamp(mirrorCoord.xy / mirrorCoord.w + distortion,vec2(0.001),vec2(.999)),
+           clamp(log2(float(textureSize(mirrorSampler,0).x)/768.) +
+              (1.04+1.92*chop)*smoothstep(2.,32.,distance) + .5*(1.-abs(eyeDirection.y)),0.,4.8))`,
       )
       .replace(
         "gl_FragColor = vec4( outgoingLight, alpha );",

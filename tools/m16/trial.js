@@ -2,9 +2,9 @@ import * as T from "three";
 import { createBoat } from "../../packages/geo/motion";
 import { boatVisuals } from "../../apps/desktop/src/wake";
 
-// Drive an actual M16 boat at a fixed timestep for a repeatable, local review.
+// Drive the desktop boat at a fixed timestep for a repeatable, local review.
 export async function trial(world, renderer, env, samples) {
-  const boat = createBoat(world.g, world.roads, world.craft.shape);
+  const boat = createBoat(world.g, world.roads, world.craft.shape, "hydro");
   const sync = boatVisuals(world, boat);
   const b = boat.b;
   Object.assign(b, { x: -55, z: 183, yaw: -Math.PI / 2, exists: true });
@@ -20,18 +20,18 @@ export async function trial(world, renderer, env, samples) {
   let x = b.x,
     z = b.z;
   const fps = 24;
-  for (let i = 0; i < fps * 12; i++) {
+  for (let i = 0; i < fps * 14; i++) {
     const t = i / fps;
     boat.advance(
       1 / fps,
-      t >= 0.25 && t < 6 ? (t > 5 ? 0.35 : 0.81) : 0,
-      t >= 3.1 && t < 5.85 ? 0.76 : 0,
+      t >= 0.25 && t < 6 ? (t > 5 ? 0.35 : 1) : 0,
+      t >= 3.1 && t < 5.85 ? 1 : 0,
       true,
     );
     // Keep the observation camera continuous between the 15 Hz emission points.
     x += 0.116 * (b.x - x);
     z += 0.116 * (b.z - z);
-    if (samples && ![0, 36, 72, 107, 129, 157, 184, 200, 226, 287].includes(i))
+    if (samples && ![0, 36, 72, 107, 129, 157, 184, 200, 226, 335].includes(i))
       continue;
     cam.position.set(x - 1.7, 6.7, z + 6.1);
     cam.lookAt(x, 0, z);

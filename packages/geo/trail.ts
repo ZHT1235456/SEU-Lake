@@ -67,8 +67,18 @@ export function trail(g: Ground) {
   function blocked(x: number, z: number) {
     if (x < -7 || z < 137 || z > 448 || x > 100) return false;
     return (
-      runs.some(({ a, b }) => segment(x, z, a, b).d < 0.17) ||
-      benches.some(({ a, b }) => segment(x, z, a, b).d < 0.48)
+      runs.some(({ a, b, kind }) => {
+        const q = segment(x, z, a, b);
+        if (q.d < 0.17) return true;
+        // +d on this shore always points inland. A landing search must not
+        // place a pedestrian on the narrow strip behind a waterside railing.
+        const width = kind === "wood" ? 1.92 : 1.53;
+        if (q.d > width + 0.08) return false;
+        const u = b[0] - a[0],
+          v = b[1] - a[1];
+        const along = ((x - q.x) * u + (z - q.z) * v) / Math.hypot(u, v);
+        return Math.abs(along) < 0.13 && (x - q.x) * v - (z - q.z) * u < 0;
+      }) || benches.some(({ a, b }) => segment(x, z, a, b).d < 0.48)
     );
   }
   return { at, axis, center, width, total, runs, benches, blocked };

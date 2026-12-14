@@ -1,0 +1,74 @@
+[
+  {
+    "name": "bank",
+    "y": 3.5,
+    "pitch": 6,
+    "weather": 2,
+    "speed": 0,
+    "mean": 115.917,
+    "maxBias": 0.0613,
+    "delta": 1.3064,
+    "p99": 16,
+    "largePercent": 0.3675
+  },
+  {
+    "name": "flight",
+    "y": 8,
+    "pitch": 10,
+    "weather": 2,
+    "speed": 12,
+    "mean": 118.552,
+    "maxBias": 0.4025,
+    "delta": 10.3188,
+    "p99": 64,
+    "largePercent": 5.8851
+  },
+  {
+    "name": "high",
+    "y": 37,
+    "pitch": 44,
+    "weather": 2,
+    "speed": 12,
+    "mean": 68.2099,
+    "maxBias": 0.0253,
+    "delta": 1.1109,
+    "p99": 9,
+    "largePercent": 0
+  },
+  {
+    "name": "sun",
+    "y": 12,
+    "pitch": 16,
+    "weather": 0,
+    "speed": 12,
+    "mean": 117.5518,
+    "maxBias": 0.3238,
+    "delta": 4.3825,
+    "p99": 28,
+    "largePercent": 0.6944
+  },
+  {
+    "name": "sunStill",
+    "y": 12,
+    "pitch": 16,
+    "weather": 0,
+    "speed": 0,
+    "mean": 117.5458,
+    "maxBias": 0.035,
+    "delta": 0.2991,
+    "p99": 2,
+    "largePercent": 0.0134
+  },
+  {
+    "name": "overhead",
+    "y": 720,
+    "pitch": 89,
+    "weather": 2,
+    "speed": 12,
+    "mean": 74.1228,
+    "maxBias": 0.0536,
+    "delta": 1.2176,
+    "p99": 29,
+    "largePercent": 0.826
+  }
+]

@@ -62,7 +62,11 @@ export function wakeField(length: number, width: number) {
     }
   }
   const origin = { x: 0, z: 0 };
-  function update(track: readonly TrackSample[], age: number) {
+  function update(
+    track: readonly TrackSample[],
+    age: number,
+    current = { east: 0, north: 0 },
+  ) {
     if (!track.some((p) => Math.abs(p[3]) > 0.09)) return false;
     const newest = track[0],
       oldest = track[track.length - 1];
@@ -91,8 +95,8 @@ export function wakeField(length: number, width: number) {
         const yaw = p[2] + t * (q[2] - p[2]);
         const aft = Math.sin(yaw) * Math.sign(speed),
           south = Math.cos(yaw) * Math.sign(speed);
-        const x = p[0] + t * (q[0] - p[0]),
-          z = p[1] + t * (q[1] - p[1]);
+        const x = p[0] + t * (q[0] - p[0]) + current.east * a,
+          z = p[1] + t * (q[1] - p[1]) - current.north * a;
         const dx = (x - origin.x) * scale - 0.5,
           dz = (z - origin.z) * scale - 0.5;
         const power = Math.min(1, (v - 0.09) / 2.3);
