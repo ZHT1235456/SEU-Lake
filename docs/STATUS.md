@@ -1,5 +1,10 @@
 # 开发交接 · 2026-12-14
 
+## GitHub 公开仓库、Release 发布与中文技术论文
+
+- **公开仓库与 Release**　按用户最新决定，通过本地 GitHub 凭证与代理证书配置创建公开仓库 `https://github.com/ZHT1235456/SEU-Lake`，将仓库源码、渲染截图与文档推送至 `main` 分支，并将 `out/SEU-Lake.exe`（SHA-256 `417453a54efe7284cb99e2f185a2697d6be7fe70ea5a00e2d73ca113dbe87e62`）作为 `v0.1.0` Release 资产上传。原始现场照片、视频母带及本地日志继续由 `.gitignore` 严格隔离，未提交至仓库。
+- **规范化 README 与中文 LaTeX 论文**　补充整理 `above.png`、`boat.png`、`spring.png`、`rain.png` 至 `docs/screenshots/`（共 10 张程序渲染截图），重写 [README.md](../README.md)；并在 `docs/` 下撰写并编译了 [《基于实拍视频的东南大学湖面数字孪生系统》](基于实拍视频的东南大学湖面数字孪生系统.tex)（[PDF](基于实拍视频的东南大学湖面数字孪生系统.pdf)，XeLaTeX 编译 5 页 A4，含 TikZ 彩色系统流程图、数学公式、10 张截图与实机基准汇总表）。
+
 ## M19 水域首屏、五艇点到点航行与短弧尾流
 
 [当前程序](../out/SEU-Lake.exe) · [50 秒全航段录像](../out/m19/五艇编队.mp4) · [仿真 CSV](../out/m19/formation.csv) · [六张截图和技术原理](../README.md) · [复现步骤、影像时间点与限制](M19.md)
