@@ -116,48 +116,47 @@
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=0.42cm and 0.55cm,
   >=Stealth,
   font=\sffamily\small,
   block/.style={
     rectangle, rounded corners=4pt, draw=#1, fill=#1!10,
-    thick, minimum width=2.9cm, minimum height=0.88cm,
+    thick, minimum width=3.55cm, minimum height=0.92cm,
     align=center, inner sep=4pt, drop shadow={opacity=0.14, shadow xshift=1pt, shadow yshift=-1pt}
   },
   layer/.style={
     rectangle, rounded corners=6pt, draw=#1!70, fill=#1!4,
-    dashed, thick, inner sep=7pt
+    dashed, thick, inner xsep=7pt, inner ysep=8pt
   },
   ltitle/.style={
     font=\sffamily\footnotesize\bfseries, text=#1
   },
-  arrow/.style={->, thick, draw=#1, rounded corners=3pt}
+  arrow/.style={->, thick, draw=#1, rounded corners=2.5pt}
 ]
 
 % Column 1: 数据输入层
 \node[block=borderblue] (osm) {\textbf{OSM 地理轮廓}\\{\scriptsize WGS84 岸线/道路/建筑}};
-\node[block=borderblue, below=0.45cm of osm] (video) {\textbf{环湖实拍视频}\\{\scriptsize 20\,min 关键帧与标定标记}};
-\node[block=borderblue, below=0.45cm of video] (blender) {\textbf{Blender 5.1 艇模}\\{\scriptsize 分级 glTF 与 10 部件表}};
+\node[block=borderblue, below=0.52cm of osm] (video) {\textbf{环湖实拍视频}\\{\scriptsize 20\,min 关键帧与标定标记}};
+\node[block=borderblue, below=0.52cm of video] (blender) {\textbf{Blender 5.1 艇模}\\{\scriptsize 分级 glTF 与 10 部件表}};
 
 % Column 2: 地理基准与碰撞层
-\node[block=bordergreen, right=0.85cm of osm] (geo) {\textbf{统一米制地理基准}\\{\scriptsize 168 分区约束三角化}};
-\node[block=bordergreen, below=0.45cm of geo] (fit) {\textbf{实景相机重投影拟合}\\{\scriptsize 桥轴/幕墙/草坡重建}};
-\node[block=bordergreen, below=0.45cm of fit] (col) {\textbf{共享碰撞与通行检查}\\{\scriptsize 步行 10\,cm / 放艇 9\,cm / 五圆盘}};
+\node[block=bordergreen, right=1.18cm of osm] (geo) {\textbf{统一米制地理基准}\\{\scriptsize 168 分区约束三角化}};
+\node[block=bordergreen, below=0.52cm of geo] (fit) {\textbf{实景相机重投影拟合}\\{\scriptsize 桥轴/幕墙/草坡重建}};
+\node[block=bordergreen, below=0.52cm of fit] (col) {\textbf{共享碰撞与通行检查}\\{\scriptsize 步行 10\,cm / 放艇 9\,cm / 五圆盘}};
 
 % Column 3: 动力学与仿真层
-\node[block=borderorange, right=0.85cm of geo] (ctrl) {\textbf{操纵与五艇编队规划}\\{\scriptsize 键盘差速 / 三次多项式变队}};
-\node[block=borderorange, below=0.45cm of ctrl] (fossen) {\textbf{3-DOF Fossen 动力学}\\{\scriptsize 60\,Hz RK4 与一阶推力响应}};
-\node[block=borderorange, below=0.45cm of fossen] (buf) {\textbf{10\,Hz 时间序列缓冲}\\{\scriptsize 全航程采样 / 30\,s 滑动窗}};
+\node[block=borderorange, right=1.18cm of geo] (ctrl) {\textbf{操纵与五艇编队规划}\\{\scriptsize 键盘差速 / 三次多项式变队}};
+\node[block=borderorange, below=0.52cm of ctrl] (fossen) {\textbf{3-DOF Fossen 动力学}\\{\scriptsize 60\,Hz RK4 与一阶推力响应}};
+\node[block=borderorange, below=0.52cm of fossen] (buf) {\textbf{10\,Hz 时间序列缓冲}\\{\scriptsize 全航程采样 / 30\,s 滑动窗}};
 
 % Column 4: 实时渲染层
-\node[block=borderpurple, right=0.85cm of ctrl] (scene) {\textbf{Three.js / WebGL 2 场景}\\{\scriptsize 对数深度 / 实例化 / 抗闪烁幕墙}};
-\node[block=borderpurple, below=0.45cm of scene] (water) {\textbf{镜像水面与短弧尾流}\\{\scriptsize 15\,Hz 采样 / GPU 三通道叠加}};
-\node[block=borderpurple, below=0.45cm of water] (env) {\textbf{独立环境时钟与天气}\\{\scriptsize 南京太阳角 / 四季雨雾}};
+\node[block=borderpurple, right=1.18cm of ctrl] (scene) {\textbf{Three.js / WebGL 2 场景}\\{\scriptsize 对数深度 / 实例化 / 抗闪烁幕墙}};
+\node[block=borderpurple, below=0.52cm of scene] (water) {\textbf{镜像水面与短弧尾流}\\{\scriptsize 15\,Hz 采样 / GPU 三通道叠加}};
+\node[block=borderpurple, below=0.52cm of water] (env) {\textbf{独立环境时钟与天气}\\{\scriptsize 南京太阳角 / 四季雨雾}};
 
 % Column 5: 桌面交互与交付层
-\node[block=borderteal, right=0.85cm of scene] (ui) {\textbf{双栏上位机与回看}\\{\scriptsize 航迹队位 / 曲线 / CSV 导出}};
-\node[block=borderteal, below=0.45cm of ui] (tauri) {\textbf{Tauri 2 + WebView2}\\{\scriptsize 单文件 EXE / 127.0.0.1 服务}};
-\node[block=borderteal, below=0.45cm of tauri] (cache) {\textbf{分块缓存与个人存档}\\{\scriptsize SHA-256 校验 / 树位与装配隔离}};
+\node[block=borderteal, right=1.18cm of scene] (ui) {\textbf{双栏上位机与回看}\\{\scriptsize 航迹队位 / 曲线 / CSV 导出}};
+\node[block=borderteal, below=0.52cm of ui] (tauri) {\textbf{Tauri 2 + WebView2}\\{\scriptsize 单文件 EXE / 127.0.0.1 服务}};
+\node[block=borderteal, below=0.52cm of tauri] (cache) {\textbf{分块缓存与个人存档}\\{\scriptsize SHA-256 校验 / 树位与装配隔离}};
 
 % Layer Backgrounds
 \begin{scope}[on background layer]
@@ -168,29 +167,33 @@
   \node[layer=borderteal, fit=(ui)(tauri)(cache), label={[ltitle=borderteal]above:5. 桌面端与离线分发}] {};
 \end{scope}
 
-% Arrows (routed cleanly in inter-column and outer channels without crossing boxes)
-\draw[arrow=borderblue] (osm) -- (geo);
-\draw[arrow=borderblue] (video) -- (fit);
-\draw[arrow=borderblue] (blender) -- (col);
-\draw[arrow=borderblue] (blender.south) -- ++(0,-0.52) -| ($(scene.west)-(0.42,0)$) |- ($(scene.west)+(0,-0.22)$);
+% ---- Arrows: Col 1 -> Col 2 & Col 4 ----
+\draw[arrow=borderblue] (osm.east) -- (geo.west);
+\draw[arrow=borderblue] (video.east) -- (fit.west);
+\draw[arrow=borderblue] (blender.east) -- (col.west);
+\draw[arrow=borderblue] (blender.south) -- ++(0,-0.62) -| ($(scene.west)+(-0.56,-0.24)$) -- ($(scene.west)+(0,-0.24)$);
 
-\draw[arrow=bordergreen] (fit) -- (geo);
-\draw[arrow=bordergreen] (geo) -- (col);
-\draw[arrow=bordergreen] (geo.north) -- ++(0,0.92) -| (scene.north);
-\draw[arrow=bordergreen] (col.east) -- ++(0.32,0) |- (fossen.west);
+% ---- Arrows: Col 2 internal & Col 2 -> Col 3/4 ----
+\draw[arrow=bordergreen] (fit.north) -- (geo.south);
+\draw[arrow=bordergreen] ($(geo.east)+(0,-0.16)$) -- ++(0.32,0) |- ($(col.east)+(0,0.16)$);
+\draw[arrow=bordergreen] ($(geo.east)+(0,0.20)$) -- ++(0.58,0) -- ++(0,1.28) -| ($(scene.west)+(-0.56,0.24)$) -- ($(scene.west)+(0,0.24)$);
+\draw[arrow=bordergreen] ($(col.east)+(0,-0.16)$) -- ++(0.84,0) |- (fossen.west);
 
-\draw[arrow=borderorange] (ctrl) -- (fossen);
-\draw[arrow=borderorange] (fossen) -- (buf);
-\draw[arrow=borderorange] (fossen.east) -- ++(0.24,0) |- (water.west);
-\draw[arrow=borderorange] (fossen.east) -- ++(0.24,0) |- ($(scene.west)+(0,0.18)$);
+% ---- Arrows: Col 3 internal & Col 3 -> Col 4/5 ----
+\draw[arrow=borderorange] (ctrl.south) -- (fossen.north);
+\draw[arrow=borderorange] (fossen.south) -- (buf.north);
+\draw[arrow=borderorange] (fossen.east) -- (water.west);
+\draw[arrow=borderorange] ($(fossen.east)+(0,0.20)$) -- ++(0.34,0) |- (scene.west);
+\draw[arrow=borderorange] (buf.south) -- ++(0,-0.40) -| ($(ui.west)+(-0.42,0)$) -- (ui.west);
 
-\draw[arrow=borderpurple] (env) -- (water);
-\draw[arrow=borderpurple] (water) -- (scene);
+% ---- Arrows: Col 4 internal & Col 4 -> Col 5 ----
+\draw[arrow=borderpurple] (env.north) -- (water.south);
+\draw[arrow=borderpurple] (water.north) -- (scene.south);
+\draw[arrow=borderpurple] (scene.east) -- ++(0.38,0) |- (tauri.west);
 
-\draw[arrow=borderorange] (buf.south) -- ++(0,-0.34) -| ($(ui.west)-(0.36,0)$) |- (ui.west);
-\draw[arrow=borderpurple] (scene.east) -- ++(0.22,0) |- (tauri.west);
-\draw[arrow=borderteal] (ui) -- (tauri);
-\draw[arrow=borderteal] (cache) -- (tauri);
+% ---- Arrows: Col 5 internal ----
+\draw[arrow=borderteal] (ui.south) -- (tauri.north);
+\draw[arrow=borderteal] (cache.north) -- (tauri.south);
 
 \end{tikzpicture}%
 }
