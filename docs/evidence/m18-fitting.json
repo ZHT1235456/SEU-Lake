@@ -1,0 +1,24 @@
+{
+  "browser": "158.0.4370.61",
+  "origin": "offline-cache",
+  "images": {
+    "medium": "37ab75ce540cbf42a8d694fe7fd168cb4555ce3e3d0a0848889f4389d8790e62",
+    "workshop": "5d6f55cf4c81721bef6a6ab84bb32932d4e97c79aac65da4df18e6891e81c24d",
+    "blocked": "8490f816b7e2734a0673b4d3aef882e1738308f04ad36f311a8ef195fe68dc50",
+    "bound": "c64c399ec10def2f326791d03128f47eea04e5e9a1caa2bce51576fd2465075b",
+    "detached": "03e35af2da0c1de102189ce906218fde08e0ab80e21ae80e2f5f105f53c877d6",
+    "compact": "311332abc368279048d9d34154ea538baab81d0dbbaeb3730bb85430710db8a7",
+    "onwater": "a96413fd6cfa319873484c114eb94847650c22fda503284221ced1181ba61316",
+    "wake": "1afff4d48da6bad466de6aa891a67575eb256cccfa963ed2f5f2cda13b9c2b19",
+    "aboard": "a9314132a888dafaec8f589a5e95d7f573e1d34586307dc85a056fe7fd5b4abe",
+    "default": "08f65970f8f643a397fe059f2f7cf7a16bf1c555f27641b9bae6ef84058110b7"
+  },
+  "number": "17",
+  "angles": {
+    "BowHatch": 55,
+    "SternHatch": 0
+  },
+  "attachedY": 0.2392,
+  "detachedY": 0.2392,
+  "errors": []
+}

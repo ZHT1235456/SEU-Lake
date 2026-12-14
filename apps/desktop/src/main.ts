@@ -1,3 +1,4 @@
+import { monitor } from "./monitor";
 import { tour } from "./tour";
 import { editor } from "./editor";
 import { environment } from "./environment";
@@ -59,6 +60,7 @@ async function run() {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
+    logarithmicDepthBuffer: true,
     powerPreference: "high-performance",
   });
   const gl = renderer.getContext();
@@ -108,7 +110,7 @@ async function run() {
     ? "1"
     : (localStorage.getItem("seu.quality") ?? "1");
   limit.value = experiment
-    ? experiment === "locked"
+    ? experiment === "locked" || experiment === "fleet"
       ? "30"
       : "0"
     : (localStorage.getItem("seu.limit") ?? "0");
@@ -133,7 +135,7 @@ async function run() {
   resize();
   window.addEventListener("resize", resize);
   const env = environment(world, renderer);
-  const nav = explore(world, camera, canvas, release);
+  const nav = explore(world, camera, canvas, release, undefined, renderer);
   const edits = editor(world, renderer, experiment === "tour" || audit);
   if (craft) {
     const { fitting } = await import("./fitting");
@@ -143,6 +145,40 @@ async function run() {
       el("environment").hidden = el("info").hidden = true;
     });
   }
+  const station = monitor(world, nav, canvas, () => {
+    edits?.hide();
+    el("environment").hidden = el("info").hidden = true;
+    document.getElementById("fit-close")?.click();
+  });
+  function clean(on: boolean) {
+    if (document.querySelector("dialog[open]")) return;
+    if (on) {
+      edits?.hide();
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+    }
+    document.body.classList.toggle("clean", on);
+  }
+  el("hide-ui").onclick = () => clean(true);
+  canvas.ondblclick = () => clean(false);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      const hidden = document.body.classList.contains("clean");
+      if (e.code === "KeyH" || (hidden && e.code === "Escape")) {
+        if (
+          e.target instanceof HTMLInputElement &&
+          ["text", "search"].includes(e.target.type)
+        )
+          return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (!e.repeat) clean(!hidden);
+      }
+    },
+    true,
+  );
   let output: T.Camera = camera;
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -164,7 +200,8 @@ async function run() {
   };
   canvas.onpointermove = (e) => {
     if (pointer !== e.pointerId) return;
-    nav.drag(e.movementX, e.movementY);
+    if (station.active) station.drag(e.movementX, e.movementY);
+    else nav.drag(e.movementX, e.movementY);
   };
   canvas.onpointerup = canvas.onpointercancel = release;
   canvas.onlostpointercapture = () => (pointer = undefined);
@@ -217,7 +254,7 @@ async function run() {
           () => el("exit").click(),
           env.stress,
           craft?.revision === "west-m13.1" &&
-            (!surfaces || experiment === "water"),
+            (!surfaces || experiment === "water" || experiment === "fleet"),
         )
       : null;
   let last = 0,
@@ -264,14 +301,27 @@ async function run() {
       }
       due = Math.max(now - 5, due) + 1000 / 30;
     }
-    const active = nav.update(
-      now,
-      last ? Math.min(0.1, (now - last) / 1000) : 0,
-      env.update(now, camera),
-    );
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    if (experiment === "fleet") {
+      if (!station.active) el("fleet-open").click();
+      const sim = station.fleet!.sim;
+      sim.change(
+        sim.time < 8
+          ? "楔形"
+          : sim.time < 27
+            ? "横队"
+            : sim.time < 46
+              ? "纵队"
+              : "楔形",
+      );
+    }
+    const wave = env.update(now, station.active ? station.camera! : camera);
+    const active = station.active
+      ? station.update(dt, wave)
+      : nav.update(now, dt, wave);
     bench?.(now, camera);
 
-    output = bench ? camera : active;
+    output = bench && !station.active ? camera : active;
     // Individual blades subtend less than a pixel from the aerial route.
     trees.meadow.visible = output.position.y < 300;
     world.banks?.update(output, +quality.value);

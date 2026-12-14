@@ -152,20 +152,35 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
         "#include <begin_vertex>\nwall=position;",
       );
     s.fragmentShader =
-      "varying vec3 wall;uniform float night;\n" +
+      `varying vec3 wall;
+     uniform float night;
+     // Integrate repeating strips over the pixel footprint. A distant
+     // mullion converges to its average coverage instead of blinking.
+     float cycleArea(float x,float a,float b){
+       return floor(x)*(b-a)+clamp(fract(x)-a,0.,b-a);
+     }
+     float coverage(float x,float w,float a,float b){
+       return clamp((cycleArea(x+.5*w,a,b)-cycleArea(x-.5*w,a,b))/w,0.,1.);
+     }
+     ` +
       s.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-    if(abs(normal.y)<1.01 && abs((vec4(normal,0.)*viewMatrix).y)<.55){
-     vec2 grid=vec2((wall.x+wall.z)/1.65,(wall.y-2.4)/3.95);
+    vec2 grid=vec2((wall.x+wall.z)/1.65,(wall.y-2.4)/3.95);
+    vec2 width=max(1.35*fwidth(grid),vec2(.001));
+    if(abs((vec4(normal,0.)*viewMatrix).y)<.55){
      vec2 pane=fract(grid);
+     float area=coverage(grid.x,width.x,.035,.965)*coverage(grid.y,width.y,.18,.9);
+     float wallBand=coverage(grid.y,width.y,0.,.09);
+     float rail=coverage(grid.y,width.y,.662,.698);
      float k=fract(sin(dot(floor(grid),vec2(13.41,51.2)))*1212.);
-     float glint=pow(max(0.,dot(normalize(vViewPosition),normal)),5.);
-     if(pane.y>.18&&pane.y<.9&&pane.x>.035&&pane.x<.965){
-       outgoingLight=mix(vec3(.035,.074,.089),vec3(.29,.45,.53),k*.38+glint*.38+pane.y*.2)*(1.-.92*night);
-       if(k>.55)outgoingLight+=night*vec3(1.,.59,.24)*k;
-       if(abs(pane.y-.68)<.018)outgoingLight*=.35;
-     }else if(pane.y<.09)outgoingLight*=.46;
+     float detail=1.-smoothstep(.12,.82,max(width.x,width.y));
+     vec2 edgeDist=min(pane,1.-pane)/width;
+     float variation=detail*smoothstep(0.,.52,min(edgeDist.x,edgeDist.y));
+     float glint=pow(clamp(dot(normalize(vViewPosition),normal),0.,1.),5.);
+     vec3 glass=mix(vec3(.035,.074,.089),vec3(.29,.45,.53),mix(.5,k,variation)*.38+glint*.38+mix(.54,pane.y,variation)*.2)*(1.-.92*night);
+     glass+=night*vec3(1.,.59,.24)*mix(.34875,k*step(.55,k),variation);
+     outgoingLight=mix(outgoingLight*(1.-.54*wallBand),glass*(1.-.65*rail),area);
     }
     #include <opaque_fragment>`,
       );

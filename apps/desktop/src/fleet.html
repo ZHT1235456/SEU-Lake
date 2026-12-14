@@ -1,0 +1,116 @@
+<div id="fleet-hud">
+  <div id="fleet-tags" aria-label="选择画面中的艇"></div>
+  <div id="fleet-actions">
+    <div class="switches" id="pattern" aria-label="队形"></div>
+    <div class="switches" id="viewpoint" aria-label="编队镜头">
+      <button>全队</button><button>跟艇</button><button>俯瞰</button>
+    </div>
+    <div class="switches">
+      <button id="pause-fleet" title="暂停或继续 (空格)">暂停</button>
+      <button id="reset-fleet" aria-label="重新开始" title="从当前队形重新开始">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 10a8 8 0 1 1 1.7 8M4 4v6h6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div id="review-strip" hidden>
+    <label for="fleet-time">仿真回看</label>
+    <input id="fleet-time" type="range" min="0" max="0" value="0" step="1" />
+    <output id="review-time" for="fleet-time"></output>
+    <button id="return-now">回到末帧</button>
+  </div>
+  <section id="fleet-panel" aria-label="编队监控">
+    <div class="fleet-title">
+      <strong>编队监控</strong><span id="sim-status">静水仿真</span
+      ><time id="fleet-clock">00:00.0</time>
+    </div>
+    <div id="track-panel">
+      <svg
+        id="fleet-chart"
+        aria-label="最近两分钟的五艇对地航迹"
+        viewBox="0 0 172 172"
+      >
+        <defs>
+          <pattern
+            id="track-grid"
+            patternUnits="userSpaceOnUse"
+            width="20"
+            height="20"
+            x="6"
+            y="6"
+          >
+            <path
+              d="M0 20V0H20"
+              fill="none"
+              stroke="#ccdbd4"
+              stroke-width="1"
+            />
+          </pattern>
+        </defs>
+        <rect width="172" height="172" fill="url(#track-grid)" />
+        <circle
+          cx="86"
+          cy="86"
+          r="52"
+          stroke="#76998c"
+          stroke-dasharray="3 3"
+          fill="none"
+        />
+        <path d="M86 82v8m-4-4h8M9 154v3h20v-3" stroke="#46675a" fill="none" />
+        <path d="M15 6l-4 11 4-3 4 3z" fill="#374f40" />
+        <g font-size="9" fill="#374f40">
+          <text x="11" y="26">N</text>
+          <text x="9" y="168">10 m</text>
+        </g>
+        <g id="track-paths"></g>
+      </svg>
+      <div id="fleet-summary">
+        <div id="formation-state"></div>
+        <div>平均航速<br /><b id="mean-sog"></b> m/s</div>
+        <div>最小艇心距<br /><b id="min-spacing"></b> m</div>
+        <div>最大跟踪误差<br /><b id="max-error"></b> m</div>
+      </div>
+    </div>
+    <div class="columns metrics">
+      <span>艇号</span><span>速度 m/s</span><span>航向 °</span
+      ><span>误差 m</span>
+    </div>
+    <div id="fleet-rows" aria-label="选择监测对象"></div>
+    <div id="selected-sensors">
+      <div>东 / 北坐标 · m<b id="fleet-position"></b></div>
+      <div>艏摇 · °/s<b id="fleet-turn"></b></div>
+      <div>左 / 右推力 · N<b id="fleet-thrust"></b></div>
+    </div>
+    <div id="fleet-plots">
+      <div>
+        <div class="plot-heading">
+          <strong>对地航速 <span>m/s</span></strong
+          ><span id="speed-value"></span>
+        </div>
+        <svg
+          id="fleet-speed"
+          role="img"
+          aria-label="五艇对地航速曲线"
+          viewBox="0 0 360 78"
+        ></svg>
+      </div>
+      <div>
+        <div class="plot-heading">
+          <strong>跟踪误差 <span>m</span></strong
+          ><span id="error-value"></span>
+        </div>
+        <svg
+          id="fleet-error"
+          role="img"
+          aria-label="五艇相对目标位置误差曲线"
+          viewBox="0 0 360 78"
+        ></svg>
+      </div>
+    </div>
+    <div class="fleet-export">
+      <span>仿真采样 10 Hz · 最近 120 秒</span>
+      <button id="save-fleet" title="导出五艇的仿真数据">导出 CSV ↓</button>
+    </div>
+  </section>
+</div>

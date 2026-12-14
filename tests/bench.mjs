@@ -4,19 +4,32 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 import { cpus, freemem, totalmem } from "node:os";
 const mode = process.argv[2] || "effects";
-assert.ok(["effects", "stress", "routes", "locked", "water"].includes(mode));
+assert.ok(
+  ["effects", "stress", "routes", "locked", "water", "fleet"].includes(mode),
+);
 const path = join(
   process.env.LOCALAPPDATA,
   "org.seulake.desktop/startup.jsonl",
 );
 const before = (await readFile(path, "utf8").catch(() => "")).length;
-const study = ["m10", "m11", "m12", "m13", "m15", "m15.2", "m16", "m17"].find(
-  (name) => process.argv.includes("--" + name),
-);
+const study = [
+  "m10",
+  "m11",
+  "m12",
+  "m13",
+  "m15",
+  "m15.2",
+  "m16",
+  "m17",
+  "m18",
+].find((name) => process.argv.includes("--" + name));
 const extended =
     study === "m13" ||
-    ((study?.startsWith("m15") || study === "m16" || study === "m17") &&
-      mode === "water"),
+    ((study?.startsWith("m15") ||
+      study === "m16" ||
+      study === "m17" ||
+      study === "m18") &&
+      (mode === "water" || mode === "fleet")),
   load = [];
 const repeat = extended && process.argv.includes("--repeat");
 const late = [];
@@ -60,7 +73,7 @@ const interval = extended
     )
   : null;
 const proc = spawn(
-  study && study !== "m16" && study !== "m17"
+  study && study !== "m16" && study !== "m17" && study !== "m18"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--" + mode],
@@ -112,7 +125,7 @@ try {
   );
   assert.equal(
     rows.length,
-    mode === "water"
+    mode === "water" || mode === "fleet"
       ? 1
       : mode === "effects"
         ? 4

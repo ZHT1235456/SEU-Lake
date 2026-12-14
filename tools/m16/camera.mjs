@@ -104,7 +104,25 @@ try {
       wake,
       samples,
       survey,
+      facade: process.argv.includes("--facade"),
     });
+    if (process.argv.includes("--facade")) {
+      await mkdir("out/m18", { recursive: true });
+      for (const f of frames) {
+        await writeFile(
+          "out/m18/facade-" + f.name + ".jpg",
+          Buffer.from(f.image.split(",")[1], "base64"),
+        );
+        delete f.image;
+      }
+      await writeFile(
+        "out/m18/facades.json",
+        JSON.stringify(frames, null, 2) + "\n",
+      );
+      console.table(frames);
+      await page.close();
+      continue;
+    }
     if (survey) {
       await mkdir("out/m17", { recursive: true });
       for (const f of frames) {

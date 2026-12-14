@@ -1,5 +1,15 @@
 # 开发交接 · 2026-12-14
 
+## M18 建筑稳定性、隐藏界面和编队上位机原型
+
+[当前程序](../out/SEU-Lake.exe) · [34 秒五艇演示](../out/m18/五艇编队.mp4) · [仿真 CSV](../out/m18/formation.csv) · [技术原理](../README.md#项目技术原理) · [复现步骤和限制](M18.md) · [图标生成记录](ICON.md)
+
+- **画面与交互**　普通建筑使用窗格覆盖率积分，临湖幕墙细框按投影宽度淡化，主场景采用对数深度。运行 `node tools/m16/camera.mjs --facade`，五个微移机位的亮度跳变占比均下降。临湖主楼中央样区由 [1.9391%](evidence/m18-facades-before.json) 降至 [0.0004%](evidence/m18-facades-after.json)。该指标含正常移动。按 H 或点划线眼睛隐藏所有按钮，包括退出和艇号。H、Esc 或双击画面恢复。保留地图署名。
+- **编队**　右上「编队」进入静水五艇仿真。支持楔形、横队、纵队，按艇号查看航迹、监控曲线、状态和推力。暂停后回看，CSV 保留最近 120 秒。`node tools/m18/verify.mjs` 完成[七段共 175 秒](evidence/m18-formation.json)仿真，最小艇心距 1.764 m。当前是预设航线和未标定参数，尚无实艇通信、任意航线避碰和艇间水动力。
+- **验证**　`pnpm.cmd test` 通过 46 项，地形接缝匹配 1645 条。`pnpm.cmd review` 通过实拍对照页 35 项检查。另见[全屏漫游](evidence/m18-tour.json)、[单艇装配驾驶](evidence/m18-fitting.json)、[回看、隐藏与 CSV](evidence/m18-ui.json)、[GPU 与 CPU 尾流对照](evidence/m18-wake.json)。同一队形三个纹理通道中相对绝对差最大值为 0.664%。
+- **性能**　Intel Arc 140V、1920 × 1080、完整缓存，`node tests/bench.mjs fleet --m18` 在[首次](evidence/m18-fleet-first.json)为 25.48 FPS，改用 GPU 批量叠加尾流后[复测](evidence/m18-fleet.json) 60 秒均值 30.00 FPS，最慢 37.0 ms。[常规路线首次](evidence/m18-locked-first.json)有一次 483.3 ms 停顿，[复测](evidence/m18-locked.json)三段均约 30 FPS，最慢 34.2 ms。不能据此保证长期帧率。
+- **构建与后续**　`pnpm.cmd build` 更新同一 EXE，SHA-256 为 `3628963788f236250646ed1fa5c518f57866eb3f98082710d7e64034337ae472`。图标已用于 EXE 和界面。原片与运行产物留在本机。下一步先定义只读遥测输入的坐标、单位、时间戳和质量标记，验证离线回放、乱序和丢帧，再用获准使用的实测数据标定模型。继续检查侧向幕墙和夜间楼窗。
+
 ## M17 岸边通行、飞行水面与操纵试验
 
 [当前程序](../out/SEU-Lake.exe) · [离线操纵试验和岸线检查](../out/SEU-Lake-Physics.html) · [14 秒试航](../out/m17/三自由度试航.mp4) · [模型、判读时间和复现步骤](M17.md)

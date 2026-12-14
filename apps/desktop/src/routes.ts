@@ -41,7 +41,13 @@ export function benchmark(
     locked = mode === "locked",
     duration = quick ? 5000 : (stress || locked) && !extended ? 10000 : 60000;
   const count =
-    mode === "water" ? 1 : quick ? 4 : stress || (locked && !extended) ? 3 : 9;
+    mode === "water" || mode === "fleet"
+      ? 1
+      : quick
+        ? 4
+        : stress || (locked && !extended)
+          ? 3
+          : 9;
   return (now: number, camera: T.PerspectiveCamera) => {
     if (phase >= count) return;
     const index = mode === "water" ? 1 : quick ? 0 : phase % 3;
@@ -55,8 +61,10 @@ export function benchmark(
       index,
       quick ? 0 : Math.max(0, elapsed / duration),
     );
-    camera.position.copy(pos);
-    camera.lookAt(target);
+    if (mode !== "fleet") {
+      camera.position.copy(pos);
+      camera.lookAt(target);
+    }
     if (elapsed >= 0) frames.push(now - prev);
     prev = now;
     if (elapsed < duration) return;

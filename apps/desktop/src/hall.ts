@@ -24,7 +24,47 @@ export function hall(
   group.name = "Lake hall · December";
   scene.add(group);
   const solids = batch(group, new T.BoxGeometry(), 4700),
-    box = solids.put;
+    ribs = batch(
+      group,
+      new T.BoxGeometry(),
+      4700,
+      new T.MeshLambertMaterial({ transparent: true, depthWrite: false }),
+    );
+  // The photo already contains mullions. Keep their relief up close, but
+  // dissolve the duplicate geometry before it falls below the pixel grid.
+  const viewport = { value: 1080 },
+    size = new T.Vector2();
+  ribs.mesh.onBeforeRender = (renderer) => {
+    viewport.value =
+      renderer.getRenderTarget()?.height ??
+      renderer.getDrawingBufferSize(size).y;
+  };
+  ribs.mesh.material.onBeforeCompile = (shader) => {
+    shader.uniforms.facadeHeight = viewport;
+    shader.vertexShader =
+      "uniform float facadeHeight; varying float coveragePx;\n" +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+      float width=min(length(instanceMatrix[0].xyz),min(length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)));
+      coveragePx=width*.5*facadeHeight*abs(projectionMatrix[1][1])/max(.01,gl_Position.w);`,
+      );
+    shader.fragmentShader =
+      "varying float coveragePx;\n" +
+      shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `diffuseColor.a*=smoothstep(.45,2.6,coveragePx);
+      #include <opaque_fragment>`,
+      );
+  };
+  function box(...args: Parameters<typeof solids.put>) {
+    const [, , , w, h, d] = args;
+    const trim =
+      Math.min(w, h, d) < 0.22 &&
+      Math.max(w, h, d) > 1 &&
+      Math.max(w * d, h * d, w * h) < Math.max(w, h, d) * 1.3;
+    (trim ? ribs : solids).put(...args);
+  }
   solids.mesh.receiveShadow = solids.mesh.castShadow = true;
   const trim = 0xf6f6f5,
     shade = 0xbcbfc2,
@@ -45,6 +85,22 @@ export function hall(
       emissiveMap: tex[key],
       emissive: key === "curtain" ? 0xbababa : 0xa9a9a9,
     });
+    // Apply the same minification filter to both albedo and emission.
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <map_fragment>",
+          `
+        float facadeBias=.95*smoothstep(42.,165.,length(vViewPosition));
+        vec4 facadeTexel=texture2D(map,vMapUv,facadeBias);
+        diffuseColor*=facadeTexel;
+      `,
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          "totalEmissiveRadiance*=facadeTexel.rgb;",
+        );
+    };
     const mesh = new T.Mesh(new T.PlaneGeometry(width, height), mat);
     mesh.name = key;
     mesh.position.set(X, Y, Z);
@@ -274,6 +330,7 @@ export function hall(
       i % 3 === 0 ? 0x846858 : 0x856050,
     );
   box(X - 0.162, H + 0.48, Z, 0.32, 0.094, L - 0.13, 0x573728);
-  if (solids.mesh.count > 4700) throw Error("临湖建筑实例过多");
+  if (solids.mesh.count + ribs.mesh.count > 4700)
+    throw Error("临湖建筑实例过多");
   return illuminate;
 }

@@ -13,6 +13,7 @@ export function explore(
   canvas: HTMLCanvasElement,
   release: () => void,
   time = () => performance.now(),
+  renderer?: T.WebGLRenderer,
 ) {
   const { g, roads, launch } = world;
   const shape = world.craft?.shape;
@@ -36,7 +37,7 @@ export function explore(
     selector.onchange = east.oninput = north.oninput = configure;
     configure();
   }
-  const updateBoat = boatVisuals(world, boat);
+  const updateBoat = boatVisuals(world, boat, renderer);
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3500);
   const keys = new Set<string>();
   const axis = (a: string, c: string) =>
@@ -366,6 +367,7 @@ export function explore(
   };
   window.addEventListener("keyup", (e) => keys.delete(e.code));
   window.addEventListener("keydown", (e) => {
+    if (document.body.classList.contains("monitoring")) return;
     if (
       e.target instanceof HTMLInputElement ||
       e.target instanceof HTMLSelectElement
@@ -379,7 +381,6 @@ export function explore(
     if (e.repeat) return;
     keys.add(e.code);
     if (e.code === "KeyR") select(selected);
-    if (e.code === "KeyH") document.body.classList.toggle("clean");
     if (e.code === "KeyI") el("stats").click();
     if (e.code === "KeyV" && mode === 4) el("aboard").click();
     if (e.key === "0" && roads.east) select(9);
@@ -574,6 +575,7 @@ export function explore(
   }
   return {
     update,
+    updateBoat,
     drag,
     clear,
     select,

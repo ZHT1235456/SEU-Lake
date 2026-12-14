@@ -33,6 +33,7 @@ fn experiment() -> String {
                     | "--tour"
                     | "--locked"
                     | "--water"
+                    | "--fleet"
                     | "--journey"
                     | "--recall"
             )

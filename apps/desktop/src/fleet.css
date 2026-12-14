@@ -1,0 +1,388 @@
+#fleet-open {
+  padding: 0 16px;
+}
+#fleet-hud,
+.monitoring #tools,
+.monitoring #state,
+.monitoring #map-key,
+.monitoring header .controls button:is(#stats, #fit-open, #edit, #climate) {
+  display: none;
+}
+.monitoring #fleet-hud {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: #202d26;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.monitoring #fleet-open {
+  color: var(--seu-green);
+  font-weight: 600;
+}
+#fleet-panel,
+#fleet-actions,
+#fleet-tags button {
+  pointer-events: auto;
+}
+#fleet-actions {
+  position: absolute;
+  top: calc(4vh + 56px);
+  left: 3.3vw;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - var(--fleet-width) - 10vw);
+}
+#fleet-actions .switches {
+  padding: 4px;
+}
+#fleet-actions button {
+  padding: 0 13px;
+  height: 34px;
+  min-width: 30px;
+  font-size: 14px;
+}
+#fleet-actions #reset-fleet {
+  padding: 0 6px;
+}
+#fleet-actions #pause-fleet {
+  color: var(--seu-green);
+  font-weight: 600;
+}
+#fleet-tags button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 0;
+  height: 24px;
+  border: 1px solid #fff8;
+  border-radius: 13px;
+  padding: 0 8px;
+  color: white;
+  font:
+    600 12px "Segoe UI",
+    sans-serif;
+  background: var(--ship);
+  box-shadow: 0 1px 5px #06171c60;
+}
+#fleet-tags button:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  background: white;
+  width: 1px;
+  height: 10px;
+}
+#fleet-tags button[aria-pressed="true"] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#fleet-hud {
+  --fleet-width: clamp(350px, 26vw, 444px);
+}
+#fleet-panel {
+  position: absolute;
+  right: 3.3vw;
+  top: calc(4vh + 56px);
+  width: var(--fleet-width);
+  bottom: 4vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 18px;
+  box-sizing: border-box;
+  padding: 20px 22px 14px;
+  background: rgba(252, 253, 251, 0.97);
+  border: 1px solid #fff9;
+  box-shadow: 0 6px 30px #0b1e2826;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cad7c8 transparent;
+}
+#fleet-panel > * {
+  flex-shrink: 0;
+}
+.fleet-title,
+.plot-heading,
+.fleet-export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fleet-title strong {
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+#sim-status {
+  margin-right: auto;
+  padding: 4px 9px;
+  color: #38651d;
+  background: #e6f0df;
+  border-radius: 8px;
+  font-size: 12px;
+}
+#sim-status:before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  vertical-align: 2px;
+  margin-right: 6px;
+}
+#sim-status[data-paused="true"] {
+  background: #eceeec;
+  color: #69776f;
+}
+#fleet-clock {
+  font-size: 17px;
+  font-weight: 600;
+}
+#track-panel {
+  display: grid;
+  grid-template-columns: 54% auto;
+  gap: 8%;
+  align-items: stretch;
+}
+#fleet-chart {
+  background: #e9f2ee;
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+#fleet-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  color: #59675e;
+  font-size: 12px;
+  line-height: 1.18;
+}
+#fleet-summary b {
+  font-size: 20px;
+  color: #182921;
+  line-height: 1.36;
+  font-weight: 600;
+}
+#formation-state {
+  color: var(--seu-green);
+  font-weight: 600;
+  font-size: 14px;
+}
+#fleet-panel .columns {
+  display: grid;
+  grid-template-columns: 26% 25% 23% 26%;
+  text-align: right;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 10px;
+}
+#fleet-panel .columns span:first-child {
+  text-align: left;
+}
+#fleet-panel .metrics {
+  font-size: 12px;
+  color: #5c6e62;
+  margin-bottom: -7px;
+}
+#fleet-rows button {
+  font-size: 14px;
+  height: clamp(31px, 3.65vh, 42px);
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: inherit;
+  background: transparent;
+}
+#fleet-rows button[aria-pressed="true"] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ship) 11%, white);
+  border-color: color-mix(in srgb, var(--ship) 27%, white);
+}
+#fleet-rows span:first-child:before {
+  content: "";
+  display: inline-block;
+  background: var(--ship);
+  height: 9px;
+  width: 9px;
+  margin: 0 7px 1px 0;
+  border-radius: 50%;
+}
+#selected-sensors {
+  display: flex;
+  gap: 3px;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #58695f;
+  border-block: 1px solid #dce3dd;
+  padding: 11px 0;
+}
+#selected-sensors b {
+  color: #20392b;
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+#fleet-plots {
+  display: grid;
+  gap: 11px;
+}
+.plot-heading {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.plot-heading strong span {
+  font-weight: 400;
+  color: #6a766d;
+}
+.plot-heading > span {
+  font-weight: 600;
+  color: var(--detail);
+}
+#fleet-plots svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 10.5px;
+  fill: #617068;
+}
+.fleet-export {
+  color: #59675e;
+  font-size: 12px;
+}
+#save-fleet {
+  font-size: 13px;
+  color: var(--seu-green);
+  background: white;
+  border: 1px solid #b8cbb4;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0 11px;
+  height: 34px;
+}
+@media (max-height: 930px) {
+  #fleet-panel {
+    gap: 8px;
+    padding: 15px 16px 13px;
+  }
+  #track-panel {
+    grid-template-columns: 46% auto;
+    gap: 7%;
+  }
+  #fleet-summary b {
+    font-size: 17px;
+  }
+  #selected-sensors {
+    padding: 7px 0;
+  }
+  #fleet-rows button {
+    height: 30px;
+  }
+  #fleet-plots {
+    gap: 6px;
+  }
+  #fleet-plots svg {
+    height: clamp(48px, 7vh, 69px);
+  }
+}
+@media (max-width: 1100px) {
+  #fleet-hud {
+    --fleet-width: 328px;
+  }
+  #fleet-actions button {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  #fleet-actions {
+    gap: 6px;
+  }
+  #fleet-panel {
+    right: 2vw;
+  }
+}
+@media (max-height: 690px) {
+  #fleet-panel {
+    top: calc(4vh + 50px);
+    bottom: 25px;
+    padding: 11px 13px;
+    gap: 8px;
+  }
+  #track-panel {
+    grid-template-columns: 40% auto;
+  }
+  #fleet-summary > div br {
+    display: none;
+  }
+  #fleet-summary b {
+    margin-left: 6px;
+    font-size: 15px;
+  }
+  #fleet-summary {
+    font-size: 11px;
+  }
+  #fleet-rows button {
+    height: 26px;
+    font-size: 13px;
+  }
+  #fleet-plots svg {
+    height: 56px;
+  }
+}
+
+#review-strip {
+  pointer-events: auto;
+  position: absolute;
+  bottom: 5vh;
+  left: 3.3vw;
+  background: var(--sheet);
+  border-radius: 12px;
+  padding: 6px 10px 6px 16px;
+  box-shadow: var(--float);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - var(--fleet-width) - 11vw);
+}
+#review-strip input {
+  accent-color: var(--seu-green);
+  width: min(32vw, 450px);
+  min-width: 36px;
+}
+#review-strip label,
+#review-strip output,
+#return-now {
+  white-space: nowrap;
+}
+#review-strip output {
+  width: 64px;
+}
+#return-now {
+  font-size: 12px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--seu-green);
+}
+#fleet-panel .columns {
+  justify-items: stretch;
+}
+#fleet-panel button.columns:hover {
+  background: #edf3eb;
+}
+#pattern button:disabled {
+  color: #748073;
+  cursor: default;
+}
+#pattern button:disabled[aria-pressed="true"] {
+  color: white;
+  background: #688462;
+}
+#fleet-panel .plot-heading strong {
+  font-weight: 600;
+}

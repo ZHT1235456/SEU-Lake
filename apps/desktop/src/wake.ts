@@ -1,15 +1,21 @@
+import { wakePass } from "./wake-gpu";
 import * as T from "three";
 import { rng } from "../../../packages/geo/grove";
 import type { World } from "./explore";
-import type { createBoat } from "../../../packages/geo/motion";
+import type { createBoat, TrackSample } from "../../../packages/geo/motion";
 import { wakeField, spacing, resolution } from "../../../packages/geo/wake";
 
-export function boatVisuals(world: World, boat: ReturnType<typeof createBoat>) {
+export function boatVisuals(
+  world: World,
+  boat: ReturnType<typeof createBoat>,
+  renderer?: T.WebGLRenderer,
+) {
   const { water, launch } = world;
   const { b, shape } = boat;
   const field = wakeField(boat.shape?.length ?? 1.5, boat.shape?.width ?? 0.7);
   const map = new T.DataTexture(field.data, resolution, resolution);
   map.magFilter = map.minFilter = T.LinearFilter;
+  let pass: ReturnType<typeof wakePass> | undefined;
   const patch = new T.Vector4(0, 0, 1 / (resolution * spacing), 0);
   const shader = water.material;
   shader.uniforms.wakePatch = { value: patch };
@@ -78,8 +84,12 @@ export function boatVisuals(world: World, boat: ReturnType<typeof createBoat>) {
     ${output}`,
       );
   shader.needsUpdate = true;
-  return function update(now: number, wave: number) {
-    launch.visible = b.exists;
+  return function update(
+    now: number,
+    wave: number,
+    fleet?: { tracks: TrackSample[][]; age: number },
+  ) {
+    launch.visible = !fleet && b.exists;
     launch.position.set(
       b.x,
       world.water.position.y +
@@ -94,10 +104,21 @@ export function boatVisuals(world: World, boat: ReturnType<typeof createBoat>) {
       "YXZ",
     );
 
-    patch.w = field.update(boat.track, boat.trackAge, boat.current) ? 1 : 0;
+    if (fleet && renderer) pass ??= wakePass(renderer);
+    patch.w = (
+      fleet
+        ? field.update([], fleet.age, undefined, fleet.tracks, pass)
+        : field.update(boat.track, boat.trackAge, boat.current)
+    )
+      ? 1
+      : 0;
     if (patch.w) {
       patch.set(field.origin.x, field.origin.z, patch.z, 1);
-      map.needsUpdate = true;
+      if (fleet && pass) shader.uniforms.wakeMap.value = pass.render();
+      else {
+        shader.uniforms.wakeMap.value = map;
+        map.needsUpdate = true;
+      }
     }
   };
 }

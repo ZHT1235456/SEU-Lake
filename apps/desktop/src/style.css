@@ -54,6 +54,12 @@ header {
   display: flex;
   align-items: center;
 }
+.brand::before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  background: url("./seu-lake.png") center / contain no-repeat;
+}
 .brand strong {
   letter-spacing: 3px;
   font-size: 19px;
@@ -79,13 +85,6 @@ aside,
   padding: 0 18px 0 14px;
   height: 44px;
   border-radius: 12px;
-}
-.brand svg {
-  width: 31px;
-  color: var(--seu-green);
-}
-.brand svg path:first-child {
-  stroke: var(--seu-green);
 }
 .brand strong {
   font-size: 16px;
@@ -361,16 +360,30 @@ dialog button {
   white-space: nowrap;
   text-shadow: 0 1px 3px black;
 }
-.clean #state,
-.clean .brand,
-.clean #tools,
-.clean #map-key,
-.clean header button:not(#exit),
-.clean aside {
-  display: none;
+body.clean :is(header, #state, #tools, #map-key, aside, #fleet-hud, button) {
+  display: none !important;
 }
-.clean header {
-  justify-content: flex-end;
+body.clean #world {
+  cursor: none;
+}
+@media (max-width: 910px) {
+  .brand span {
+    display: none;
+  }
+  .controls {
+    gap: 4px;
+  }
+  header .controls button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 648px) {
+  header .brand {
+    display: none;
+  }
+  header {
+    justify-content: flex-end;
+  }
 }
 #apply,
 #launch,

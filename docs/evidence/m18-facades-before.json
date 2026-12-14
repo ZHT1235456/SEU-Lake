@@ -1,0 +1,37 @@
+[
+  {
+    "name": "campus",
+    "w": 420,
+    "h": 94,
+    "delta": 0.5291,
+    "jumpPercent": 1.1205
+  },
+  {
+    "name": "distant",
+    "w": 254,
+    "h": 57,
+    "delta": 0.5073,
+    "jumpPercent": 1.0493
+  },
+  {
+    "name": "hall",
+    "w": 88,
+    "h": 133,
+    "delta": 3.5664,
+    "jumpPercent": 1.9391
+  },
+  {
+    "name": "tower",
+    "w": 50,
+    "h": 81,
+    "delta": 2.9468,
+    "jumpPercent": 0.9318
+  },
+  {
+    "name": "glass",
+    "w": 201,
+    "h": 68,
+    "delta": 3.616,
+    "jumpPercent": 2.5706
+  }
+]

@@ -1,3 +1,4 @@
+import { facades } from "../m18/facades";
 import { flight } from "../m17/flight";
 import { trial } from "./trial";
 import * as T from "three";
@@ -12,6 +13,7 @@ window.renderField = async ({
   wake,
   samples,
   survey,
+  facade,
 }) => {
   const { config } = await source(),
     craft = await vessel(boat);
@@ -19,12 +21,14 @@ window.renderField = async ({
   await world.details;
   const renderer = new T.WebGLRenderer({
     antialias: true,
+    logarithmicDepthBuffer: true,
     preserveDrawingBuffer: true,
   });
   renderer.setSize(1280, 720);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   const env = environment(world, renderer);
+  if (facade) return facades(world, renderer, env);
   if (survey) return flight(world, renderer, env);
   if (wake) return trial(world, renderer, env, samples);
   const el = (id) => document.getElementById(id);

@@ -56,6 +56,7 @@ export async function makeWorld(
           ? { WEST_DAY: 1 }
           : {},
       depthWrite: false,
+      depthTest: false,
       uniforms: {
         climate: { value: new T.Vector3(1, 0, 0) },
         sun: { value: sun },
@@ -65,6 +66,8 @@ export async function makeWorld(
       fragmentShader: atmosphere,
     }),
   );
+  // Draw the sky first, independently of the logarithmic scene depth.
+  sky.renderOrder = -1000;
   scene.add(sky);
   if (import.meta.hot)
     import.meta.hot.accept("./sky.glsl?raw", (m) => {
