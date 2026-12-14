@@ -9,11 +9,13 @@ import bpy
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from asset_paths import asset_path
 sys.path.insert(0, str(ROOT / "tools/m9"))
 from studies import REF, box, obj, loft, tube, rounded, disc, mat, reset  # noqa:E402
 
 REV = "usv-m11.2"
-MASTER = ROOT / "assets/workbench" / REV / "boat.blend"
+MASTER = asset_path(f"workbench/{REV}/boat.blend")
 OUT = ROOT / "out/m11"
 OUT.mkdir(exist_ok=True, parents=True)
 MASTER.parent.mkdir(exist_ok=True, parents=True)

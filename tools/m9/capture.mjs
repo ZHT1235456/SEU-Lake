@@ -1,3 +1,4 @@
+import { assetPath } from "../asset-paths.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { readFile, writeFile } from "node:fs/promises";
@@ -101,7 +102,7 @@ try {
   const trials = [];
   for (const [name, filename, experimental] of [
     ["boat", output + "generated/boat.glb", false],
-    ["optimized", "assets/USV_textured.opt.glb", true],
+    ["optimized", assetPath("USV_textured.opt.glb"), true],
   ]) {
     files.set("launch.glb", await readFile(filename));
     const m = manifest();

@@ -10,8 +10,10 @@ apps/desktop/src-tauri/gen/
 scenes/seu-lake/tiles/
 __pycache__/
 
-# Local source photographs, video and unlicensed reconstruction inputs
-/assets/IMG_*.jpg
-/assets/video_*.mp4
-/assets/USV_*.glb
-/assets/workbench/
+# Local imagery, source models and work files stay on this machine.
+/assets/*
+!/assets/README.md
+!/assets/catalog.json
+!/assets/source/
+/assets/source/*
+!/assets/source/osm.json

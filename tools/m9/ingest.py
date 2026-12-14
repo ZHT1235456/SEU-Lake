@@ -1,5 +1,6 @@
 """Index local references, preserve their full frame and sample the unmodified GLB."""
 
+import sys
 import hashlib
 import json
 import math
@@ -12,8 +13,9 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from asset_paths import asset_path
 OUT = ROOT / "out/m9"
-ASSETS = ROOT / "assets"
 
 
 def digest(path):
@@ -79,7 +81,7 @@ def sections(path, length):
         profilesMm=profiles,
         xyzMm=[round(float(n * 1000)) for n in np.ptp(points, 0)],
         sectionsMm=bands,
-        source=path.name,
+        source="USV_textured.glb",
         sha256=digest(path),
     )
 
@@ -98,13 +100,14 @@ def index(data):
     hold = data["holdout"]
     ids = set()
     for s in shots + indoor:
-        path = ASSETS / s["source"]
-        assert path.parent == ASSETS and s["id"] not in ids
+        source = s["source"]
+        path = asset_path(source)
+        assert s["id"] not in ids
         ids.add(s["id"])
         is_video = path.suffix == ".mp4"
-        if path.name == hold["source"] and hold["from"] <= s["second"] < hold["to"] + 1:
+        if source == hold["source"] and hold["from"] <= s["second"] < hold["to"] + 1:
             raise ValueError("Reserved interval is excluded from M9")
-        if path.name not in meta:
+        if source not in meta:
             if is_video:
                 reader = imageio_ffmpeg.read_frames(str(path))
                 try:
@@ -131,12 +134,12 @@ def index(data):
                         and im.height * 3 != im.width * 4
                         else "4:3",
                     )
-            meta[path.name] = dict(**m, sha256=digest(path))
-        m = meta[path.name]
+            meta[source] = dict(**m, sha256=digest(path))
+        m = meta[source]
         w, h = m["size"]
         if is_video:
             assert 0 <= s["second"] < m["duration"]
-            s["clock"] = path.stem[-6:]  # local start, offset is stored separately
+            s["clock"] = Path(source).stem[-6:]  # local start, offset is stored separately
         else:
             s["clock"] = m["captured"][-8:].replace(":", "")
         if "eye" in s:
@@ -192,7 +195,7 @@ def index(data):
         s["previewSHA256"] = digest(dest)
     data["indoor"] = indoor
     data["media"] = meta
-    data["mesh"] = sections(ASSETS / "USV_textured.glb", boat["length"])
+    data["mesh"] = sections(asset_path("USV_textured.glb"), boat["length"])
     data["models"] = {}
     for name in (
         "USV_textured.glb",
@@ -200,7 +203,7 @@ def index(data):
         "USV_untextured.glb",
         "USV_untextured.opt.glb",
     ):
-        path = ASSETS / name
+        path = asset_path(name)
         if not path.exists() and name.startswith("USV_untextured"):
             continue
         with path.open("rb") as f:

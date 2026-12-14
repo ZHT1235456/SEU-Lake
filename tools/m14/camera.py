@@ -12,6 +12,8 @@ from scipy.optimize import least_squares
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from asset_paths import asset_path
 OUT = ROOT / "out/m14"
 EVIDENCE = ROOT / "docs/evidence"
 sys.path.insert(0, str(ROOT / "tools/m10"))
@@ -93,7 +95,7 @@ def main():
     assert solve(spec, {k: [100, 200] for k in spec["register"]})["reason"] == "distribution"
     OUT.mkdir(parents=True, exist_ok=True)
     frame = OUT / "D37.jpg"
-    video = ROOT / "assets" / old["reference"]
+    video = asset_path(old["reference"])
     with video.open("rb") as source:
         assert hashlib.file_digest(source, "sha256").hexdigest() == spec["sourceSha256"]
     extract(frame, video)

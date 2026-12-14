@@ -1,3 +1,4 @@
+import { assetPath } from "../asset-paths.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { bundle, hash, read, json } from "./bundle.mjs";
@@ -31,7 +32,7 @@ for (const [k, trial] of Object.entries(checks.studies)) {
   assert.equal(hash(glb), trial.sha256);
   models[k] = glb.toString("base64");
 }
-const raw = await readFile("assets/USV_textured.opt.glb");
+const raw = await readFile(assetPath("USV_textured.opt.glb"));
 assert.equal(hash(raw), index.models["USV_textured.opt.glb"].sha256);
 assert.equal(
   hash(raw),

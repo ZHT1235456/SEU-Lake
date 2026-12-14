@@ -1,3 +1,4 @@
+import { assetPath } from "../asset-paths.mjs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
@@ -37,7 +38,9 @@ const build = () =>
 build();
 const parts = JSON.parse(await readFile("out/m11/parts.json"));
 assert.equal(
-  hash(await readFile("assets/workbench/" + parts.revision + "/boat.blend")),
+  hash(
+    await readFile(assetPath("workbench/" + parts.revision + "/boat.blend")),
+  ),
   parts.masterSha256,
 );
 if (process.argv.includes("--repeat")) {

@@ -1,5 +1,6 @@
 """Local-only video survey. Time is in seconds from the first video frame."""
 from pathlib import Path
+import sys
 import io
 import json
 import hashlib
@@ -8,9 +9,11 @@ import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from asset_paths import asset_path
 OUT = ROOT / "out/m15"
 DOC = ROOT / "docs/evidence"
-VIDEO = ROOT / "assets/video_20261214_103207.mp4"
+VIDEO = asset_path("video_20261214_103207.mp4")
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 DURATION = 1199.62
 def reserved(t):

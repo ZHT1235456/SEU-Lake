@@ -1,6 +1,7 @@
 """Constrained bundle fit for M10. Local image coordinates only. No online service."""
 
 from pathlib import Path
+import sys
 import json
 import math
 import subprocess
@@ -9,6 +10,8 @@ import numpy as np
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from asset_paths import asset_path
 HERE = Path(__file__).parent
 OBS = json.loads((HERE / "ties.json").read_text(encoding="utf8"))
 MAP = json.loads((ROOT / "scenes/seu-lake/map.json").read_text(encoding="utf8"))
@@ -412,8 +415,8 @@ if __name__ == "__main__":
         )
     out = ROOT / "out/m10"
     out.mkdir(parents=True, exist_ok=True)
-    video = ROOT / "assets" / OBS["reference"]
-    assert video.parent == ROOT / "assets" and video.name == HOLD["source"]
+    video = asset_path(OBS["reference"])
+    assert OBS["reference"] == HOLD["source"]
     for row in VIEWS + OBS["near"]:
         second = row["second"]
         subprocess.run(
