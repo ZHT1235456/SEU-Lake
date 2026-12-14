@@ -114,11 +114,7 @@
       /></label>
     </aside>
     <aside hidden id="info"></aside>
-    <div id="intro">
-      <div class="eyebrow"><i></i> 虚拟实验　/　九龙湖</div>
-      <h1 id="view">西岸远眺</h1>
-      <div id="caption">西岸候选区 · 位置未实测</div>
-    </div>
+    <span id="view" role="status" class="sr-only">西岸远眺</span>
     <div
       style="
         position: fixed;
@@ -150,16 +146,7 @@
       </div>
       <button hidden id="launch">此处虚拟放艇</button>
     </section>
-    <footer>
-      <div class="switches" aria-label="预设视角">
-        <button data-camera="0" aria-pressed="true">西岸</button
-        ><button data-camera="1" aria-pressed="false">贴水</button
-        ><button data-camera="2" aria-pressed="false">俯瞰</button
-        ><button data-camera="3">对岸</button>
-      </div>
-      <div class="help">拖动环视　·　滚轮缩放　·　H 隐藏　·　R 复位</div>
-      <div id="state" role="status">正在准备场景</div>
-    </footer>
+    <div id="state" role="status">正在准备场景</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

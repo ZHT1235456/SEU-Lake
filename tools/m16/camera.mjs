@@ -1,6 +1,6 @@
 import { atlas } from "./atlas.mjs";
 import { chromium } from "playwright-core";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { bundle, hash } from "../m9/bundle.mjs";
 import assert from "node:assert/strict";
 const base = "out/m16/",
@@ -56,6 +56,8 @@ shots.push(
 );
 if (process.argv.includes("--review"))
   shots.push(...(await json("docs/evidence/m16-final.json")).views);
+const wake = process.argv.includes("--wake"),
+  samples = process.argv.includes("--samples");
 const select = process.argv.slice(2).filter((k) => !k.startsWith("--"));
 const browser = await chromium.launch({
   channel: "msedge",
@@ -82,13 +84,41 @@ try {
     );
     await page.goto("http://127.0.0.1:1420/");
     await page.addScriptTag({ content: script });
+    if (wake) {
+      await mkdir(base + "wake", { recursive: true });
+      await page.exposeFunction("captureFrame", (i, img) =>
+        writeFile(
+          base + "wake/" + String(i).padStart(3, "0") + ".jpg",
+          Buffer.from(img.split(",")[1], "base64"),
+        ),
+      );
+    }
     const frames = await page.evaluate((arg) => window.renderField(arg), {
       shots: select.length
         ? shots.filter((q) => select.includes(q.key))
         : shots,
       textures,
       boat,
+      wake,
+      samples,
     });
+    if (wake) {
+      assert.equal(frames.length, samples ? 10 : 288);
+      assert.equal(frames[0].active, 0);
+      assert.ok(frames.find((f) => f.frame === 72).active);
+      assert.equal(frames.at(-1).active, 0);
+      await writeFile(
+        base + "wake/trial.json",
+        JSON.stringify(frames, null, 2) + "\n",
+      );
+      console.log(
+        "wake",
+        frames.length,
+        frames.find((f) => f.frame === 129),
+      );
+      await page.close();
+      continue;
+    }
     for (const f of frames) {
       assert.equal(f.gl, 0);
       const file = base + variant + "-" + f.key + ".jpg",

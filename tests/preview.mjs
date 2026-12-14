@@ -46,15 +46,20 @@ try {
         .locator("#date,#rate,#weather")
         .evaluateAll((nodes) => nodes.map((n) => n.value));
     const values = await clock();
-    assert.equal(await page.locator("h1").innerText(), "西岸草坡");
+    assert.equal(await page.locator("#view").innerText(), "西岸草坡");
     await page.keyboard.press("5");
     await page.waitForTimeout(1300);
-    assert.equal(await page.locator("h1").innerText(), "冬季桥楼机位");
+    assert.equal(await page.locator("#view").innerText(), "冬季桥楼机位");
     assert.deepEqual(await clock(), values);
     await page.screenshot({ path: "out/" + study + "/preset.png" });
     if (study === "m15" || study === "m16") {
       assert.deepEqual(values, ["2026-12-14", "0", "2"]);
-      assert.equal(await page.locator("[data-camera]").count(), 10);
+      assert.equal(
+        await page
+          .locator("[data-camera], #intro, footer, h1, .help, #caption")
+          .count(),
+        0,
+      );
       for (const [key, label] of [
         ...(study === "m16" ? [["4", "麦当劳"]] : []),
         ["6", "三拱"],
@@ -65,12 +70,12 @@ try {
       ]) {
         await page.keyboard.press(key);
         await page.waitForTimeout(1140);
-        assert.ok((await page.locator("h1").innerText()).includes(label));
+        assert.ok((await page.locator("#view").innerText()).includes(label));
         assert.deepEqual(await clock(), values);
         if (key === "4")
           assert.equal(
             await page
-              .locator('[data-camera="3"]')
+              .locator('[data-mode][aria-pressed="true"]')
               .evaluate((btn) => getComputedStyle(btn).backgroundColor),
             "rgb(253, 208, 0)",
           );
@@ -101,9 +106,9 @@ try {
   );
   await page.mouse.up();
   await page.keyboard.press("r");
-  await page.getByRole("button", { name: "贴水" }).click();
-  assert.equal(await page.locator("h1").innerText(), "贴水观澜");
-  await page.getByRole("button", { name: "俯瞰" }).click();
+  await page.keyboard.press("2");
+  assert.equal(await page.locator("#view").innerText(), "贴水观澜");
+  await page.keyboard.press("3");
   await page.waitForTimeout(1700);
   await page.locator("#map-key .west").first().waitFor();
   await page.screenshot({ path: "out/above.png" });

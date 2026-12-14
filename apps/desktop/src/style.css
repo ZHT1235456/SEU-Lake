@@ -33,29 +33,13 @@ canvas {
 canvas:active {
   cursor: grabbing;
 }
-body:after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    transparent 28%,
-    transparent 60%,
-    #140f0caf
-  );
-  z-index: 0;
-}
 header,
-footer,
-#intro,
+#state,
 aside {
   position: fixed;
   z-index: 1;
 }
-header,
-footer {
+header {
   left: 3.3vw;
   right: 3.3vw;
   display: flex;
@@ -67,7 +51,6 @@ header {
 }
 .brand,
 .controls,
-.eyebrow,
 .switches {
   display: flex;
   align-items: center;
@@ -150,37 +133,13 @@ button:focus-visible {
   background: #af3e25;
   color: white;
 }
-#intro {
-  bottom: max(15vh, 90px);
-  left: 3.5vw;
-  text-shadow: 0 2px 14px #231815a8;
-}
-.eyebrow {
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: #fff;
-  font-weight: 600;
-}
-i {
-  display: block;
-  background: var(--seu-yellow);
-  width: 27px;
-  height: 2px;
-  margin-right: 11px;
-}
-h1 {
-  font-size: clamp(28px, 2.55vw, 46px);
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  margin: 9px 0;
-}
-#caption {
-  letter-spacing: 1.4px;
-  color: #fffefa;
-}
-footer {
-  bottom: 4vh;
-  gap: 22px;
+.sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
 }
 .switches {
   padding: 4px;
@@ -201,14 +160,13 @@ footer {
   color: var(--seu-ink);
   font-weight: bold;
 }
-.help,
 #state {
+  bottom: 22px;
+  right: 24px;
+  pointer-events: none;
   font-size: 13px;
   letter-spacing: 0.8px;
   text-shadow: 0 1px 5px #231815;
-}
-#state {
-  margin-left: auto;
 }
 aside {
   top: calc(4vh + 55px);
@@ -222,15 +180,11 @@ aside {
   overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
-  .brand span,
-  .help {
+  .brand span {
     display: none;
   }
   .switches button {
     padding: 0 10px;
-  }
-  footer {
-    gap: 8px;
   }
   #state {
     font-size: 11px;
@@ -275,18 +229,10 @@ select {
 button:active {
   transform: scale(0.96);
 }
-@media (max-width: 1100px) {
-  .help {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   #tools {
     align-items: start;
     flex-direction: column;
-  }
-  #intro {
-    bottom: 18vh;
   }
   .switches button,
   #tools .switches button {
@@ -416,8 +362,7 @@ dialog button {
   white-space: nowrap;
   text-shadow: 0 1px 3px black;
 }
-.clean #intro,
-.clean footer,
+.clean #state,
 .clean .brand,
 .clean #tools,
 .clean #map-key,
@@ -428,33 +373,6 @@ dialog button {
 .clean header {
   justify-content: flex-end;
 }
-footer:has([data-camera="8"]) .switches {
-  white-space: nowrap;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex-shrink: 0;
-}
-footer:has([data-camera="8"]) .switches button {
-  padding-inline: clamp(8px, 0.84vw, 18px);
-  white-space: nowrap;
-}
-@media (max-width: 1410px) {
-  footer:has([data-camera="8"]) .help {
-    display: none;
-  }
-}
-@media (max-width: 760px) {
-  footer:has([data-camera="8"]) {
-    align-items: start;
-    flex-direction: column-reverse;
-    gap: 5px;
-  }
-}
-.clean::after {
-  display: none;
-}
-
 #apply,
 #launch,
 button[value="accept"] {
@@ -476,32 +394,11 @@ body:has(#info:not([hidden])) #stats {
   background: var(--seu-yellow);
 }
 header,
-.brand,
-#intro,
-footer {
+.brand {
   pointer-events: none;
 }
-header button,
-footer .switches {
+header button {
   pointer-events: auto;
-}
-footer .switches button::before {
-  content: attr(aria-keyshortcuts);
-  color: var(--seu-green);
-  font: 600 10px "Segoe UI";
-  margin-right: 6px;
-}
-footer .switches button[aria-pressed="true"]::before {
-  color: var(--seu-ink);
-}
-footer .switches button {
-  display: flex;
-  align-items: center;
-}
-@media (max-width: 1180px) {
-  footer .switches button::before {
-    display: none;
-  }
 }
 @media (max-width: 820px) {
   .brand span {
@@ -509,19 +406,5 @@ footer .switches button {
   }
   #state {
     font-size: 11px;
-  }
-}
-@media (max-height: 670px) {
-  #intro {
-    bottom: 80px;
-  }
-  .eyebrow {
-    font-size: 11px;
-  }
-  h1 {
-    margin: 4px 0;
-  }
-  #caption {
-    font-size: 12px;
   }
 }

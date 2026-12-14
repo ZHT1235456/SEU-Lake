@@ -1,0 +1,103 @@
+import * as T from "three";
+import { rng } from "../../../packages/geo/grove";
+import type { World } from "./explore";
+import type { createBoat } from "../../../packages/geo/motion";
+import { wakeField, spacing, resolution } from "../../../packages/geo/wake";
+
+export function boatVisuals(world: World, boat: ReturnType<typeof createBoat>) {
+  const { water, launch } = world;
+  const { b, shape } = boat;
+  const field = wakeField(boat.shape?.length ?? 1.5, boat.shape?.width ?? 0.7);
+  const map = new T.DataTexture(field.data, resolution, resolution);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  const patch = new T.Vector4(0, 0, 1 / (resolution * spacing), 0);
+  const shader = water.material;
+  shader.uniforms.wakePatch = { value: patch };
+  shader.uniforms.wakeMap = { value: map };
+  const random = rng(819);
+  const speckle = new T.DataTexture(
+    Uint8Array.from({ length: 128 * 128 * 4 }, () => random() * 256),
+    128,
+    128,
+  );
+  speckle.wrapS = speckle.wrapT = T.RepeatWrapping;
+  speckle.magFilter = T.LinearFilter;
+  speckle.minFilter = T.LinearMipmapLinearFilter;
+  speckle.generateMipmaps = true;
+  speckle.needsUpdate = true;
+  shader.uniforms.bubbles = { value: speckle };
+  const light = "vec3 diffuseLight = vec3(0.0);";
+  const output = "gl_FragColor =";
+  // Both the stock lake and the field reconstruction share Water.js. Keep
+  // its normal-based reflection and apply aeration before fog and tone mapping.
+  if (
+    !shader.fragmentShader.includes(light) ||
+    !/gl_FragColor\s*=/.test(shader.fragmentShader)
+  )
+    throw Error("湖面材质缺少尾流渲染位置");
+  shader.fragmentShader =
+    `
+    uniform vec4 wakePatch;
+    uniform sampler2D wakeMap,bubbles;
+  ` +
+    shader.fragmentShader
+      .replace(
+        light,
+        `
+    vec2 wakeUV=(worldPosition.xz-wakePatch.xy)*wakePatch.z;
+    vec2 ripple=vec2(0.);
+    float foam=0., slick=0.;
+    if(wakePatch.w>.5 && max(abs(wakeUV.x-.5),abs(wakeUV.y-.5))<.497) {
+      vec3 grain=texture2D(bubbles,worldPosition.xz*.033+vec2(-.006,.004)*time).xyz-.5;
+      vec3 flecks=texture2D(bubbles,worldPosition.xz*.161+vec2(.023,-.016)*time).xyz-.5;
+      vec3 fines=texture2D(bubbles,worldPosition.zx*.46-vec2(.08,.16)*time).xyz-.5;
+      vec2 u=wakeUV+(.094*grain.xy+.054*flecks.xy+.019*fines.xy)*wakePatch.z;
+      vec2 del=vec2(1./${resolution}.,0.);
+      vec3 trace=texture2D(wakeMap,u).rgb;
+      ripple=vec2(texture2D(wakeMap,u-del.xy).r-texture2D(wakeMap,u+del.xy).r,
+                  texture2D(wakeMap,u-del.yx).r-texture2D(wakeMap,u+del.yx).r);
+      ripple*=max(.05,1.+1.4*grain.z+flecks.y+.65*fines.z);
+      float spray=.64+flecks.x*1.6+fines.y*2.6+grain.x*.84;
+      foam=clamp(trace.g*spray,0.,1.);
+      slick=trace.b;
+      surfaceNormal.xz=surfaceNormal.xz*(1.-.56*slick)+.34*ripple+.39*trace.g*fines.xy;
+      surfaceNormal=normalize(surfaceNormal);
+    }
+    ${light}`,
+      )
+      .replace(
+        /gl_FragColor\s*=/,
+        `
+    if(wakePatch.w>.5){
+      float slope=dot(ripple,eyeDirection.xz)+.27*dot(ripple,vec2(.6,-.8));
+      float illum=.025+.975*clamp(sunDirection.y*6.,0.,1.);
+      outgoingLight*=1.-.24*slick-.55*clamp(slope,0.,1.);
+      outgoingLight+=vec3(.55,.68,.75)*illum*(.34*max(0.,-slope)+.062*length(ripple));
+      outgoingLight=mix(outgoingLight,vec3(.78,.85,.85)*illum,.88*foam);
+    }
+    ${output}`,
+      );
+  shader.needsUpdate = true;
+  return function update(now: number, wave: number) {
+    launch.visible = b.exists;
+    launch.position.set(
+      b.x,
+      world.water.position.y +
+        (shape?.heave ?? 0.04) +
+        wave * (shape ? 0.018 : 0.035) * Math.sin(now * 0.003),
+      b.z,
+    );
+    launch.rotation.set(
+      wave * 0.035 * Math.cos(now * 0.003),
+      b.yaw,
+      wave * 0.06 * Math.sin(now * 0.002),
+      "YXZ",
+    );
+
+    patch.w = field.update(boat.track, boat.trackAge) ? 1 : 0;
+    if (patch.w) {
+      patch.set(field.origin.x, field.origin.z, patch.z, 1);
+      map.needsUpdate = true;
+    }
+  };
+}

@@ -1,4 +1,4 @@
-import { boundary, type Point, type Ground } from "./index.ts";
+import { boundary, type Ground } from "./index.ts";
 import type { Paths } from "./paths.ts";
 import type { Profile } from "../vessel/profile.ts";
 export function nearest(
@@ -17,9 +17,13 @@ export function nearest(
   }
   throw Error("场景内没有可用位置");
 }
+// Signed speed lets the wake distinguish forward motion from reversing.
+export type TrackSample = [x: number, z: number, yaw: number, speed: number];
+export const trackHz = 15;
+export const trackSeconds = 3.6;
 export function createBoat(g: Ground, roads: Paths, shape?: Profile) {
   const b = { x: 0, z: 0, yaw: -Math.PI / 2, speed: 0, turn: 0, exists: false };
-  const track: Point[] = [];
+  const track: TrackSample[] = [];
   let accumulator = 0,
     step = 0;
   const radius = shape?.radius ?? 0.95;
@@ -156,11 +160,22 @@ export function createBoat(g: Ground, roads: Paths, shape?: Profile) {
         b.x += dx;
         b.z += dz;
       } else b.speed = 0;
-      if (step++ % 4 === 0) {
-        track.unshift([b.x, b.z, b.yaw, Math.abs(b.speed)]);
-        track.length = Math.min(45, track.length);
+      if (step++ % (60 / trackHz) === 0) {
+        track.unshift([b.x, b.z, b.yaw, b.speed]);
+        track.length = Math.min(trackSeconds * trackHz, track.length);
       }
     }
   }
-  return { b, track, advance, launch, edge, plan, shape };
+  return {
+    b,
+    track,
+    advance,
+    launch,
+    edge,
+    plan,
+    shape,
+    get trackAge() {
+      return step ? ((step - 1) % (60 / trackHz)) / 60 + accumulator : 0;
+    },
+  };
 }

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ground } from "../packages/geo/index.ts";
 import { westLayout } from "../packages/geo/west.ts";
+import { createBoat, trackHz, trackSeconds } from "../packages/geo/motion.ts";
+import { wakeField, resolution, spacing } from "../packages/geo/wake.ts";
 import { paths } from "../packages/geo/paths.ts";
 import { refineBank } from "../packages/geo/west.ts";
 import { grove } from "../packages/geo/grove.ts";
@@ -127,4 +129,58 @@ test("Midpoint subdivisions agree across the two west slope resolutions", () => 
   assert.ok(
     edges.size > 50 && Array.from(edges.values()).every((n) => n === 2),
   );
+});
+
+test("Wake crests travel outwards in world space while the foam dissipates at the stern", () => {
+  const field = wakeField(1.1, 0.48);
+  const pixel = (x, z, channel = 0) => {
+    const u = Math.floor((x - field.origin.x) / spacing);
+    const v = Math.floor((z - field.origin.z) / spacing);
+    return field.data[4 * (resolution * v + u) + channel];
+  };
+  const src = [-42, 181, -Math.PI / 2, 4];
+  // Stopped samples retain the wavefront from the last point of motion.
+  const tail = [src];
+  function radius() {
+    for (let i = 120; i >= 0; i--) {
+      const r = i * spacing;
+      if (pixel(src[0] + 0.35, src[1] + r) > 1) return r;
+    }
+    return 0;
+  }
+  assert.ok(field.update(tail, 0));
+  const start = radius();
+  assert.ok(pixel(src[0] - 0.54, src[1], 1) > 0);
+  assert.equal(pixel(src[0] + 0.54, src[1], 1), 0);
+  for (let i = 0; i < trackHz; i++) tail.unshift([-41 + i * 0.03, 181.2, 0, 0]);
+  field.update(tail, 0.03);
+  assert.ok(radius() - start > 1.25);
+  assert.equal(pixel(src[0] - 0.54, src[1], 1), 0);
+  assert.ok(pixel(src[0] - 0.54, src[1], 2) > 0);
+  field.update([[-42, 181, -Math.PI / 2, -2]], 0);
+  assert.ok(pixel(src[0] + 0.54, src[1], 1) > 0);
+});
+test("Wake sampling survives a turn and coasting, clears on relaunch, and ignores display rate", () => {
+  const run = (fps) => {
+    const sim = createBoat(g, roads);
+    Object.assign(sim.b, { x: -55, z: 183, yaw: -Math.PI / 2, exists: true });
+    for (let i = 0; i < fps * 4; i++)
+      sim.advance(1 / fps, 1, i >= fps * 3 ? 0.7 : 0, true);
+    return sim;
+  };
+  const sim = run(30),
+    other = run(60);
+  assert.deepEqual(sim.track, other.track);
+  assert.equal(sim.track.length, trackHz * trackSeconds);
+  assert.ok(Math.abs(sim.trackAge - other.trackAge) < 1e-8);
+  assert.ok(Math.abs(sim.track[0][2] - sim.track.at(-1)[2]) > 0.7);
+  const wake = wakeField(1.1, 0.48);
+  sim.advance(1, 0, 0, false);
+  assert.ok(wake.update(sim.track, sim.trackAge));
+  sim.advance(7, 0, 0, false);
+  assert.ok(!wake.update(sim.track, sim.trackAge));
+  other.launch(-55, 183);
+  assert.equal(other.track.length, 0);
+  assert.equal(other.trackAge, 0);
+  assert.ok(!wake.update(other.track, 0));
 });

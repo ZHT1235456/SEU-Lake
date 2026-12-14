@@ -2,7 +2,7 @@ import * as T from "three";
 import { boundary } from "../../../packages/geo";
 import { route } from "./routes";
 import { nearest, createBoat } from "../../../packages/geo/motion";
-import { rng } from "../../../packages/geo/grove";
+import { boatVisuals } from "./wake";
 import type { makeWorld } from "./scene";
 export type World = Awaited<ReturnType<typeof makeWorld>>;
 const el = (id: string) => document.getElementById(id)!;
@@ -14,61 +14,11 @@ export function explore(
   release: () => void,
   time = () => performance.now(),
 ) {
-  const { g, roads, launch, scene } = world;
+  const { g, roads, launch } = world;
   const shape = world.craft?.shape;
   const boat = createBoat(g, roads, shape),
     b = boat.b;
-  const bubbles = document.createElement("canvas");
-  bubbles.width = bubbles.height = 64;
-  const pen = bubbles.getContext("2d")!;
-  const noise = shape ? rng(819) : Math.random;
-  for (let j = 0; j < (shape ? 910 : 350); j++) {
-    const x = noise() - 0.5,
-      y = noise() - 0.5;
-    pen.fillStyle =
-      "rgba(255,255,255," + Math.max(0, 1 - 4 * (x * x + y * y)) + ")";
-    pen.beginPath();
-    pen.arc(
-      x * 64 + 32,
-      y * 64 + 32,
-      noise() * (shape ? 1.55 : 3),
-      0,
-      Math.PI * 2,
-    );
-    pen.fill();
-  }
-  const foam = new T.InstancedMesh(
-    new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({
-      map: new T.CanvasTexture(bubbles),
-      color: 0xe2faf8,
-      transparent: true,
-      opacity: 0.39,
-      depthWrite: false,
-    }),
-    90,
-  );
-  foam.frustumCulled = false;
-  if (shape) {
-    const fade = new T.InstancedBufferAttribute(new Float32Array(90), 1);
-    foam.geometry.setAttribute("strength", fade);
-    foam.material.onBeforeCompile = (s) => {
-      s.vertexShader =
-        "attribute float strength;varying float opacityScale;\n" +
-        s.vertexShader.replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\nopacityScale=strength;",
-        );
-      s.fragmentShader =
-        "varying float opacityScale;\n" +
-        s.fragmentShader.replace(
-          "#include <opaque_fragment>",
-          "diffuseColor.a*=opacityScale;\n#include <opaque_fragment>",
-        );
-    };
-  }
-  scene.add(foam);
-  const item = new T.Object3D();
+  const updateBoat = boatVisuals(world, boat);
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3500);
   const keys = new Set<string>();
   const axis = (a: string, c: string) =>
@@ -80,16 +30,6 @@ export function explore(
     { name: "对岸建筑", p: [19, 6, 168], pitch: 0.126 },
   ];
   const site = g.site;
-  const caption =
-    (site?.field
-      ? "西岸实景拟合"
-      : world.craft?.revision === "west-m13.1"
-        ? "M13"
-        : shape
-          ? "M12"
-          : world.finish
-            ? "M11"
-            : "M10") + " · 常用放艇岸段，几何位置待校准";
   const photos = site?.field
     ? ["1021", "1018", "1037", "961"].map((key) =>
         site.field!.views.find((v) => v.key === key)!,
@@ -109,10 +49,6 @@ export function explore(
         p: [-25.3, 5.27, 162.4],
         pitch: 0.119,
       };
-      const button =
-        document.querySelector<HTMLButtonElement>('[data-camera="3"]')!;
-      button.textContent = "麦当劳";
-      button.title = "麦当劳与楼前平台（4）";
     }
     const angles = site.fit.projection.angles;
     presets.push({
@@ -120,11 +56,6 @@ export function explore(
       p: site.fit.eye,
       pitch: T.MathUtils.degToRad(angles[1]),
     });
-    const presetButton = document.createElement("button");
-    presetButton.dataset.camera = "4";
-    presetButton.textContent = "桥楼";
-    presetButton.title = "冬季第 27 秒候选机位（5）";
-    document.querySelector("footer .switches")!.append(presetButton);
     photos.forEach((view, j) => {
       const label = ["三拱", "幕墙", "草坡", "栈道"][j];
       const stamp =
@@ -136,12 +67,6 @@ export function explore(
         p: view.eye,
         pitch: T.MathUtils.degToRad(view.angles[1]),
       });
-      const btn = document.createElement("button");
-      btn.dataset.camera = String(5 + j);
-      btn.setAttribute("aria-pressed", "false");
-      btn.title = "12 月 14 日 · " + stamp + " 估计机位（" + (6 + j) + "）";
-      btn.textContent = label;
-      presetButton.parentElement!.append(btn);
     });
     if (roads.east) {
       const path = roads.east;
@@ -157,20 +82,8 @@ export function explore(
         p: [x, y + 1.65, z],
         pitch: T.MathUtils.degToRad(-9),
       });
-      const btn = document.createElement("button");
-      btn.dataset.camera = "9";
-      btn.setAttribute("aria-pressed", "false");
-      btn.title = "03:21 · 东岸步道推测段（0）";
-      btn.textContent = "砖径";
-      presetButton.parentElement!.append(btn);
     }
-    document
-      .querySelectorAll<HTMLButtonElement>("[data-camera]")
-      .forEach((btn, i) =>
-        btn.setAttribute("aria-keyshortcuts", String((i + 1) % 10)),
-      );
     el("view").textContent = presets[0].name;
-    el("caption").textContent = caption;
   }
   const modes = ["步行", "飞行", "俯视", "电影", "驾驶"];
   let mode = 1,
@@ -300,21 +213,11 @@ export function explore(
     mode = i;
     retain = false;
     el("view").textContent = name;
-    el("caption").textContent = [
-      "WASD 移动 · Shift 快走 · 水边可放艇",
-      "WASD 移动 · E 升 Q 降 · Shift 加速",
-      "北向上 · 拖动平移 · 滚轮缩放",
-      "自动巡游 · 点击路线切换",
-      "W / S 前进倒车 · A / D 转向 · V 切换视角",
-    ][i];
     el("film").hidden = i !== 3;
     el("drive").hidden = i !== 4;
     document
       .querySelectorAll("[data-mode]")
       .forEach((btn, j) => btn.setAttribute("aria-pressed", String(i === j)));
-    document
-      .querySelectorAll("[data-camera]")
-      .forEach((btn) => btn.setAttribute("aria-pressed", "false"));
   }
   function select(i: number) {
     selected = i;
@@ -331,22 +234,6 @@ export function explore(
       fov = projection.vfov;
     }
     span = 916;
-    document
-      .querySelector('[data-camera="' + i + '"]')
-      ?.setAttribute("aria-pressed", "true");
-    el("caption").textContent =
-      [
-        site ? caption : "西岸候选区 · 位置未实测",
-        "虚拟水面 · 贴水视角",
-        "北向上 · 拖动平移 · 滚轮缩放",
-        site?.field
-          ? "上层玻璃后方 · 店面与平台按实拍拟合"
-          : "建筑外观为推测复原",
-        "12 月第 27 秒 · 仅恢复机位，时间天气独立",
-      ][i] ??
-      (i === 9
-        ? "参照 03:21 · 路段与位置为推测"
-        : "12 月 14 日 · 视频估计机位，时间天气独立");
   }
   function switchTo(i: number, relaunch = false) {
     roll = 0;
@@ -403,14 +290,11 @@ export function explore(
   document
     .querySelectorAll<HTMLButtonElement>("[data-mode]")
     .forEach((btn, i) => (btn.onclick = () => switchTo(i)));
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-camera]")
-    .forEach((btn, i) => (btn.onclick = () => select(i)));
   el("again").onclick = () => switchTo(4, true);
   el("launch").onclick = () => {
     const reason = boat.launch(pos.x, pos.z, true);
     if (reason) {
-      el("caption").textContent = reason;
+      el("launch").title = reason;
       return;
     }
     switchTo(4);
@@ -467,58 +351,7 @@ export function explore(
     const throttle = axis("KeyW", "KeyS"),
       turn = axis("KeyA", "KeyD");
     boat.advance(dt, throttle, turn, mode === 4);
-    launch.visible = b.exists;
-    launch.position.set(
-      b.x,
-      world.water.position.y +
-        (shape?.heave ?? 0.04) +
-        wave * (shape ? 0.018 : 0.035) * Math.sin(now * 0.003),
-      b.z,
-    );
-    launch.rotation.set(
-      wave * 0.035 * Math.cos(now * 0.003),
-      b.yaw,
-      wave * 0.06 * Math.sin(now * 0.002),
-      "YXZ",
-    );
-    foam.count = 0;
-    boat.track.forEach(([x, z, a, v], j) => {
-      if (v < 0.15) return;
-      for (const k of [-1, 1]) {
-        const phase = 2.75 * x + z * 3.2 + k * 6.7;
-        const d =
-          k *
-          ((shape ? shape.width * 0.39 + 0.043 * Math.sin(phase) : 0.31) +
-            j * 0.039);
-        const aft = shape ? shape.length * 0.48 : 0.76;
-        item.position.set(
-          x + Math.cos(a) * d + Math.sin(a) * aft,
-          world.water.position.y + 0.035,
-          z - Math.sin(a) * d + Math.cos(a) * aft,
-        );
-        item.rotation.set(
-          -Math.PI / 2,
-          a - k * 0.2 + (shape ? 0.12 * Math.sin(phase) : 0),
-          0,
-          "YXZ",
-        );
-        if (shape) {
-          item.scale.set(0.34 + 0.013 * j, 0.19 + v * 0.112, 1);
-          foam.geometry
-            .getAttribute("strength")
-            .setX(
-              foam.count,
-              (1 - j / 45) ** 1.6 *
-                Math.min(v / 2.8, 1) *
-                (0.8 + 0.2 * Math.sin(phase)),
-            );
-        } else item.scale.set((1 - j / 45) * 0.58, 0.1 + v * 0.09, 1);
-        item.updateMatrix();
-        foam.setMatrixAt(foam.count++, item.matrix);
-      }
-    });
-    foam.instanceMatrix.needsUpdate = true;
-    if (shape) foam.geometry.getAttribute("strength").needsUpdate = true;
+    updateBoat(now, wave);
     if (mode === 0 || mode === 1 || mode === 2) {
       const ds =
         dt *
@@ -627,11 +460,7 @@ export function explore(
     if (shape && mode === 0) {
       const reason = nearby ? boat.plan(pos.x, pos.z, true).reason : "";
       el("launch").textContent = reason ? "此处受阻" : "此处虚拟放艇";
-      el("caption").textContent =
-        reason ||
-        (nearby
-          ? "沿岸移动选点 · 可放艇"
-          : "WASD 移动 · Shift 快走 · 水边可放艇");
+      el("launch").title = reason;
     }
     const f = T.MathUtils.smoothstep(now - since, 0, 950);
     camera.position.lerpVectors(from, pos, f);
