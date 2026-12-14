@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEU Lake · 西岸试航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2ee;color:#153739;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:18px 5%;display:flex;align-items:center;justify-content:space-between;background:#10393c;color:white}
+header b{letter-spacing:2px}header span{color:#b9d8cc;font-size:13px}
+main{width:min(92%,1180px);margin:28px auto}
+nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid #c5d2ca;background:transparent;color:inherit;border-radius:7px;padding:7px 15px;cursor:pointer}
+button:hover,button:focus-visible{background:#d9ede6}button[aria-pressed=true]{color:white;background:#086a60;border-color:#086a60}
+.row{margin:18px 0 15px}.row h1{font-size:27px;margin:0 auto 0 0}.row button{padding:4px 14px;font-size:19px}
+#count{font-size:13px;font-variant-numeric:tabular-nums;margin-right:8px}
+figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:14px;align-items:start}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#13373a;border-radius:10px}
+figcaption{margin:13px 0;font-size:15px}
+#strip{display:grid;gap:6px}#strip button{display:flex;align-items:center;gap:11px;text-align:left;font-size:14px;padding:10px 14px}
+#strip small{opacity:.73}
+footer{border-top:1px solid #cdD9d3;justify-content:space-between;padding-top:14px;color:#466363;font-size:13px}
+@media(max-width:850px){main{margin:18px auto}figure{grid-template-columns:1fr}#strip{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:22px}#strip button{padding:8px;gap:5px;font-size:13px}nav button{font-size:13px;flex:1;padding:8px 3px}header span{font-size:11px}.row h1{font-size:20px}.row button{padding:2px 11px}}
+</style></head>
+<body>
+<header><b>SEU LAKE</b><span>M12　/　西岸试航　·　内部预览</span></header>
+<main>
+<nav aria-label="检查路线"></nav>
+<div class="row"><h1></h1><span id="count"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div>
+<figure><div><img alt=""><figcaption></figcaption></div><div id="strip"></div></figure>
+<footer><span>合成画面 · 位置、外观和尺寸待核实 · 仅限本机使用</span><span>© OpenStreetMap contributors · ODbL 1.0</span></footer>
+</main>
+<script>
+const groups=<!--SHOTS-->;
+const $=s=>document.querySelector(s);
+let section=0,frame=0;
+function choose(i){
+ section=i;$("#strip").replaceChildren();
+ document.querySelectorAll("nav button").forEach((b,k)=>b.setAttribute("aria-pressed",String(i===k)));
+ groups[i][1].forEach(([,title],k)=>{
+ const b=document.createElement("button"),n=document.createElement("small");
+ n.textContent=String(k+1).padStart(2,"0");b.append(n,title);b.onclick=()=>show(k);$("#strip").append(b);
+ });
+ show(0);
+}
+function show(i){
+ const group=groups[section][1];frame=(i+group.length)%group.length;
+ const [,title,note,url]=group[frame];$("h1").textContent=$("img").alt=title;
+ $("img").src=url;$("figcaption").textContent=note;$("#count").textContent=(frame+1)+" / "+group.length;
+ document.querySelectorAll("#strip button").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===frame)));
+}
+groups.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>choose(i);$("nav").append(b)});
+$("#prev").onclick=()=>show(frame-1);$("#next").onclick=()=>show(frame+1);
+document.onkeydown=e=>{if(e.key==="ArrowRight")show(frame+1);if(e.key==="ArrowLeft")show(frame-1)};
+choose(0);
+</script></body></html>

@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const hash = (buf) => createHash("sha256").update(buf).digest("hex");
-const server = await start();
+const m13 = process.argv.includes("--m13");
+const server = await start(47163, m13);
 const url = "http://127.0.0.1:1420/";
 const asset = "http://127.0.0.1:47163/";
 const browser = await chromium.launch({
@@ -163,7 +164,10 @@ try {
   }
   assert.deepEqual(errors, []);
   await writeFile(
-    "docs/evidence/" + (dev ? "hot" : "recovery") + ".json",
+    "docs/evidence/" +
+      (m13 ? "m13-" : "") +
+      (dev ? "hot" : "recovery") +
+      ".json",
     JSON.stringify(reports, null, 2) + "\n",
   );
 } finally {

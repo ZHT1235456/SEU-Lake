@@ -40,6 +40,11 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
     last = -1,
     previous = "",
     shadowTime = 0;
+  if (w.field) {
+    ms = Date.UTC(2026, 11, 14, 10, 49);
+    weather.value = "2";
+    waves.value = "0.8";
+  }
   const show = () => {
     const stamp = new Date(ms).toISOString();
     date.value = stamp.slice(0, 10);
@@ -101,12 +106,22 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
       key.intensity = Math.max(0, day * (2.35 + high) * (1 - cover));
       light.intensity = 0.19 + day * (1.5 - 0.42 * cover);
       light.color.setHex(0x5578ac).lerp(new T.Color(0xfff6e7), day);
+      if (w.finish) {
+        light.intensity += day * (0.28 + 0.45 * cover);
+        light.color.lerp(new T.Color(0xdfecff), day * 0.48);
+        key.color.lerp(
+          new T.Color(0xfff6e8),
+          T.MathUtils.smoothstep(sun.y, 0.09, 0.34),
+        );
+      }
       sky.material.uniforms.climate.value.set(day, cover, high);
       fog.color
         .setHex(0xffe0b7)
         .lerp(new T.Color(0xbddaf5), high)
         .lerp(new T.Color(0xb3bec1), cover)
         .multiplyScalar(0.018 + 0.982 * day);
+      if (w.finish)
+        fog.color.lerp(new T.Color(0xb8d1e6), day * (1 - cover) * 0.76);
       const u = water.material.uniforms;
       u.sunDirection.value.copy(sun);
       u.sunColor.value.copy(key.color).multiplyScalar(day * (1 - cover));
@@ -116,6 +131,10 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
       u.distortionScale.value = 0.45 + wave * w.material.distortion;
       const m = new Date(ms).getUTCMonth();
       const season = Math.floor(((m + 1) % 12) / 3);
+      trees.shore?.season(season);
+      w.finish?.update(season, day, cover);
+      w.banks?.season(season, day);
+      w.field?.season(season, day, cover);
       trees.mat.color.setHex([0x958279, 0xdfffad, 0xffffff, 0xff8e39][season]);
       trees.mat.alphaTest = [0.87, 0.44, 0.26, 0.54][season];
       trees.clock.value = now / 1000;
@@ -137,6 +156,7 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
     fog.density =
       [0.0021, 0.0027, 0.0033, 0.007, 0.019][level] /
       (1 + camera.position.y * 0.008);
+    if (w.field && level === 2) fog.density *= 0.53;
     if (shower.visible) {
       shower.position.copy(camera.position);
       shower.position.y -= 16;

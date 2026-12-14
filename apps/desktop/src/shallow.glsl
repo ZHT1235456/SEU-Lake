@@ -1,0 +1,11 @@
+vec2 p=worldPosition.xz-shoreOrigin;
+float d=-dot(p,inland);
+float shoreMask=(1.-smoothstep(11.,16.,abs(dot(p,vec2(inland.y,-inland.x)))))*(1.-smoothstep(.04,1.75,d));
+float bedNoise=texture2D(normalSampler,p*.34+distortion*.8).x;
+vec3 bed=mix(vec3(.042,.054,.034),vec3(.22,.16,.088),smoothstep(.43,.61,bedNoise));
+vec3 glint=reflectionSample+specularLight;
+float deep=smoothstep(.36,.68,theta)*(1.-.77*shoreMask);
+float clearView=smoothstep(.33,.47,theta)*(1.-deep);
+vec3 outgoingLight=mix(albedo,glint,.36*(1.-theta*.44)+.23*clearView);
+outgoingLight=mix(outgoingLight,vec3(.016,.038,.066)*daylight,.89*deep);
+outgoingLight=mix(outgoingLight,bed*daylight,shoreMask*min(.95,theta*1.37)*.86);

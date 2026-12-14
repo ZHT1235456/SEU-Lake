@@ -1,3 +1,4 @@
+import { refineBank, type WestLayout } from "./west.ts";
 export type Point = number[];
 export type Shape = { id: string; points: Point[] };
 export type MapData = {
@@ -53,7 +54,8 @@ export function boundary(x: number, z: number, p: Point[]) {
   if (inside) best.d *= -1;
   return best;
 }
-export function ground(m: MapData, raw: Int32Array) {
+export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
+  const raw = site ? refineBank(input, site) : input;
   const lake = m.water.find((w) => w.id === m.lakeId)!.points;
   const distance = (x: number, z: number) =>
     Math.min(...m.water.map((w) => boundary(x, z, w.points).d));
@@ -74,7 +76,7 @@ export function ground(m: MapData, raw: Int32Array) {
         (0.23 * Math.sin(x * 0.08) * Math.cos(z * 0.17) +
           0.21 * Math.sin(0.13 * z)) +
       Math.min(1, s / 65) * 1.1 * Math.sin(x * 0.04) * Math.sin(0.035 * z);
-    xyz.set([x, y, z], i * 1.5);
+    xyz.set([x, site ? site.bank.height(x, z, s, y) : y, z], i * 1.5);
     shore[i / 2] = s;
     if (i % 6 === 4) {
       const a = Math.floor((raw[i - 4] + raw[i - 2] + raw[i]) / 60000),
@@ -102,7 +104,10 @@ export function ground(m: MapData, raw: Int32Array) {
     }
     return 0;
   }
-  const walls = m.buildings.map((b) => {
+  const walls = [
+    ...m.buildings,
+    ...(site ? [site.facade, ...site.supports] : []),
+  ].map((b) => {
     const xs = b.points.map((p) => p[0]),
       zs = b.points.map((p) => p[1]);
     return {
@@ -123,6 +128,6 @@ export function ground(m: MapData, raw: Int32Array) {
         boundary(x, z, w.points).d < r,
     );
   }
-  return { map: m, lake, xyz, shore, height, distance, building };
+  return { map: m, lake, xyz, shore, height, distance, building, site };
 }
 export type Ground = ReturnType<typeof ground>;

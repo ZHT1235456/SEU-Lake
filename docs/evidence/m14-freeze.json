@@ -1,0 +1,405 @@
+{
+  "sealedUTC": "2026-12-14T03:48:33.999Z",
+  "sha256": "12a837f2a03ce7d8967cae8987bf9e694817910779420c83ab64665bd1c2b70d",
+  "inputs": {
+    "schema": 1,
+    "revision": "west-m13.1",
+    "rollback": "west-m12.1",
+    "model": "usv-m11.2",
+    "pack": "1add7f7a2712d8b27dc04077fdba9f82c406e54e6658e821d07216cf47f7a83b",
+    "origin": [
+      118.81,
+      31.894
+    ],
+    "files": [
+      {
+        "path": "apps/desktop/index.html",
+        "bytes": 6159,
+        "sha256": "0285220779cba0b05247ad867bec6a783948a10cf3ae931421ec9c474a03fead"
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/main.rs",
+        "bytes": 1562,
+        "sha256": "5daef159209a2e0603d38f2182f54e8bd7d8277fd7fcd5b1dc8a26c17943a57d"
+      },
+      {
+        "path": "apps/desktop/src/district.ts",
+        "bytes": 11998,
+        "sha256": "7ca2c8a28165896fd9508d31dd52471872cc4d1983d0e4ff625c6f75205d5891"
+      },
+      {
+        "path": "apps/desktop/src/editor.ts",
+        "bytes": 7484,
+        "sha256": "21de5d4b20cac94e12982db11df1c6872de69046ba3b019bc7ce0a1695d0f68a"
+      },
+      {
+        "path": "apps/desktop/src/environment.ts",
+        "bytes": 5950,
+        "sha256": "7bad94a6350cec1618a0e7abb9cacdb6f9798ec026242690c614c4d7b7e59124"
+      },
+      {
+        "path": "apps/desktop/src/explore.ts",
+        "bytes": 20838,
+        "sha256": "1a4c576aa3b8ed790a7b1c0390ab3d37f0f8327f81f4238970e76cc66eceb1e4"
+      },
+      {
+        "path": "apps/desktop/src/fitting.css",
+        "bytes": 3731,
+        "sha256": "bee2b9da2ebc3e829a91703c9136aa5dae23b8a641b7b6cad189a73718b8507e"
+      },
+      {
+        "path": "apps/desktop/src/fitting.html",
+        "bytes": 2482,
+        "sha256": "629a25b8be230c870d52b6951c0a7e6aa717a535aeef5d29c8c9d6cff70f054f"
+      },
+      {
+        "path": "apps/desktop/src/fitting.ts",
+        "bytes": 13153,
+        "sha256": "08cbca844d1636a8a420a07dc7c62ff39cbf552068789f5a72de6d58e94c122e"
+      },
+      {
+        "path": "apps/desktop/src/foreshore.ts",
+        "bytes": 14918,
+        "sha256": "5a09c32b617e5e9461f9da6d5961885a2dc0240979f99df5562b3e7e19085ebf"
+      },
+      {
+        "path": "apps/desktop/src/journey.ts",
+        "bytes": 3005,
+        "sha256": "f1a6ced5238f681561cfdcafeac56fe7c8ff1a19c6d1a440a966602161e79619"
+      },
+      {
+        "path": "apps/desktop/src/lakeside.ts",
+        "bytes": 9628,
+        "sha256": "2d6bbda513141ed997ae40d9ea4e1da5d53f8b7db7a67e597e748892b98c8c47"
+      },
+      {
+        "path": "apps/desktop/src/land.ts",
+        "bytes": 7897,
+        "sha256": "59186a9481a1be74f4fdc82b9e98ab3c8d134fc181f38cbb301488ea60ed07bc"
+      },
+      {
+        "path": "apps/desktop/src/main.ts",
+        "bytes": 9208,
+        "sha256": "2dd4afd883b64ba3a49cb280046d65cca9f024ce83d677ac2ac68bd11878cac8"
+      },
+      {
+        "path": "apps/desktop/src/nature.ts",
+        "bytes": 8410,
+        "sha256": "fd3de2740323441989b78590795c3c72a4c94f74f5e04eff154797469765c80e"
+      },
+      {
+        "path": "apps/desktop/src/routes.ts",
+        "bytes": 2828,
+        "sha256": "11d34e4ef9813cd4338136a1a4a7b88e7cf737c0efbbae82f2ae07d62e249b91"
+      },
+      {
+        "path": "apps/desktop/src/scene.ts",
+        "bytes": 5143,
+        "sha256": "81cd1aa15c9789cdb24ba381d392f2f444b30305cc1cf7c0b3c369be83418220"
+      },
+      {
+        "path": "apps/desktop/src/shallow.glsl",
+        "bytes": 693,
+        "sha256": "0a5d5b41148a37d9619487e3018763d51534eb2d2572b30795b76615b0f9990e"
+      },
+      {
+        "path": "apps/desktop/src/shore-trees.ts",
+        "bytes": 6074,
+        "sha256": "73cd27f0b9b99c8d1ab660f9b6102c6da2fbb975a5b83751816d70213a38c507"
+      },
+      {
+        "path": "apps/desktop/src/sky.glsl",
+        "bytes": 1595,
+        "sha256": "5fadb435f725e58ce36d9a1a9780375caa8aed908fe601d9e55208da14bee29a"
+      },
+      {
+        "path": "apps/desktop/src/source.ts",
+        "bytes": 9967,
+        "sha256": "b09c51da78f6f17245a0509d1c1579d8719b047754a5546eb4f4f02b3affd3f4"
+      },
+      {
+        "path": "apps/desktop/src/style.css",
+        "bytes": 5779,
+        "sha256": "fa9316b279dc28a428866f62d10dc53a2bed56b9bbd5e2466bfa31e213405c76"
+      },
+      {
+        "path": "apps/desktop/src/tour.ts",
+        "bytes": 2497,
+        "sha256": "005b7163909717f8c307488c3d0c5cd90803507c1b0007e05057ff24ae61cdcd"
+      },
+      {
+        "path": "apps/desktop/src/vessel.ts",
+        "bytes": 5687,
+        "sha256": "44e1ea483e1d5868707e497c05a933a477982bf523ee6c0fc39a41332ddbbcd4"
+      },
+      {
+        "path": "apps/desktop/src/virtual-vessel.d.ts",
+        "bytes": 412,
+        "sha256": "1ffc3b1dddf79d38de3d0211107cc8702da0c80ef0e70e33ce158b87448a23a9"
+      },
+      {
+        "path": "apps/desktop/vite.config.mjs",
+        "bytes": 2330,
+        "sha256": "328ee95a7122a80164529a66df58a0bccb42a99c1320a60a10c446857acba6a9"
+      },
+      {
+        "path": "docs/evidence/m10-fit.json",
+        "bytes": 39683,
+        "sha256": "43492b16ce15cc7b5dec2de1c8343218e0876101d209ec80152c2d66350588c1"
+      },
+      {
+        "path": "docs/evidence/m11-frames.json",
+        "bytes": 12416,
+        "sha256": "9747bfac582f92efc74c693c8dedfccbf63f55494e29de5d8f390166b34d0838"
+      },
+      {
+        "path": "out/SEU-Lake-M12.exe",
+        "bytes": 10293760,
+        "sha256": "4586f0c226effc4f8292f61d3698200328ea9adf8499442ef1096e6b3d775faa"
+      },
+      {
+        "path": "out/SEU-Lake-M13.exe",
+        "bytes": 10243584,
+        "sha256": "999043996fe6e2870f2ec975abf78a31d3f707bcd56aeab8bf6295fecc01059f"
+      },
+      {
+        "path": "out/m11/parts.json",
+        "bytes": 55422,
+        "sha256": "e39a7f5369a6e8bcdeae154318ed0c8f959c0ff354cd5a405318f86998b047e3"
+      },
+      {
+        "path": "out/m11/usv-0.glb",
+        "bytes": 1619036,
+        "sha256": "ca0d07fa7d5698c06341a27be0217401cca6448d13071c5a150fbdeaa93336b2"
+      },
+      {
+        "path": "out/m11/usv-1.glb",
+        "bytes": 829220,
+        "sha256": "9c2e3cf278b57f5f68ba09ed025707c2f0eacebb8d8d067603a5f4ac842f29b3"
+      },
+      {
+        "path": "out/m11/usv-2.glb",
+        "bytes": 259000,
+        "sha256": "eef132ee9668dcf695f10125418f336053e22b68ab865fde8717d81efe49c0d2"
+      },
+      {
+        "path": "packages/geo/grove.ts",
+        "bytes": 2509,
+        "sha256": "590318ed5916051e4a7dda617310a16e7378bfbd37bd493be37c055f3d5c7d14"
+      },
+      {
+        "path": "packages/geo/index.ts",
+        "bytes": 4512,
+        "sha256": "abaf956020e3f3e1f81a43cd59c4ba60d94418fc15e8a6acd1707b17692fbc95"
+      },
+      {
+        "path": "packages/geo/motion.ts",
+        "bytes": 5374,
+        "sha256": "1e2dc3d4e25fdf00ece15be16bab37d61a622e609d0d5366f5e6a5954695d0c6"
+      },
+      {
+        "path": "packages/geo/patch.ts",
+        "bytes": 2984,
+        "sha256": "7deaf9278aeed122d7533a3eb56602fb3abaf415daeb88df9da77324f9a4e4d5"
+      },
+      {
+        "path": "packages/geo/paths.ts",
+        "bytes": 4198,
+        "sha256": "6c3db9a72a450ee4f020ac3c46255c048ed313f9d28d62e30ab17ea2529aef5d"
+      },
+      {
+        "path": "packages/geo/solar.ts",
+        "bytes": 956,
+        "sha256": "fce30591c7da0a5fd5536b32e82deec32fe6b6b1a283fb65625a7b132ee56366"
+      },
+      {
+        "path": "packages/geo/west-fit.json",
+        "bytes": 1960,
+        "sha256": "52df0c76e50b42a6e3cea70fcbd9924deab2c372681db95983bae8192e237457"
+      },
+      {
+        "path": "packages/geo/west.ts",
+        "bytes": 7229,
+        "sha256": "ea0f680b35a5bcccf45d412e69041b583f6afe25347cf464a22ee8d34ab5c35f"
+      },
+      {
+        "path": "packages/vessel/assembly.ts",
+        "bytes": 8373,
+        "sha256": "0d0f85835d7b5ccb5f0285196a79046ead090c32c649af2757f15d7e3a609401"
+      },
+      {
+        "path": "packages/vessel/clearance.ts",
+        "bytes": 4336,
+        "sha256": "f68571b9ee35552781aa1800b4583e2fe612e2377e42f3a4a75e71e4b4a5d08e"
+      },
+      {
+        "path": "packages/vessel/profile.ts",
+        "bytes": 1570,
+        "sha256": "e06e106671e44c43599cdf4ace5bc6c4507b8df5c9e90d2f9cd4bde20514c213"
+      },
+      {
+        "path": "packages/vessel/rig.ts",
+        "bytes": 3191,
+        "sha256": "35c19d3a5f70e5ab4a8f5aaf258dd3805ca0cfc023cae65b3271f4a8daeaaa98"
+      },
+      {
+        "path": "scenes/seu-lake/east.glb",
+        "bytes": 834008,
+        "sha256": "985ce9f9f9b06d6c08ddfed959d7e76e82e220d2e7c40d213c1f03b1a75a0c8b"
+      },
+      {
+        "path": "scenes/seu-lake/history.json",
+        "bytes": 1595,
+        "sha256": "045d89023811959086c6a64f8ce9cc2e59a8554f39f87fb604c71b7054365a6a"
+      },
+      {
+        "path": "scenes/seu-lake/launch.glb",
+        "bytes": 281976,
+        "sha256": "a7bb41f82d32ccd973cb267e9ec4a4d78f23c07da2c57952f064986ade08edfc"
+      },
+      {
+        "path": "scenes/seu-lake/map.json",
+        "bytes": 60721,
+        "sha256": "a32c8e3c6d1c0d19d3ae84a8f135a5df5c13b91a4e5cf841e1b7fd8ebbd896da"
+      },
+      {
+        "path": "scenes/seu-lake/material.json",
+        "bytes": 72,
+        "sha256": "09ee01eb821e6ea62638a8cc0db88971da550c3f91d94abcfce2707677c15b51"
+      },
+      {
+        "path": "scenes/seu-lake/terrain.bin",
+        "bytes": 301248,
+        "sha256": "c4af782818bc537a87b4031f149adff9c11774c295acd05089593c969192539e"
+      },
+      {
+        "path": "tools/m10/register.py",
+        "bytes": 14051,
+        "sha256": "6c1244409bfefd8b5b01841385bc883f905e83185d515eadefc9a6cb448c56db"
+      },
+      {
+        "path": "tools/m10/ties.json",
+        "bytes": 3323,
+        "sha256": "9243fcd186e7a29ddc22f031b289105afdd590e1ecb013aca148c701bcbfcfb7"
+      },
+      {
+        "path": "tools/m14/camera.py",
+        "bytes": 4986,
+        "sha256": "0247c4012250cf997e03b6e3fbe20c0979a86910a890155c832b02308c08f810"
+      },
+      {
+        "path": "tools/m14/freeze.mjs",
+        "bytes": 5296,
+        "sha256": "e3cdafe327672a7166c2e16edb857d1181f27c18d62e0020d9e30fa042191b8a"
+      },
+      {
+        "path": "tools/m9/views.json",
+        "bytes": 8507,
+        "sha256": "10d292b3ec5c4642cdd7cf023a8f81064cc15531b74d6b106adfd242c509c6ce"
+      }
+    ],
+    "method": {
+      "second": 37,
+      "sourceSha256": "153fc1f9f0266d75a0e02426e409b7b055996be4477b17f1ae15ba62ebf1d474",
+      "frame": [
+        960,
+        540
+      ],
+      "eye": [
+        -81.81025686906159,
+        4.26462392058883,
+        170.17539461032922
+      ],
+      "vfov": 30.621893371470648,
+      "focalPx": 986.2134369471455,
+      "register": {
+        "abutment": [
+          -6.1900076283736585,
+          5.926683655281594,
+          131.09720153823622
+        ],
+        "pierFoot": [
+          -21.238866324390983,
+          0.12,
+          132.125632364654
+        ],
+        "glassFoot": [
+          22.45551382257632,
+          14.980372864130695,
+          141.41683046555536
+        ],
+        "glassHead": [
+          22.45551382257632,
+          27.579865207982888,
+          141.41683046555536
+        ],
+        "glassEnd": [
+          22.45551382257632,
+          14.980372864130695,
+          167.00000000000003
+        ],
+        "stairTop": [
+          17.462951974852178,
+          8.193211372337851,
+          136.74131111552177
+        ],
+        "podiumRight": [
+          17.462951974852178,
+          8.193211372337851,
+          170.71872433485285
+        ]
+      },
+      "minimum": {
+        "count": 4,
+        "horizontalFraction": 0.12,
+        "verticalFraction": 0.06,
+        "nonCollinear": true
+      },
+      "variables": [
+        "yaw",
+        "pitch",
+        "roll"
+      ],
+      "objective": "soft_l1 on 2D pixel errors, scale 5 px, no translation or zoom, no outlier rejection",
+      "registrationLimitPct": {
+        "median": 1,
+        "max": 3
+      },
+      "heldSeparate": [
+        "slope silhouette",
+        "F1 fence",
+        "tree line",
+        "reed occlusion"
+      ],
+      "independentRigid": {
+        "archCrown": [
+          -13.714436976382318,
+          5.346683655281594,
+          131.6114169514451
+        ],
+        "nextPier": [
+          -36.53850762837366,
+          0.12,
+          133.17120153823623
+        ],
+        "stairFoot": [
+          17.462951974852178,
+          2.7,
+          127.74131111552177
+        ],
+        "wing": [
+          94.46,
+          14.980372864130695,
+          219.608
+        ],
+        "roofStep": [
+          25.45551382257632,
+          31.17986520798289,
+          143.81683046555537
+        ]
+      },
+      "insufficient": "No pose, no pixel score, no substitute frame or anchors. Descriptive observations only.",
+      "priorExposure": "Reviewed during project planning. Reserved from fitting and tuning, not blind."
+    }
+  }
+}

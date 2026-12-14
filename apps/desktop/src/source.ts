@@ -65,30 +65,66 @@ async function validate(m: Manifest) {
   )
     throw Error("版本不兼容");
 }
-async function load(m: Manifest, online: boolean) {
+async function collected(
+  f: Entry,
+  chunk: number,
+  online: boolean,
+  progress?: () => void,
+) {
+  const data = new Uint8Array(f.bytes);
+  for (const [i, key] of f.chunks.entries()) {
+    let part = await record<ArrayBuffer>(key);
+    if (!part || (await sha(part)) !== key) {
+      if (!online) throw Error("缓存缺块");
+      const res = await fetch(base + f.name + "?chunk=" + i, {
+        signal: AbortSignal.timeout(5000),
+      });
+      part = await res.arrayBuffer();
+      if (
+        !res.ok ||
+        part.byteLength !== Math.min(chunk, f.bytes - i * chunk) ||
+        (await sha(part)) !== key
+      )
+        throw Error("分块校验失败");
+      await record(key, part);
+    }
+    data.set(new Uint8Array(part), chunk * i);
+    if (online) progress?.();
+  }
+  if ((await sha(data.buffer)) !== f.sha) throw Error("内容校验失败");
+  return data.buffer;
+}
+// The expected hashes and node contract for the fine mesh are compiled into
+// the executable. A scene-server response cannot select a different model.
+export async function fineModel(
+  f: { bytes: number; sha256: string; chunks: string[] },
+  online: boolean,
+) {
+  const buf = await collected(
+    { name: "vessel.glb", bytes: f.bytes, sha: f.sha256, chunks: f.chunks },
+    131072,
+    online,
+  );
+  await checkDesktopModel(buf, online);
+  return buf;
+}
+// The offline study harness exercises the same chunk store with an isolated
+// decoder. All desktop paths keep the original no-images policy.
+export async function load(
+  m: Manifest,
+  online: boolean,
+  checkModel = checkDesktopModel,
+) {
   await validate(m);
   const files: ArrayBuffer[] = [];
   let done = 0;
   const total = m.files.reduce((n, f) => n + f.chunks.length, 0);
   for (const f of m.files) {
-    const data = new Uint8Array(f.bytes);
-    for (const [i, key] of f.chunks.entries()) {
-      let part = await record<ArrayBuffer>(key);
-      if (!part || (await sha(part)) !== key) {
-        if (!online) throw Error("缓存缺块");
-        const res = await fetch(base + f.name + "?chunk=" + i, {
-          signal: AbortSignal.timeout(5000),
-        });
-        part = await res.arrayBuffer();
-        if (!res.ok || part.byteLength > m.chunk || (await sha(part)) !== key)
-          throw Error("分块校验失败");
-        await record(key, part);
-      }
-      data.set(new Uint8Array(part), m.chunk * i);
-      if (online) status.textContent = "同步资源　" + ++done + " / " + total;
-    }
-    if ((await sha(data.buffer)) !== f.sha) throw Error("内容校验失败");
-    files.push(data.buffer);
+    files.push(
+      await collected(f, m.chunk, online, () => {
+        status.textContent = "同步资源　" + ++done + " / " + total;
+      }),
+    );
   }
   const config: Preview = decode(files[0]),
     geometry: MapData = decode(files[1]);
@@ -133,29 +169,7 @@ async function load(m: Manifest, online: boolean) {
       throw Error("地形分区校验失败");
     offset += length;
   }
-  for (const data of files.slice(3)) {
-    const header = new DataView(data);
-    if (
-      header.getUint32(0, true) !== 0x46546c67 ||
-      header.getUint32(4, true) !== 2 ||
-      header.getUint32(8, true) !== data.byteLength
-    )
-      throw Error("模型不兼容");
-    const json = decode(data.slice(20, 20 + header.getUint32(12, true)));
-    if (
-      !json.meshes?.length ||
-      json.images?.length ||
-      json.buffers?.some((b: { uri?: string }) => b.uri)
-    )
-      throw Error("模型外链");
-    if (online) {
-      try {
-        await new GLTFLoader().parseAsync(data, "");
-      } catch {
-        throw Error("模型不兼容");
-      }
-    }
-  }
+  for (const data of files.slice(3)) await checkModel(data, online);
   return {
     config,
     map: geometry,
@@ -164,6 +178,29 @@ async function load(m: Manifest, online: boolean) {
     east: files[4],
     id: m.id,
   };
+}
+async function checkDesktopModel(data: ArrayBuffer, online: boolean) {
+  const header = new DataView(data);
+  if (
+    header.getUint32(0, true) !== 0x46546c67 ||
+    header.getUint32(4, true) !== 2 ||
+    header.getUint32(8, true) !== data.byteLength
+  )
+    throw Error("模型不兼容");
+  const json = decode(data.slice(20, 20 + header.getUint32(12, true)));
+  if (
+    !json.meshes?.length ||
+    json.images?.length ||
+    json.buffers?.some((b: { uri?: string }) => b.uri)
+  )
+    throw Error("模型外链");
+  if (online) {
+    try {
+      await new GLTFLoader().parseAsync(data, "");
+    } catch {
+      throw Error("模型不兼容");
+    }
+  }
 }
 export type Pack = Awaited<ReturnType<typeof load>>;
 async function embedded(): Promise<Pack> {
@@ -181,14 +218,16 @@ async function embedded(): Promise<Pack> {
     id: "embedded",
   };
 }
-export async function source() {
+export async function source(compatible?: (p: Pack) => void) {
   let cached: Manifest | undefined, pack: Pack | undefined;
   try {
     for (const k of ["active", "previous"]) {
       const m = await record<Manifest>(k);
       if (m)
         try {
-          pack = await load(m, false);
+          const candidate = await load(m, false);
+          compatible?.(candidate);
+          pack = candidate;
           cached = m;
           break;
         } catch {
@@ -203,7 +242,10 @@ export async function source() {
     note = "",
     online = false;
   const origin = cached ? "完整缓存 · 离线" : "内置湖区 · 离线";
-  async function sync(apply: (pack: Pack) => Promise<void>) {
+  async function sync(
+    apply: (pack: Pack) => Promise<void>,
+    upgrade?: () => Promise<string>,
+  ) {
     try {
       const res = await fetch(base + "manifest.json", {
         signal: AbortSignal.timeout(2800),
@@ -214,6 +256,7 @@ export async function source() {
       online = true;
       if (current !== m.id) {
         const next = await load(m, true);
+        compatible?.(next);
         const structure =
           cached?.files[1].sha !== m.files[1].sha ||
           cached?.files[2].sha !== m.files[2].sha;
@@ -237,7 +280,8 @@ export async function source() {
         cached = m;
         current = m.id;
       } else if (!note) note = "本机服务 · 已校验";
-      status.textContent = note;
+      const extra = upgrade ? await upgrade().catch(() => " · 艇模待续传") : "";
+      status.textContent = note + extra;
       if (note.includes("重启应用")) {
         status.title = "点击重载场景";
         status.style.cursor = "pointer";
@@ -253,7 +297,10 @@ export async function source() {
             ? "同步中断 · 自动重试"
             : origin;
     } finally {
-      setTimeout(() => void sync(apply), import.meta.env.DEV ? 1600 : 6500);
+      setTimeout(
+        () => void sync(apply, upgrade),
+        import.meta.env.DEV ? 1600 : 6500,
+      );
     }
   }
   return { config, origin, sync };

@@ -1,0 +1,190 @@
+{
+  "frozen": "12a837f2a03ce7d8967cae8987bf9e694817910779420c83ab64665bd1c2b70d",
+  "report": "45df837ec248e67b84e0db0670921123f3aa82eddf406160106f98ad56579301",
+  "offline": true,
+  "browser": "158.0.4370.61",
+  "dimensions": {
+    "J23": [
+      920,
+      690
+    ],
+    "J29": [
+      920,
+      690
+    ],
+    "D27": [
+      1280,
+      720
+    ],
+    "D12": [
+      1280,
+      720
+    ],
+    "low": [
+      1280,
+      720
+    ],
+    "spring": [
+      1280,
+      720
+    ],
+    "summer": [
+      1280,
+      720
+    ],
+    "autumn": [
+      1280,
+      720
+    ],
+    "winter": [
+      1280,
+      720
+    ],
+    "opposite": [
+      1280,
+      720
+    ],
+    "returning": [
+      1280,
+      720
+    ],
+    "aerial": [
+      1280,
+      720
+    ],
+    "rain": [
+      1280,
+      720
+    ],
+    "fog": [
+      1280,
+      720
+    ],
+    "t-west": [
+      1280,
+      720
+    ],
+    "t-bank": [
+      1280,
+      720
+    ],
+    "t-launch": [
+      1280,
+      720
+    ],
+    "t-middle": [
+      1280,
+      720
+    ],
+    "t-bow": [
+      1280,
+      720
+    ],
+    "t-flight": [
+      1280,
+      720
+    ],
+    "t-map": [
+      1280,
+      720
+    ],
+    "t-movie": [
+      1280,
+      720
+    ],
+    "t-return": [
+      1280,
+      720
+    ],
+    "t-bridge": [
+      1280,
+      720
+    ],
+    "t-approach": [
+      1280,
+      720
+    ],
+    "t-portal": [
+      1280,
+      720
+    ],
+    "t-under": [
+      1280,
+      720
+    ],
+    "t-exit": [
+      1280,
+      720
+    ],
+    "t-lookback": [
+      1280,
+      720
+    ],
+    "a-workshop": [
+      1280,
+      800
+    ],
+    "a-blocked": [
+      1280,
+      800
+    ],
+    "a-bound": [
+      1280,
+      800
+    ],
+    "a-detached": [
+      1280,
+      800
+    ],
+    "a-medium": [
+      1280,
+      800
+    ],
+    "a-onwater": [
+      960,
+      540
+    ],
+    "a-wake": [
+      960,
+      540
+    ],
+    "photo-J23": [
+      1440,
+      1080
+    ],
+    "photo-J29": [
+      1440,
+      1080
+    ],
+    "photo-D27": [
+      1440,
+      810
+    ],
+    "photo-D12": [
+      1440,
+      810
+    ],
+    "photo-D37": [
+      1440,
+      810
+    ]
+  },
+  "views": 37,
+  "runs": 31,
+  "failed": 1,
+  "errors": [],
+  "requests": [],
+  "screens": {
+    "review": "62d555e0b61007aa40cd85db4334780dde6b8e26105f59d4d62ac3e4b7d09f30",
+    "holdout": "9200c766087e37fdc38950286fe7c095d3e890e17602b56f73c5c75fff5bb6ea",
+    "space": "4e2b89631aa4027787a07c48f6b7b27d65716d0e171b73c6554ad81dd47b8d74",
+    "frames": "5a5e6012c209e68c4cc15ae426af8555cd0efc1bdec041b337f4be14b2e809e1",
+    "mobile-0": "4fee28932034c6f7dea2bf313bbbd41b9539fe3ba3f303cf709cb2424ecaf93f",
+    "mobile-1": "2c44df44e981b2fc3b70650f332ba1f58b9b60bfbbf3070c57f62fab7778760d",
+    "mobile-2": "856b5bc5bcce5fb965811113cc8a87820f03cdbe9014cb9140baaf34bd5b046d",
+    "mobile-3": "8bd7b42c92dde388175dfcb39e1f3b2a96ebd564d1cceb12c3e2ae750cf6dca0",
+    "mobile-4": "47780ce86a2234ff619f5465ecf7d353e0fae28c9970b6f41b931b2836317dce",
+    "mobile-5": "8ab6c13ea89f73865dedf2b4bfd7fab07331ad3704d13d45eb5fa13c900dd74d",
+    "mobile-6": "81ff0eec6b70fd02610fc9449531e5633dc3538797e9e240c4bc479e0f7f33c2"
+  }
+}

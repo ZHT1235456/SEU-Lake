@@ -1,0 +1,260 @@
+{
+  "scope": "Selected M15 tuning frames only. Includes different occlusions. No independent validation.",
+  "units": "Decoded 8-bit RGB, unweighted channel average. Mean absolute adjacent differences. Bounds exclude right and bottom.",
+  "versions": [
+    "M15.1",
+    "M15.2"
+  ],
+  "crops": [
+    {
+      "name": "water from grass bank",
+      "second": 1037,
+      "bounds": [
+        1010,
+        255,
+        1270,
+        371
+      ],
+      "reference": {
+        "jpegSHA256": "0f5b08de5dc2053abd71ebcbaceed7c4c321d79021dae6ca0bfd75891dc18e65",
+        "rgb": [
+          191.147,
+          201.554,
+          214.514
+        ],
+        "mean": 202.405,
+        "stddev": 18.068,
+        "vertical": 18.904,
+        "horizontal": 4.749
+      },
+      "before": {
+        "jpegSHA256": "7048439645669625674c89feefc37b1cab5406b2ca0b0205e341dfd18300b55d",
+        "rgb": [
+          151.366,
+          155.513,
+          163.854
+        ],
+        "mean": 156.911,
+        "stddev": 31.524,
+        "vertical": 9.069,
+        "horizontal": 4.938
+      },
+      "after": {
+        "jpegSHA256": "0345c6a208149c28c87a95db3f00853bef01abbe6e85d6bc3baf80eb96359e35",
+        "rgb": [
+          186.969,
+          198.359,
+          211.554
+        ],
+        "mean": 198.961,
+        "stddev": 25.674,
+        "vertical": 17.762,
+        "horizontal": 5.506
+      },
+      "absoluteMeanErrors": [
+        45.494,
+        3.444
+      ]
+    },
+    {
+      "name": "water and reeds at bridge",
+      "second": 1021,
+      "bounds": [
+        905,
+        440,
+        1120,
+        493
+      ],
+      "reference": {
+        "jpegSHA256": "caaf8d3267e3d1ba0471d1f3284fe5417bdc87398530cf15a3d62ac56ed047ba",
+        "rgb": [
+          150.877,
+          150.361,
+          159.188
+        ],
+        "mean": 153.476,
+        "stddev": 33.049,
+        "vertical": 19.395,
+        "horizontal": 11.783
+      },
+      "before": {
+        "jpegSHA256": "dddf51c88853a3e53b543ee6f1949752fc819863309c1d52b12c25f7074a915c",
+        "rgb": [
+          113.524,
+          116.871,
+          119.398
+        ],
+        "mean": 116.598,
+        "stddev": 20.929,
+        "vertical": 6.167,
+        "horizontal": 2.966
+      },
+      "after": {
+        "jpegSHA256": "20ba348610739de75e566b039f1bc37f6293e6fdda95145243c472f972bfc070",
+        "rgb": [
+          149.711,
+          155.548,
+          161.227
+        ],
+        "mean": 155.495,
+        "stddev": 37.333,
+        "vertical": 16.387,
+        "horizontal": 10.547
+      },
+      "absoluteMeanErrors": [
+        36.878,
+        2.019
+      ]
+    },
+    {
+      "name": "water in front of glazing",
+      "second": 1018,
+      "bounds": [
+        599,
+        392,
+        900,
+        583
+      ],
+      "reference": {
+        "jpegSHA256": "3bfb13cd223572c22503b2890780e3072e5b73620c004924ec0c0fc01c7576a1",
+        "rgb": [
+          119.668,
+          130.452,
+          139.024
+        ],
+        "mean": 129.715,
+        "stddev": 27.963,
+        "vertical": 13.949,
+        "horizontal": 9.611
+      },
+      "before": {
+        "jpegSHA256": "ae5c5219370542c4af080c851c3b0f12aef0108de38b59be01bbc82dc6689130",
+        "rgb": [
+          105.011,
+          112.496,
+          121.641
+        ],
+        "mean": 113.049,
+        "stddev": 23.291,
+        "vertical": 15.894,
+        "horizontal": 12.363
+      },
+      "after": {
+        "jpegSHA256": "8ce6b5114d6128602053e6c803b2c769057f3c76592f860eec56ed73a240f887",
+        "rgb": [
+          114.972,
+          120.194,
+          126.578
+        ],
+        "mean": 120.581,
+        "stddev": 27.651,
+        "vertical": 17.589,
+        "horizontal": 11.994
+      },
+      "absoluteMeanErrors": [
+        16.666,
+        9.134
+      ]
+    },
+    {
+      "name": "grass",
+      "second": 1037,
+      "bounds": [
+        38,
+        497,
+        183,
+        705
+      ],
+      "reference": {
+        "jpegSHA256": "0f5b08de5dc2053abd71ebcbaceed7c4c321d79021dae6ca0bfd75891dc18e65",
+        "rgb": [
+          100.684,
+          97.532,
+          57.093
+        ],
+        "mean": 85.103,
+        "stddev": 36.582,
+        "vertical": 21.613,
+        "horizontal": 15.278
+      },
+      "before": {
+        "jpegSHA256": "7048439645669625674c89feefc37b1cab5406b2ca0b0205e341dfd18300b55d",
+        "rgb": [
+          69.554,
+          74.856,
+          19.59
+        ],
+        "mean": 54.667,
+        "stddev": 21.151,
+        "vertical": 11.446,
+        "horizontal": 6.032
+      },
+      "after": {
+        "jpegSHA256": "0345c6a208149c28c87a95db3f00853bef01abbe6e85d6bc3baf80eb96359e35",
+        "rgb": [
+          102.708,
+          100.635,
+          53.037
+        ],
+        "mean": 85.46,
+        "stddev": 27.591,
+        "vertical": 20.013,
+        "horizontal": 10.468
+      },
+      "absoluteMeanErrors": [
+        30.436,
+        0.357
+      ]
+    },
+    {
+      "name": "limewash",
+      "second": 1037,
+      "bounds": [
+        314,
+        398,
+        369,
+        565
+      ],
+      "reference": {
+        "jpegSHA256": "0f5b08de5dc2053abd71ebcbaceed7c4c321d79021dae6ca0bfd75891dc18e65",
+        "rgb": [
+          191.319,
+          185.506,
+          182.424
+        ],
+        "mean": 186.416,
+        "stddev": 22.333,
+        "vertical": 14.508,
+        "horizontal": 13.752
+      },
+      "before": {
+        "jpegSHA256": "7048439645669625674c89feefc37b1cab5406b2ca0b0205e341dfd18300b55d",
+        "rgb": [
+          150.724,
+          148.454,
+          145.593
+        ],
+        "mean": 148.257,
+        "stddev": 11.034,
+        "vertical": 5.494,
+        "horizontal": 4.208
+      },
+      "after": {
+        "jpegSHA256": "0345c6a208149c28c87a95db3f00853bef01abbe6e85d6bc3baf80eb96359e35",
+        "rgb": [
+          190.814,
+          183.567,
+          178.537
+        ],
+        "mean": 184.306,
+        "stddev": 20.84,
+        "vertical": 10.296,
+        "horizontal": 10.441
+      },
+      "absoluteMeanErrors": [
+        38.159,
+        2.11
+      ]
+    }
+  ]
+}

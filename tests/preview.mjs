@@ -3,7 +3,10 @@ import { preview } from "vite";
 import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { start } from "../tools/asset-server/server.mjs";
-const assets = await start();
+const assets = await start(
+  47163,
+  process.argv.includes("--m13") || process.argv.includes("--m15"),
+);
 let browser, app;
 try {
   app = await preview({
@@ -33,6 +36,49 @@ try {
   );
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/west.png" });
+  const study = ["m10", "m11", "m12", "m13", "m15"].find((name) =>
+    process.argv.includes("--" + name),
+  );
+  if (study) {
+    await mkdir("out/" + study, { recursive: true });
+    const clock = async () =>
+      page
+        .locator("#date,#rate,#weather")
+        .evaluateAll((nodes) => nodes.map((n) => n.value));
+    const values = await clock();
+    assert.equal(await page.locator("h1").innerText(), "西岸草坡");
+    await page.keyboard.press("5");
+    await page.waitForTimeout(1300);
+    assert.equal(await page.locator("h1").innerText(), "冬季桥楼机位");
+    assert.deepEqual(await clock(), values);
+    await page.screenshot({ path: "out/" + study + "/preset.png" });
+    if (study === "m15") {
+      assert.deepEqual(values, ["2026-12-14", "0", "2"]);
+      assert.equal(await page.locator("[data-camera]").count(), 10);
+      for (const [key, label] of [
+        ["6", "三拱"],
+        ["7", "幕墙"],
+        ["8", "草坡"],
+        ["9", "栈道"],
+        ["0", "砖径"],
+      ]) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(1140);
+        assert.ok((await page.locator("h1").innerText()).includes(label));
+        assert.deepEqual(await clock(), values);
+        await page.screenshot({ path: "out/m15/preset-" + key + ".png" });
+      }
+    }
+    await page.keyboard.press("3");
+    const west = page.getByRole("button", { name: "西岸放艇段 · 估计" });
+    await west.waitFor();
+    await page.getByRole("button", { name: "湖滨餐厅方向 · 推测" }).waitFor();
+    await west.click();
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: "out/" + study + "/map.png" });
+    await page.keyboard.press("1");
+    await page.waitForTimeout(1100);
+  }
   await page.mouse.move(500, 270);
   await page.mouse.down();
   await page.mouse.move(570, 280);

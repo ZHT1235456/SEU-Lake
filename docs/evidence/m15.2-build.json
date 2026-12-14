@@ -1,0 +1,417 @@
+{
+  "scene": "west-m15.2",
+  "baseline": "ad9938b4aa28a42dde2ed152536cac2c62277515dc19f15ba92b17721bb31cb5",
+  "video": "69aaada55a225b41b5f6239b1faa25e6bb9496017231e3297a1863c506002e51",
+  "files": [
+    {
+      "path": "apps/desktop/index.html",
+      "bytes": 6159,
+      "sha256": "0285220779cba0b05247ad867bec6a783948a10cf3ae931421ec9c474a03fead"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/main.rs",
+      "bytes": 1562,
+      "sha256": "5daef159209a2e0603d38f2182f54e8bd7d8277fd7fcd5b1dc8a26c17943a57d"
+    },
+    {
+      "path": "apps/desktop/src/district.ts",
+      "bytes": 12881,
+      "sha256": "98f43c3777c931388ca81e06e9a3b9a54ecc73bb8d56b6e0cf927c40ea188a0e"
+    },
+    {
+      "path": "apps/desktop/src/editor.ts",
+      "bytes": 7484,
+      "sha256": "21de5d4b20cac94e12982db11df1c6872de69046ba3b019bc7ce0a1695d0f68a"
+    },
+    {
+      "path": "apps/desktop/src/environment.ts",
+      "bytes": 6158,
+      "sha256": "0cfccfa2dbeba20773c9bf157c45a1e47dc61549a3eb5286de82d7fd890fef0a"
+    },
+    {
+      "path": "apps/desktop/src/explore.ts",
+      "bytes": 22880,
+      "sha256": "d31b40509794e89029773b2af58bb948103e742ee602cd63f625287046d97e21"
+    },
+    {
+      "path": "apps/desktop/src/fieldwork.ts",
+      "bytes": 27084,
+      "sha256": "b36220fbde8da6c07edf9403689a03f35cd41c048e5103b7b303bb8c170812c2"
+    },
+    {
+      "path": "apps/desktop/src/fitting.css",
+      "bytes": 3731,
+      "sha256": "bee2b9da2ebc3e829a91703c9136aa5dae23b8a641b7b6cad189a73718b8507e"
+    },
+    {
+      "path": "apps/desktop/src/fitting.ts",
+      "bytes": 13153,
+      "sha256": "08cbca844d1636a8a420a07dc7c62ff39cbf552068789f5a72de6d58e94c122e"
+    },
+    {
+      "path": "apps/desktop/src/foreshore.ts",
+      "bytes": 15096,
+      "sha256": "ae8ceeace9c79afb0fd1f3a0d4eb506727d4c3d72228cfb521c9d3d95055ea2f"
+    },
+    {
+      "path": "apps/desktop/src/garden.ts",
+      "bytes": 7424,
+      "sha256": "959d088bb20eb471ab813999e7e7284855e1bed7a388271ae7d401fca6c2bb54"
+    },
+    {
+      "path": "apps/desktop/src/hall.ts",
+      "bytes": 9550,
+      "sha256": "12251d1d0666ad8528a1a66e3d22f56d0e08a6d265f2ddf9c1ae7c6115b2ae83"
+    },
+    {
+      "path": "apps/desktop/src/journey.ts",
+      "bytes": 3005,
+      "sha256": "f1a6ced5238f681561cfdcafeac56fe7c8ff1a19c6d1a440a966602161e79619"
+    },
+    {
+      "path": "apps/desktop/src/lakeside.ts",
+      "bytes": 9628,
+      "sha256": "2d6bbda513141ed997ae40d9ea4e1da5d53f8b7db7a67e597e748892b98c8c47"
+    },
+    {
+      "path": "apps/desktop/src/land.ts",
+      "bytes": 7918,
+      "sha256": "6267cc0a082a28168b0dc10a5b2978ebc113ed40cbeea5575b4424ad4ee1557e"
+    },
+    {
+      "path": "apps/desktop/src/main.ts",
+      "bytes": 9393,
+      "sha256": "b6a3fd2c58be4f2e12021ac21c98c3653efd46947edaf236750ea4677e0e00d5"
+    },
+    {
+      "path": "apps/desktop/src/nature.ts",
+      "bytes": 8410,
+      "sha256": "fd3de2740323441989b78590795c3c72a4c94f74f5e04eff154797469765c80e"
+    },
+    {
+      "path": "apps/desktop/src/routes.ts",
+      "bytes": 2828,
+      "sha256": "11d34e4ef9813cd4338136a1a4a7b88e7cf737c0efbbae82f2ae07d62e249b91"
+    },
+    {
+      "path": "apps/desktop/src/scene.ts",
+      "bytes": 6029,
+      "sha256": "6c2e595d0707dd8dfe3888671c08a47b22bc51d9ab917c476383ed4b02e4d96d"
+    },
+    {
+      "path": "apps/desktop/src/shallow.glsl",
+      "bytes": 693,
+      "sha256": "0a5d5b41148a37d9619487e3018763d51534eb2d2572b30795b76615b0f9990e"
+    },
+    {
+      "path": "apps/desktop/src/shore-trees.ts",
+      "bytes": 6074,
+      "sha256": "73cd27f0b9b99c8d1ab660f9b6102c6da2fbb975a5b83751816d70213a38c507"
+    },
+    {
+      "path": "apps/desktop/src/sky.glsl",
+      "bytes": 1881,
+      "sha256": "288a8642fe6af741fa4f845cb72fcbb78d5391adbd05688e83d048aed85403c3"
+    },
+    {
+      "path": "apps/desktop/src/source.ts",
+      "bytes": 9967,
+      "sha256": "b09c51da78f6f17245a0509d1c1579d8719b047754a5546eb4f4f02b3affd3f4"
+    },
+    {
+      "path": "apps/desktop/src/stonework.ts",
+      "bytes": 12321,
+      "sha256": "3acbbd191fed4fd8040f547798f505f3f1d38b03da34c9429437516fc91c455a"
+    },
+    {
+      "path": "apps/desktop/src/style.css",
+      "bytes": 6283,
+      "sha256": "f13dfecc21fec0b61367ffcdf8857fa3735551c8cfc0fc82264cd341c9eb6773"
+    },
+    {
+      "path": "apps/desktop/src/tour.ts",
+      "bytes": 2497,
+      "sha256": "005b7163909717f8c307488c3d0c5cd90803507c1b0007e05057ff24ae61cdcd"
+    },
+    {
+      "path": "apps/desktop/src/vessel.ts",
+      "bytes": 5687,
+      "sha256": "44e1ea483e1d5868707e497c05a933a477982bf523ee6c0fc39a41332ddbbcd4"
+    },
+    {
+      "path": "apps/desktop/src/virtual-vessel.d.ts",
+      "bytes": 521,
+      "sha256": "e928a107aa59646f2a8c517989c29c64a85e44f3f75eb06a9b11dbe3e2828b69"
+    },
+    {
+      "path": "apps/desktop/vite.config.mjs",
+      "bytes": 3757,
+      "sha256": "4cdbe2ee2d463b79b34ebdfdcb98cee6bef6e348894da1b238f2f28aff9d8ca0"
+    },
+    {
+      "path": "docs/evidence/m15-review.json",
+      "bytes": 6116,
+      "sha256": "29841a1cd2bb93f5ac402f567ed9d8f5588967209f6da93e659e9102942be1ef"
+    },
+    {
+      "path": "docs/evidence/m15.2-locked.json",
+      "bytes": 2503,
+      "sha256": "043f5d9102b956a737987b70aaeefc99f3fab7b99a4f28e16a6b17117c4228b2"
+    },
+    {
+      "path": "docs/evidence/m15.2-tones.json",
+      "bytes": 6264,
+      "sha256": "644dedba224241cf4772ff9f969930e666a5817de38c4968ec6d45628797c5b3"
+    },
+    {
+      "path": "docs/evidence/m15.2-tour.json",
+      "bytes": 3215,
+      "sha256": "167d50e085d4abd57d130d99ee847950e7d9f65ddcb25722be1e2cbc3a779def"
+    },
+    {
+      "path": "docs/evidence/m15.2-water.json",
+      "bytes": 42156,
+      "sha256": "2d2b69e536806ac2ccb5541b3c6d1a038a1d47a92d96fe40d58c4394f8ea1a25"
+    },
+    {
+      "path": "out/SEU-Lake-M15.2.exe",
+      "bytes": 12689408,
+      "sha256": "3810ee54afb92340156fa83426e5397d5097a31b9d3d715bdcf7da2e40fc3242"
+    },
+    {
+      "path": "out/SEU-Lake-M15.html",
+      "bytes": 27240849,
+      "sha256": "566757f44c1bddaf652526ecc0e39d00e1f024a9fd824772bb16f98194b2cdb9"
+    },
+    {
+      "path": "out/m11/parts.json",
+      "bytes": 55422,
+      "sha256": "e39a7f5369a6e8bcdeae154318ed0c8f959c0ff354cd5a405318f86998b047e3"
+    },
+    {
+      "path": "out/m11/usv-0.glb",
+      "bytes": 1619036,
+      "sha256": "ca0d07fa7d5698c06341a27be0217401cca6448d13071c5a150fbdeaa93336b2"
+    },
+    {
+      "path": "out/m11/usv-1.glb",
+      "bytes": 829220,
+      "sha256": "9c2e3cf278b57f5f68ba09ed025707c2f0eacebb8d8d067603a5f4ac842f29b3"
+    },
+    {
+      "path": "out/m15/m13-frames.json",
+      "bytes": 16897,
+      "sha256": "7559f9ea882e9a752fe7d8d8851319baefcbf72f8e10b21e26f41e75bddcb370"
+    },
+    {
+      "path": "out/m15/m15-frames.json",
+      "bytes": 16905,
+      "sha256": "c160908a477d2e3ab1b0954261aaa84a53024fb416cc3c2bd817d7dc19ce5749"
+    },
+    {
+      "path": "out/m15/textures/autumn.jpg",
+      "bytes": 667953,
+      "sha256": "9feaa18076c14eead7602e3e1d03bea018ed35363dd0262c38d467bb8ca89b11"
+    },
+    {
+      "path": "out/m15/textures/bark.jpg",
+      "bytes": 23695,
+      "sha256": "f18696ae44b1dfda83159a483ec1c75ac5bc3ada5f9af61fcbea844ae8b8a191"
+    },
+    {
+      "path": "out/m15/textures/branches.jpg",
+      "bytes": 56768,
+      "sha256": "c08b7a3d7a4f2552d67a4e4a8ad87b059ac6c468aeff2b6955bae9ff95b45f18"
+    },
+    {
+      "path": "out/m15/textures/brick.jpg",
+      "bytes": 345188,
+      "sha256": "3b31f226baee9bd893e617d0fd5c6dad26c992b4847d1c580c696853b4632c3f"
+    },
+    {
+      "path": "out/m15/textures/curtain.jpg",
+      "bytes": 13759,
+      "sha256": "b9f995f4e89b5701eb66fa4fb493c7ef4cb5acf1778b278915670e7cb970aed6"
+    },
+    {
+      "path": "out/m15/textures/flowers.jpg",
+      "bytes": 61319,
+      "sha256": "7649a9587b98b21c72480556bed7277936e9b7119b8d6e67372468a50a6eb16a"
+    },
+    {
+      "path": "out/m15/textures/granite.jpg",
+      "bytes": 64539,
+      "sha256": "b2852e5228c95525567297da4d09d7aeec15110f6aa87b153ce539a6dc5ad64a"
+    },
+    {
+      "path": "out/m15/textures/index.json",
+      "bytes": 1284,
+      "sha256": "ec15d566309bbe8487a9ef4c1b1bb06e8683337c083abb4b888349def49e3eab"
+    },
+    {
+      "path": "out/m15/textures/litter.jpg",
+      "bytes": 361573,
+      "sha256": "2becd588bc6730f8ddf5d47cdda3d066eebe4e12ca8e08871bc9546ceb386098"
+    },
+    {
+      "path": "out/m15/textures/meadow.jpg",
+      "bytes": 384322,
+      "sha256": "a89a08d7e8df178f81773530f254534bffccf7c9b8a54199ad9cfa409ed29cb8"
+    },
+    {
+      "path": "out/m15/textures/office.jpg",
+      "bytes": 10228,
+      "sha256": "9011d6952a65506a36763e1ae8de4b81f0af7306858367efb9d417e8ef5358fa"
+    },
+    {
+      "path": "out/m15/textures/overhang.jpg",
+      "bytes": 25621,
+      "sha256": "1b33ca9d05ff84bdeabd70496c2c7f7b2665c8049a60b7c90db127ca3ad9541b"
+    },
+    {
+      "path": "out/m15/textures/paint.jpg",
+      "bytes": 69379,
+      "sha256": "2e56097196f6375a9d3b50856e8b4ed5bd4ccaf49a5d39586443389b7eb20821"
+    },
+    {
+      "path": "out/m15/textures/returnwall.jpg",
+      "bytes": 14302,
+      "sha256": "8d43e8ae80d0471a66f09e951ecbbb94726fe745627cbdbd173ad83a04c363b7"
+    },
+    {
+      "path": "out/m15/textures/tiles.jpg",
+      "bytes": 218326,
+      "sha256": "ec7705cc585d929d6a9aafaed10c673aae7f13701c5c3d12920878ac13affb07"
+    },
+    {
+      "path": "out/m15/textures/walk.jpg",
+      "bytes": 140885,
+      "sha256": "457a762f5f1cc0c66b0f38745f6ea28cb47ac047770414ecccba64de72b06c09"
+    },
+    {
+      "path": "packages/geo/field-fit.json",
+      "bytes": 2768,
+      "sha256": "533ab2531261111ce1f90a873007e03445105167aa87f6cdf2fe3da6cef580c7"
+    },
+    {
+      "path": "packages/geo/grove.ts",
+      "bytes": 2919,
+      "sha256": "a6ae7673852f691ea6b38aab31ede08a61a2278609514543fb6b8d1529440771"
+    },
+    {
+      "path": "packages/geo/index.ts",
+      "bytes": 4543,
+      "sha256": "119517721e3f4189f6f1e915c0703743c043ab0ea2c7df0bd0fc875d52b37cc2"
+    },
+    {
+      "path": "packages/geo/motion.ts",
+      "bytes": 5374,
+      "sha256": "1e2dc3d4e25fdf00ece15be16bab37d61a622e609d0d5366f5e6a5954695d0c6"
+    },
+    {
+      "path": "packages/geo/patch.ts",
+      "bytes": 2984,
+      "sha256": "7deaf9278aeed122d7533a3eb56602fb3abaf415daeb88df9da77324f9a4e4d5"
+    },
+    {
+      "path": "packages/geo/paths.ts",
+      "bytes": 4973,
+      "sha256": "661b4fd5e741804a4139a43c15709934741819d9388088f612d5ab54a9d431a0"
+    },
+    {
+      "path": "packages/geo/promenade.ts",
+      "bytes": 4294,
+      "sha256": "25cf86e52e304acb75c2bcd32e21d991f0eb4ee124ec4ad4464b9f19d707e72f"
+    },
+    {
+      "path": "packages/geo/solar.ts",
+      "bytes": 956,
+      "sha256": "fce30591c7da0a5fd5536b32e82deec32fe6b6b1a283fb65625a7b132ee56366"
+    },
+    {
+      "path": "packages/geo/trail.ts",
+      "bytes": 2561,
+      "sha256": "9e68c55163865e4a6a6fc0a9fca32b70eab324004b8d8fbdffbe2e14ccd25478"
+    },
+    {
+      "path": "packages/geo/west-fit.json",
+      "bytes": 1960,
+      "sha256": "52df0c76e50b42a6e3cea70fcbd9924deab2c372681db95983bae8192e237457"
+    },
+    {
+      "path": "packages/geo/west.ts",
+      "bytes": 12220,
+      "sha256": "be71c0deb36309a287d1517a621e52590db7bbe9f2933984f2fdb6fc225bb0b5"
+    },
+    {
+      "path": "packages/vessel/assembly.ts",
+      "bytes": 8373,
+      "sha256": "0d0f85835d7b5ccb5f0285196a79046ead090c32c649af2757f15d7e3a609401"
+    },
+    {
+      "path": "packages/vessel/clearance.ts",
+      "bytes": 4336,
+      "sha256": "f68571b9ee35552781aa1800b4583e2fe612e2377e42f3a4a75e71e4b4a5d08e"
+    },
+    {
+      "path": "packages/vessel/profile.ts",
+      "bytes": 1570,
+      "sha256": "e06e106671e44c43599cdf4ace5bc6c4507b8df5c9e90d2f9cd4bde20514c213"
+    },
+    {
+      "path": "packages/vessel/rig.ts",
+      "bytes": 3191,
+      "sha256": "35c19d3a5f70e5ab4a8f5aaf258dd3805ca0cfc023cae65b3271f4a8daeaaa98"
+    },
+    {
+      "path": "scenes/seu-lake/east.glb",
+      "bytes": 834008,
+      "sha256": "985ce9f9f9b06d6c08ddfed959d7e76e82e220d2e7c40d213c1f03b1a75a0c8b"
+    },
+    {
+      "path": "scenes/seu-lake/launch.glb",
+      "bytes": 281976,
+      "sha256": "a7bb41f82d32ccd973cb267e9ec4a4d78f23c07da2c57952f064986ade08edfc"
+    },
+    {
+      "path": "scenes/seu-lake/map.json",
+      "bytes": 60721,
+      "sha256": "a32c8e3c6d1c0d19d3ae84a8f135a5df5c13b91a4e5cf841e1b7fd8ebbd896da"
+    },
+    {
+      "path": "scenes/seu-lake/material.json",
+      "bytes": 72,
+      "sha256": "09ee01eb821e6ea62638a8cc0db88971da550c3f91d94abcfce2707677c15b51"
+    },
+    {
+      "path": "scenes/seu-lake/terrain.bin",
+      "bytes": 301248,
+      "sha256": "c4af782818bc537a87b4031f149adff9c11774c295acd05089593c969192539e"
+    },
+    {
+      "path": "tools/desktop.mjs",
+      "bytes": 1974,
+      "sha256": "e456df45d01dad1e97f0abd1b2d72b53528c2c8dd345c2047e4d604453c1c5bb"
+    },
+    {
+      "path": "tools/m15/camera.js",
+      "bytes": 2096,
+      "sha256": "c6920c647eb068f3a1a3f904f81362a3e741e7ff8a7a73ff3c3ba9c7d9f92a2f"
+    },
+    {
+      "path": "tools/m15/camera.mjs",
+      "bytes": 3283,
+      "sha256": "410bd84f06879afddc2af873f329a5a7c2859e174966a7565efd7554c5bbc714"
+    },
+    {
+      "path": "tools/m15/report.html",
+      "bytes": 12767,
+      "sha256": "a2abe59e099bc351700b9010a0b4bdfc4b9e41175dc3ace9703443922988489d"
+    },
+    {
+      "path": "tools/m15/report.mjs",
+      "bytes": 5022,
+      "sha256": "113e1628d41a074b9f192dc4f3172f90ef3793343ecd30f9a612b6c62865ecbb"
+    }
+  ]
+}

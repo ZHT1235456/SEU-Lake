@@ -61,6 +61,23 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
           0.06 * Math.sin(z * 0.061 + x * 0.032),
       )
       .toArray(colors, i * 3);
+    if (g.site && s < 10 && Math.abs(x - g.site.bank.centre.x) < 17) {
+      const { along } = g.site.bank.coordinates(x, z);
+      if (Math.abs(along) < 19) {
+        const path = Math.abs(along - 0.28 * s - 0.14 * Math.sin(3 * s));
+        const worn =
+          (1 - T.MathUtils.smoothstep(path, 0.31, 0.68)) *
+          (1 - T.MathUtils.smoothstep(s, 6, 9));
+        const wet = new T.Color(0x413429).lerp(
+          soil,
+          T.MathUtils.smoothstep(s, 0.1, 1.15),
+        );
+        wet.lerp(grass, T.MathUtils.smoothstep(s, 0.28, 0.85) * (1 - worn));
+        color
+          .lerp(wet, 1 - T.MathUtils.smoothstep(Math.abs(along), 12, 19))
+          .toArray(colors, 3 * i);
+      }
+    }
   });
   geo.setAttribute("color", new T.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
@@ -88,7 +105,7 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
       b.id !== "1056927538"
         ? [b]
         : [
-            [50, 97, 12],
+            [g.site?.field ? 94 : 50, 97, 12],
             [97, 123, 16],
             [123, 149, 20],
             [149, 210, 24],
@@ -153,7 +170,8 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
   );
   const lamp = bulbs.mesh.material;
   let n = 0;
-  for (const { a, b, width, bridge, kind } of paths.strips) {
+  for (const { a, b, width, bridge, kind, id } of paths.strips) {
+    if (id === g.site?.bridge.id) continue;
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
       dy = b[2] - a[2],

@@ -1,4 +1,6 @@
-import { segment, type Ground, type Point } from "./index.ts";
+import { boundary, segment, type Ground, type Point } from "./index.ts";
+import { trail } from "./trail.ts";
+import { promenade } from "./promenade.ts";
 export function paths(g: Ground) {
   const strips: {
     a: Point;
@@ -9,7 +11,56 @@ export function paths(g: Ground) {
     id: string;
   }[] = [];
   const piers: Point[] = [];
+  const site = g.site;
+  const path = site?.field ? promenade(g) : null;
+  const east = site?.field ? trail(g) : null;
+  const ramps: { a: Point; b: Point; width: number }[] = [];
+  const obstructions = site ? [...site.bridge.piers, ...site.bank.rocks] : [];
+  const treads: { lo: number; hi: number; y: number }[] = [];
+  if (site) {
+    const { edge, start, stepRun, width, top, count } = site.terrace;
+    const base =
+      site.field?.foot ?? g.height(edge + width / 2, start - stepRun);
+    for (let k = 0; k < count; k++) {
+      treads.push({
+        lo: start - stepRun * (1 - k / count),
+        hi: start - stepRun * (1 - (k + 1) / count),
+        y: base + ((top - base) * (k + 1)) / count,
+      });
+    }
+  }
   for (const r of g.map.roads) {
+    if (site && r.id === site.bridge.id) {
+      const { axis, length, deck, width } = site.bridge;
+      const start = [...axis(0), deck],
+        end = [...axis(length), deck];
+      const foot = (t: number) => {
+        const p = axis(t);
+        return [...p, g.height(p[0], p[1]) + 0.06];
+      };
+      ramps.push(
+        { a: foot(-19), b: start, width },
+        { a: end, b: foot(length + 19), width },
+      );
+      if (site.field) {
+        for (const [i, lo, hi] of [
+          [0, -18, 0],
+          [1, length, length + 18],
+        ])
+          obstructions.push({
+            id: "A-ramp-" + i,
+            points: [
+              axis(lo, -width / 2),
+              axis(hi, -width / 2),
+              axis(hi, width / 2),
+              axis(lo, width / 2),
+            ],
+          });
+      }
+      for (const { a, b } of [ramps[0], { a: start, b: end }, ramps[1]])
+        strips.push({ a, b, width, bridge: true, kind: r.kind, id: r.id });
+      continue;
+    }
     const p = r.points;
     for (let i = 1; i < p.length; i++) {
       const [ax, az] = p[i - 1],
@@ -58,10 +109,26 @@ export function paths(g: Ground) {
     return top;
   }
   function walk(x: number, z: number) {
+    const onPath = path?.sample(x, z);
+    if (onPath !== undefined) return onPath;
+    if (east?.blocked(x, z)) return null;
+    if (site?.fence && segment(x, z, site.fence.a, site.fence.b).d < 0.24)
+      return null;
     if (Math.abs(x) > 575 || z < -475 || z > 875 || g.building(x, z))
       return null;
     const y = deck(x, z);
-    if (!y && g.distance(x, z) < 0.4) return null;
+    if (!y && g.distance(x, z) < (site?.bank.walkMargin ?? 0.4)) return null;
+    if (site) {
+      const { edge, front, start, end, top, width } = site.terrace;
+      if (x >= edge && x <= front && z >= start && z <= end) return top;
+      if (x >= edge && x <= edge + width) {
+        const stair = treads.find((t) => z >= t.lo && z < t.hi);
+        if (stair) return stair.y;
+      }
+      for (const rock of site.bank.rocks)
+        if (boundary(x, z, rock.points).d <= 0)
+          return Math.max(rock.top, g.height(x, z));
+    }
     for (const s of steps) {
       const q = segment(x, z, s.a, s.b);
       if (q.d <= s.width / 2 && q.t > 0 && q.t < 1)
@@ -69,6 +136,17 @@ export function paths(g: Ground) {
     }
     return Math.max(g.height(x, z), y);
   }
-  return { strips, bridges, piers, deck, walk };
+  return {
+    east,
+    path,
+    strips,
+    bridges,
+    piers,
+    deck,
+    walk,
+    obstructions,
+    ramps,
+    treads,
+  };
 }
 export type Paths = ReturnType<typeof paths>;

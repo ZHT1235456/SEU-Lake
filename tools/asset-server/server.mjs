@@ -25,7 +25,7 @@ const origins = [
   "https://tauri.localhost",
   "tauri://localhost",
 ];
-export async function start(port = 47163) {
+export async function start(port = 47163, vessel = false) {
   const s = createServer(async (req, res) => {
     const origin = req.headers.origin;
     if (origin && !origins.includes(origin)) {
@@ -34,9 +34,11 @@ export async function start(port = 47163) {
     }
     if (origin) res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Cache-Control", "no-store");
+    const extra = vessel && /^\/vessel\.glb\?chunk=\d+$/.test(req.url);
     if (
       req.method !== "GET" ||
-      (req.url !== "/manifest.json" &&
+      (!extra &&
+        req.url !== "/manifest.json" &&
         !names.includes(req.url.slice(1).split("?")[0]))
     ) {
       res.writeHead(404).end();
@@ -56,7 +58,11 @@ export async function start(port = 47163) {
         return;
       }
       const [name, query] = req.url.slice(1).split("?");
-      const body = await readFile(new URL(name, root));
+      const body = await readFile(
+        extra
+          ? new URL("../../out/m11/usv-0.glb", import.meta.url)
+          : new URL(name, root),
+      );
       const i = Number(new URLSearchParams(query).get("chunk"));
       if (!Number.isSafeInteger(i) || i < 0 || chunk * i >= body.length) {
         res.writeHead(416).end();
@@ -78,7 +84,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  start()
+  start(47163, process.argv.includes("--vessel"))
     .then(() =>
       console.log("SEU Lake assets http://127.0.0.1:47163/manifest.json"),
     )

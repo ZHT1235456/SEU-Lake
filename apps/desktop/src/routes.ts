@@ -30,6 +30,7 @@ export function benchmark(
   log: (data: object) => Promise<unknown>,
   exit: () => void,
   weather: (i: number) => void,
+  extended = false,
 ) {
   let phase = 0,
     start = -1,
@@ -38,8 +39,9 @@ export function benchmark(
     quick = mode === "effects",
     stress = mode === "stress",
     locked = mode === "locked",
-    duration = quick ? 5000 : stress || locked ? 10000 : 60000;
-  const count = mode === "water" ? 1 : quick ? 4 : stress || locked ? 3 : 9;
+    duration = quick ? 5000 : (stress || locked) && !extended ? 10000 : 60000;
+  const count =
+    mode === "water" ? 1 : quick ? 4 : stress || (locked && !extended) ? 3 : 9;
   return (now: number, camera: T.PerspectiveCamera) => {
     if (phase >= count) return;
     const index = mode === "water" ? 1 : quick ? 0 : phase % 3;
@@ -58,6 +60,15 @@ export function benchmark(
     if (elapsed >= 0) frames.push(now - prev);
     prev = now;
     if (elapsed < duration) return;
+    let consecutive = 0,
+      streak = 0;
+    for (const dt of frames) {
+      streak = dt > 50 ? streak + 1 : 0;
+      consecutive = Math.max(streak, consecutive);
+    }
+    const tenths = extended
+      ? frames.map((dt) => Math.round(dt * 10))
+      : undefined;
     frames.sort((a, b) => a - b);
     const pct = (q: number) => frames[Math.ceil(q * frames.length) - 1];
     const report = {
@@ -71,6 +82,7 @@ export function benchmark(
       p99: pct(0.99),
       worst: pct(1),
       over50: frames.filter((f) => f > 50).length,
+      ...(extended ? { consecutive, tenths } : {}),
       ...renderer.info.memory,
       ...renderer.info.render,
       width: renderer.domElement.width,

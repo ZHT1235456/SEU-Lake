@@ -3,6 +3,9 @@ import { mkdir, copyFile } from "node:fs/promises";
 import { start } from "./asset-server/server.mjs";
 import { createServer, build } from "vite";
 const dev = process.argv[2] === "dev";
+const study = ["m10", "m11", "m12", "m13", "m15"].includes(process.argv[2])
+  ? process.argv[2]
+  : null;
 const root = "apps/desktop";
 let assets, vite, child;
 function run(cmd, args) {
@@ -16,7 +19,7 @@ function run(cmd, args) {
 }
 try {
   if (dev) {
-    assets = await start();
+    assets = await start(47163, true);
     vite = await createServer({
       root,
       server: {
@@ -35,7 +38,7 @@ try {
       "-p",
       root,
     ]);
-    await build({ root });
+    await build({ root, mode: study ?? "production" });
   }
   const manifest = root + "/src-tauri/Cargo.toml";
   await run("cargo", [
@@ -52,7 +55,12 @@ try {
     await copyFile(
       (process.env.CARGO_TARGET_DIR || root + "/src-tauri/target") +
         "/release/seu-lake.exe",
-      "out/SEU-Lake.exe",
+      study
+        ? "out/SEU-Lake-" +
+            study.toUpperCase() +
+            (study === "m15" ? ".2" : "") +
+            ".exe"
+        : "out/SEU-Lake.exe",
     );
   }
 } finally {

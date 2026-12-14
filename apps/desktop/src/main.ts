@@ -8,6 +8,10 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { source } from "./source";
 import { makeWorld } from "./scene";
+import surfaces from "virtual:seu-field";
+import embeddedBoat from "virtual:seu-vessel";
+import { vessel } from "./vessel";
+import { westLayout } from "../../../packages/geo/west";
 const el = (id: string) => document.getElementById(id)!;
 const canvas = el("world") as HTMLCanvasElement;
 const info = el("info");
@@ -41,7 +45,17 @@ async function log(report: object) {
 }
 async function run() {
   const experiment = desktop ? await invoke<string>("experiment") : "";
-  const { config, origin, sync } = await source();
+  const { config, origin, sync } = await source(
+    embeddedBoat
+      ? (pack) => {
+          try {
+            westLayout(pack.map, true, !!surfaces);
+          } catch {
+            throw Error("西岸地理基准不兼容");
+          }
+        }
+      : undefined,
+  );
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -65,7 +79,16 @@ async function run() {
     gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
   const camera = new T.PerspectiveCamera(56, 1, 0.08, 3600);
-  const world = await makeWorld(config);
+  const audit = ["journey", "recall"].includes(experiment);
+  const craft = embeddedBoat ? await vessel(embeddedBoat, audit) : undefined;
+  const world = await makeWorld(
+    config,
+    craft || import.meta.env.MODE === "m11" || import.meta.env.DEV
+      ? "m11"
+      : import.meta.env.MODE === "m10",
+    craft,
+    surfaces,
+  );
   const { scene, water, trees, key } = world;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -111,7 +134,15 @@ async function run() {
   window.addEventListener("resize", resize);
   const env = environment(world, renderer);
   const nav = explore(world, camera, canvas, release);
-  const edits = editor(world, renderer, experiment === "tour");
+  const edits = editor(world, renderer, experiment === "tour" || audit);
+  if (craft) {
+    const { fitting } = await import("./fitting");
+    fitting(craft, () => {
+      edits?.hide();
+      nav.clear();
+      el("environment").hidden = el("info").hidden = true;
+    });
+  }
   let output: T.Camera = camera;
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -141,6 +172,12 @@ async function run() {
   const meta = {
     version: config.config.version,
     pack: config.id,
+    reconstruction: surfaces
+      ? world.g.site?.fit.revision
+      : (craft?.revision ??
+        world.finish?.revision ??
+        world.g.site?.fit.revision),
+    vessel: craft?.sha,
     origin,
     readyMs: performance.now(),
     gpu,
@@ -150,14 +187,28 @@ async function run() {
     height: canvas.height,
   };
   state.textContent = origin;
-  void world.details.then(() => sync(world.apply)).catch(failure);
+  void world.details
+    .then(() => sync(world.apply, craft?.upgrade))
+    .catch(failure);
   const smoke = await log({ ...meta, event: "ready" });
+  let firstSample = () => {};
+  if (audit) {
+    const started = new Promise<void>((resolve) => {
+      firstSample = resolve;
+    });
+    void started
+      .then(() => import("./journey"))
+      .then((m) => m.journey(nav, world, experiment === "journey"))
+      .then(log)
+      .catch((e) => log({ event: "journey-failed", reason: String(e) }))
+      .finally(() => el("exit").click());
+  }
   if (experiment === "tour")
     void tour(nav, world, log)
       .catch((e) => log({ event: "tour-failed", reason: String(e) }))
       .finally(() => el("exit").click());
   const bench =
-    experiment && experiment !== "tour"
+    experiment && experiment !== "tour" && !audit
       ? benchmark(
           experiment,
           renderer,
@@ -165,6 +216,8 @@ async function run() {
           log,
           () => el("exit").click(),
           env.stress,
+          craft?.revision === "west-m13.1" &&
+            (!surfaces || experiment === "water"),
         )
       : null;
   let last = 0,
@@ -190,6 +243,7 @@ async function run() {
     output = bench ? camera : active;
     // Individual blades subtend less than a pixel from the aerial route.
     trees.meadow.visible = output.position.y < 300;
+    world.banks?.update(output, +quality.value);
     renderer.render(scene, output);
     if (last && tick > 12) times.push(now - last);
     last = now;
@@ -198,7 +252,8 @@ async function run() {
       const fps = 60000 / times.reduce((sum, t) => sum + t, 0);
       const p95 = times.sort((a, b) => a - b)[56];
       info.textContent = [
-        "运行信息　/　V0.1",
+        "运行信息　/　" + (meta.reconstruction ?? "V0.1"),
+        ...(craft ? ["艇模 · " + craft.detail] : []),
         state.textContent,
         canvas.width + " × " + canvas.height,
         fps.toFixed(1) + " FPS　·　P95 " + p95.toFixed(1) + " ms",
@@ -218,6 +273,7 @@ async function run() {
           shadersOK,
           glError: gl.getError(),
         }).then(() => {
+          firstSample();
           if (smoke) el("exit").click();
         });
       }

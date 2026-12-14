@@ -1,0 +1,100 @@
+{
+  "model": "ca0d07fa7d5698c06341a27be0217401cca6448d13071c5a150fbdeaa93336b2",
+  "chunks": 13,
+  "history": [
+    {
+      "mode": "drop",
+      "status": "本机服务 · 已校验 · 艇模待续传",
+      "level": "中等",
+      "number": "3"
+    },
+    {
+      "mode": "corrupt",
+      "status": "本机服务 · 已校验 · 艇模待续传",
+      "level": "中等",
+      "number": "27"
+    },
+    {
+      "mode": "repair",
+      "status": "本机服务 · 已校验 · 精细艇下次启动启用",
+      "level": "中等",
+      "number": "27"
+    },
+    {
+      "mode": "offline",
+      "status": "完整缓存 · 离线",
+      "level": "精细",
+      "number": "27"
+    },
+    {
+      "mode": "offline",
+      "status": "内置湖区 · 离线",
+      "level": "中等",
+      "number": "27"
+    }
+  ],
+  "requests": [
+    [
+      "drop",
+      0
+    ],
+    [
+      "drop",
+      1
+    ],
+    [
+      "drop",
+      2
+    ],
+    [
+      "drop",
+      3
+    ],
+    [
+      "corrupt",
+      3
+    ],
+    [
+      "repair",
+      3
+    ],
+    [
+      "repair",
+      4
+    ],
+    [
+      "repair",
+      5
+    ],
+    [
+      "repair",
+      6
+    ],
+    [
+      "repair",
+      7
+    ],
+    [
+      "repair",
+      8
+    ],
+    [
+      "repair",
+      9
+    ],
+    [
+      "repair",
+      10
+    ],
+    [
+      "repair",
+      11
+    ],
+    [
+      "repair",
+      12
+    ]
+  ],
+  "height": 12,
+  "layoutPreserved": true
+}

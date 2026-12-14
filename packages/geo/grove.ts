@@ -23,6 +23,13 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
   }
   const trees: Tree[] = [];
   function add(id: string, x: number, z: number, h: number, tone: number) {
+    if (
+      g.site?.field &&
+      id.startsWith("tree:") &&
+      ((x > -115 && x < -54 && z > 136 && z < 264) ||
+        (x > -8 && x < 72 && z > 130 && z < 217))
+    )
+      return;
     if (g.height(x, z) < 0.47 || g.building(x, z, 2)) return;
     if (
       byCell
@@ -46,9 +53,36 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
       )
         continue;
       if (x > -100 && x < 42 && z > 174 && z < 196) continue;
+      if (roads.east && x > -7 && x < 100 && z > 205 && z < 441 && d < 9)
+        continue;
+      if (g.site) {
+        const { bank, terrace } = g.site;
+        const { along, inland } = bank.coordinates(x, z);
+        if (Math.abs(along) < 17 && inland < 12 && inland > 0) continue;
+        if (
+          x > -7 &&
+          x < terrace.front + 1 &&
+          z > terrace.start - 3 &&
+          z < terrace.end + 3
+        )
+          continue;
+      }
       add("tree:" + i + ":" + j, x, z, 4 + 8 * r(), Math.floor(r() * 5));
     }
-  add("west:north", -83, 176, 9, 1);
-  add("west:south", -87, 193, 8, 2);
+  if (g.site) {
+    const { bank } = g.site;
+    for (const [i, position] of bank.trees.entries())
+      trees.push({
+        id: "west:shore:" + i,
+        position,
+        scale: 9.5 + i * 1.7,
+        tone: (i % 3) + 1,
+      });
+    const [x, z] = bank.station(3.8, 12.5);
+    if (g.site.field) add("west:north", -96, 158, 9, 1);
+    else add("west:north", x, z, 9, 1);
+  } else add("west:north", -83, 176, 9, 1);
+  if (g.site?.field) add("west:south", -104, 211, 8, 2);
+  else add("west:south", -87, 193, 8, 2);
   return trees;
 }

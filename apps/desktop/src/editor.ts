@@ -229,16 +229,9 @@ export function editor(w: World, renderer: T.WebGLRenderer, test = false) {
       ),
       camera,
     );
-    const hit = ray.intersectObjects(
-      [trees.trunks.mesh, trees.leaves.mesh],
-      false,
-    )[0];
-    if (hit?.instanceId === undefined) return false;
-    select(
-      trees.active[
-        Math.floor(hit.instanceId / (hit.object === trees.leaves.mesh ? 3 : 1))
-      ],
-    );
+    const tree = trees.pick(ray);
+    if (!tree) return false;
+    select(tree);
     return true;
   }
   return {

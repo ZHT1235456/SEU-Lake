@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+    />
+    <title>通用实验艇 · SEU Lake M11</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f4f0;
+        color: #183334;
+        font:
+          14px "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: #fff;
+        border: 1px solid #dbe3dd;
+        border-radius: 8px;
+        padding: 8px 14px;
+      }
+      button:hover,
+      select:hover {
+        background: #e0eee8;
+      }
+      button[aria-pressed="true"] {
+        background: #125c55;
+        border-color: #125c55;
+        color: white;
+      }
+      input {
+        accent-color: #156b5f;
+      }
+      header {
+        background: #11373a;
+        color: white;
+        padding: 20px 0;
+      }
+      header strong {
+        font-size: 19px;
+        letter-spacing: 0.06em;
+      }
+      header span {
+        font-size: 14px;
+        color: #dceee5;
+      }
+      .right {
+        margin-left: auto;
+      }
+      .wrap {
+        width: min(94%, 1600px);
+        margin: auto;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 5px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        color: #596e6d;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .top {
+        margin: 22px 0 18px;
+      }
+      .tag {
+        border-radius: 6px;
+        background: #fae5d3;
+        color: #8d481d;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 325px;
+        gap: 18px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #dce3df;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 9px #29463504;
+      }
+      nav,
+      .meta {
+        padding: 14px 17px;
+      }
+      #studio {
+        position: relative;
+        height: clamp(450px, 63vh, 850px);
+        background: #e8ece9;
+      }
+      #canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+      }
+      #canvas:active {
+        cursor: grabbing;
+      }
+      #load {
+        position: absolute;
+        top: 48%;
+        width: 100%;
+        text-align: center;
+      }
+      .hint {
+        position: absolute;
+        bottom: 14px;
+        left: 18px;
+        padding: 4px 9px;
+        border-radius: 5px;
+        background: #ffffffa8;
+        pointer-events: none;
+        color: #516965;
+        font-size: 12px;
+      }
+      .meta {
+        font-size: 13px;
+        color: #506767;
+      }
+      aside {
+        padding: 16px 18px;
+      }
+      #original {
+        width: 100%;
+        object-fit: contain;
+        height: 193px;
+        background: #e7ebe8;
+        border-radius: 8px;
+        display: block;
+        margin: 10px 0;
+      }
+      hr {
+        margin: 15px 0;
+        border: 0;
+        border-top: 1px solid #dbe2dd;
+      }
+      .control {
+        display: grid;
+        grid-template-columns: 46px 1fr 37px;
+        gap: 10px;
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      output {
+        font-weight: 600;
+        text-align: right;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+      }
+      small {
+        font-size: 12px;
+        color: #526b69;
+      }
+      aside .row label {
+        display: flex;
+        gap: 4px;
+        font-size: 13px;
+        align-items: center;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding-top: 10px;
+      }
+      .details b {
+        font-size: 19px;
+        display: block;
+        margin: 3px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        padding: 16px 0 22px;
+        font-size: 12px;
+        color: #536764;
+      }
+      @media (max-width: 1040px) {
+        main {
+          grid-template-columns: 100%;
+        }
+        #studio {
+          height: 55vw;
+          min-height: 310px;
+        }
+        #original {
+          height: 260px;
+        }
+        header .right {
+          display: none;
+        }
+        .top .right {
+          margin-left: 0;
+        }
+        nav button {
+          padding: 6px 10px;
+        }
+        .hint {
+          font-size: 11px;
+        }
+        .tag {
+          font-size: 11px;
+        }
+      }
+      #clearance {
+        margin-top: 12px;
+        padding: 8px 10px;
+        background: #e4f1eb;
+        color: #176954;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      #clearance.alert {
+        background: #fbe6d8;
+        color: #943209;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row wrap">
+        <strong>SEU Lake</strong><span>　/　艇体检查</span
+        ><span class="right">本地样件　·　M11</span>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="row top">
+        <div>
+          <h1>通用实验艇</h1>
+          <p>
+            旋转查看艇壳、防撞条与甲板布置。独立调节前后舱盖，观察支架和设备的位置。
+          </p>
+        </div>
+        <span class="tag right">静态预览 · 尺寸和开角待核实</span>
+      </div>
+      <main>
+        <section class="card">
+          <nav class="row" id="angles" aria-label="视角"></nav>
+          <div id="studio">
+            <canvas id="canvas" aria-label="可旋转的实验艇模型"></canvas>
+            <div id="load">读取本机模型…</div>
+            <div class="hint">拖动旋转　 /　 滚轮缩放</div>
+          </div>
+          <div class="row meta">
+            <select id="lod" aria-label="模型精度">
+              <option value="0">精细模型</option>
+              <option value="1">中距离</option>
+              <option value="2">远距离</option></select
+            ><span id="tris"></span
+            ><button class="right" id="reset">重置视角</button>
+          </div>
+        </section>
+        <aside class="card">
+          <div class="row">
+            <h2>现场参考</h2>
+            <small class="right" id="refLabel"></small>
+          </div>
+          <img id="original" alt="用户提供的实艇参考" />
+          <p>照片仅作结构参照，模型可自由旋转。编号与设备作为独立部件保留。</p>
+          <hr />
+          <h2>舱盖与甲板</h2>
+          <label class="control"
+            >前舱盖<input id="BowHatch" type="range" min="0" value="0" /><output
+              id="BowHatchValue"
+            ></output
+          ></label>
+          <label class="control"
+            >后舱盖<input
+              id="SternHatch"
+              type="range"
+              min="0"
+              value="0" /><output id="SternHatchValue"></output
+          ></label>
+          <div class="row">
+            <label
+              ><input
+                type="checkbox"
+                id="instruments"
+                checked
+              />显示设备与支架</label
+            ><label
+              ><input type="checkbox" id="number" checked />显示编号</label
+            >
+          </div>
+          <p style="margin-top: 10px">
+            <span
+              id="clearance"
+              style="display: block"
+              aria-live="polite"
+            ></span>
+            精细模型每 1°
+            检查一次，隐藏设备仍参与。提示仅供试摆，实艇行程和净空待核实。
+          </p>
+          <hr />
+          <h2>模型尺度</h2>
+          <div class="details">
+            <div><small>艇壳长</small><b>1.10 m</b></div>
+            <div><small>甲板宽约</small><b>0.48 m</b></div>
+            <div><small>外缘宽约</small><b>0.55 m</b></div>
+          </div>
+          <p>
+            按口述艇长等比取样。宽度量取位置待核，艇艏和艇尾的附属件会伸出艇壳。
+          </p>
+        </aside>
+      </main>
+      <footer>
+        实拍和衍生模型仅限本机使用　 /　 Blender 母版以米为单位　 /　 Three.js
+        中艇首朝负 Z，Y 轴向上
+      </footer>
+    </div>
+    <script type="application/json" id="payload">
+      <!--DATA-->
+    </script>
+    <!--JS-->
+  </body>
+</html>

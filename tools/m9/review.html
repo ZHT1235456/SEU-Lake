@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; connect-src blob: data:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:">
+<title>西岸实验区 · SEU Lake M9</title>
+<style>/*style*/</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+ <div class="brand"><svg width="38" height="36" viewBox="0 0 38 36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+ <path d="M5 12A14 14 0 0 1 33 12M2 18q6-4 12 0t12 0q5-3 10-1M4 24q5-3 10 0t12 0q5-3 8-1M9 29q8 6 19 0"/></svg>
+ <b>SEU Lake</b><span>九龙湖 · 西岸实验区</span></div>
+ <span class="private">本机资料　/　M9</span>
+ </div>
+</header>
+<main class="wrap">
+ <div class="top">
+ <div><div class="eyebrow" id="kicker"></div><h1 id="title"></h1></div>
+ <nav id="nav"><button data-tab="views">机位对照</button><button data-tab="models">三维样件</button><button data-tab="tests">验证记录</button></nav>
+ </div>
+ <section id="views">
+ <div class="layout">
+  <div class="panel media">
+   <div class="toolbar"><div id="modes"><button data-mode="photo">实拍</button><button data-mode="split">划动对比</button><button data-mode="baseline">V0.1</button></div>
+   <button id="mark" aria-pressed="true">显示标注</button></div>
+   <div id="stage"><div id="frame"><img id="base" alt="V0.1 复拍"><div id="original"><img id="photo" alt="现场影像"><svg id="ink" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="rule"><span>↔</span></div><input type="range" min="0" max="100" value="54" id="divider" aria-label="实拍占比">
+   </div></div>
+   <div class="strip" id="strip"></div>
+  </div>
+  <aside class="panel">
+   <div class="row"><b id="source"></b><small id="id"></small></div>
+   <p id="caption"></p>
+   <div id="tags"></div>
+   <hr><div class="row"><b>候选机位</b><small>未配准</small></div>
+   <div id="locator"></div>
+   <p class="muted" id="zone"></p>
+   <div class="pairs" id="meta"></div>
+  </aside>
+ </div>
+ </section>
+ <section id="models" hidden>
+ <div class="layout">
+  <div class="panel media">
+   <div class="toolbar" id="choices">
+    <button data-model="boat">通用艇</button><button data-model="raw">Meshy 原型</button><button data-model="west">西岸水口</button><button data-model="east">桥与立面</button>
+   </div>
+   <div id="studio"><canvas id="model"></canvas><span id="loading"></span></div>
+   <div class="toolbar"><span class="muted">拖动旋转 · 滚轮缩放</span><div id="poses"><button data-pose="bank" hidden>岸上</button><button data-pose="aboard" hidden>艇上</button><button data-pose="top">俯视</button><button data-pose="side">侧视</button><button data-pose="hero">复位</button></div></div>
+  </div>
+  <aside class="panel">
+   <div class="row"><b id="label"></b><small>独立样件</small></div>
+   <p id="description"></p>
+   <button id="enlarge" title="查看大图"><img id="reference" alt="对应实拍"></button>
+   <div class="toolbar"><button id="prev" aria-label="上一张">←</button><span id="stamp"></span><button id="next" aria-label="下一张">→</button></div>
+   <hr><div id="properties" class="pairs"></div>
+  </aside>
+ </div>
+ </section>
+ <section id="tests" hidden></section>
+ <footer>内部观察资料　·　同一场景版本，机位和尺寸仍为估计。未经授权请勿分发。<span>地图数据 © OpenStreetMap contributors　ODbL 1.0</span></footer>
+</main>
+<dialog><form method="dialog"><button>关闭 ×</button></form><img alt="放大实拍"></dialog>
+<script id="data" type="application/json">/*data*/</script>
+<script>/*app*/</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Keep byte-for-byte reproduction of the local review snapshots on Windows.
+*.ts text eol=lf
+*.css text eol=lf
+*.glsl text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+packages/geo/field-fit.json text eol=crlf
+packages/geo/west-fit.json text eol=crlf
+docs/evidence/m15-review.json text eol=crlf
+docs/evidence/m15.2-tones.json text eol=crlf
+docs/evidence/m15-alignment.json text eol=crlf
+docs/evidence/m15-video.json text eol=crlf
+*.bin binary
+*.glb binary
+*.blend binary

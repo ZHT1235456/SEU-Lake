@@ -15,6 +15,21 @@ varying vec3 v;
  c+=vec3(4.,3.7,2.5)*(1.-smoothstep(.023,.025,a));
  c=mix(c,mix(vec3(.68,.81,.92),vec3(.055,.27,.65),smoothstep(.01,.8,h))+.42*pow(f,5.)+vec3(5.)*(1.-smoothstep(.016,.021,a)),climate.z);
  c=mix(c,vec3(.32,.39,.44)*(.46+f),climate.y);
+ #ifdef WEST_DAY
+ float daylight=smoothstep(.06,.25,sun.y);
+ vec3 mist=mix(vec3(.84,.90,.99),vec3(.33,.62,.94),smoothstep(.0,.34,h));
+ vec3 clear=mix(mist,vec3(.06,.26,.57),smoothstep(.32,.92,h));
+ clear+=vec3(1.,.93,.79)*(.26*exp(-a*4.)+.52*exp(-a*18.)+3.*(1.-smoothstep(.011,.015,a)));
+ clear+=.21*smoothstep(.55,.86,f);
+ c=mix(c,clear,daylight*(1.-climate.y));
+ c=mix(c,vec3(.80,.81,.84)*(.83+.17*f),climate.y*.83);
+ #endif
+ #ifdef FIELD_SKY
+ vec2 skyUV=vec2(d.x*.87+d.z*.63,d.y)*vec2(5.2,8.4)+d.z*vec2(.4,.7);
+ float blanket=noise(skyUV)*.54+noise(skyUV*2.9)*.25+noise(skyUV*6.1)*.13+noise(skyUV*15.)*.08;
+ vec3 overcast=mix(vec3(.42,.45,.52),vec3(.83,.854,.92),blanket);
+ c=mix(c,overcast,smoothstep(.22,.83,climate.y)*daylight);
+ #endif
  c=mix(mix(vec3(.023,.041,.078),vec3(.002,.006,.019),smoothstep(.0,.55,h)),c,climate.x);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>

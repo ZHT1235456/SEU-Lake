@@ -1,4 +1,77 @@
-# 开发交接 · 2026-12-13
+# 开发交接 · 2026-12-14
+
+## M15.2 冬季现场视频拟合
+
+先打开[离线实拍对照页](../out/SEU-Lake-M15.html)，再运行[新版免安装程序](../out/SEU-Lake-M15.2.exe)。按 `8` 看西岸草坡，`6` 看桥，`7` 看临湖幕墙，`9` 看下行石阶，`0` 看东岸砖径。按 `H` 隐藏面板。详见 [M15 复核记录、证据与命令](M15.md)及[资源台账](ASSETS.md)。
+
+- **场景**　从[新录的 19 分 59.62 秒视频](evidence/m15-video.json)提取 60 幅概览，西岸另取 232 幅做局部稀疏重建。视频确认主桥有三处拱孔、两座中墩，已同步修正模型和碰撞。新增临湖幕墙、两侧步道、楼前平台、入口石阶、花带和独立网栏。15 份局部表面样本只随本机版本使用。原片和归档未发布。
+- **精度**　[86 个建模标记](evidence/m15-alignment.json)的中位偏差 4.56 像素。查看预留画面前[冻结 M15.1](evidence/m15-freeze.json)。11 个时刻中 3 个可计分，[16 个检查标记](evidence/m15-review.json)中位偏差 5.54 像素，最大 57.36 像素，位于 17:50 的平台南端。M15.2 根据复核作了修正，并用建模帧[调整水面、草地及树干](evidence/m15.2-tones.json)。新版本需换独立视角复测。无连续定位轨迹，实地精度及 3A 视觉目标尚未验收。
+- **验证**　`pnpm.cmd test` 29 / 29 通过。9 段步道、转角内外栏杆、三孔试航、两中墩停车和 5 处放艇均检查。离线页 13 组画面、38 个版本视图和 16 个检查点可打开，无外部请求。M14 归档、M15.1、[M15.2 交付文件](evidence/m15.2-build.json)摘要均通过校验。
+- **性能**　本机 Intel Arc 140V，离线精细艇，1920 × 1080。[桌面巡游](evidence/m15.2-tour.json)完成。[锁帧三段各 10 秒](evidence/m15.2-locked.json)均约 30 FPS，最慢 34.2 毫秒。[贴水 60 秒不限帧](evidence/m15.2-water.json)约 60 FPS，最慢 17.9 毫秒。主脚本仍有体积提示。
+- **复现**　`node tools/m15/receipt.mjs` 核验原交付，`pnpm.cmd test:m15` 与 `pnpm.cmd test:m14` 检查当前页和历史页，`python tools/build-world/check.py` 检查地形。素材齐备后可在副本中运行 `pnpm.cmd build:m15`、`pnpm.cmd review:m15`，独立 WebView2 测量方式见 [M15](M15.md)。保留本机 `out/m14/verified` 和 `out/m15/verified`，历史再生成命令仅适用于对应源码。
+- **下一项**　优先用多角度约束平台南端和台阶脚，再校正近景扶手、岸石和树位。对未核实的建筑背面、东岸设施纵向位置和相对水位保留推测标记。后续另选未参与修正的镜头验证。
+
+## 上一轮 · M9 至 M14
+
+**M9 至 M14 三线首轮复核已完成。** 先看[离线实景复核页](../out/SEU-Lake-M14.html)，再打开 [M13 试航程序](../out/SEU-Lake-M13.exe)。[回退到 M12](../out/SEU-Lake-M12.exe) · [本机资源清单](../out/m14/manifest.json) · [M13 全湖实施](M13.md) · [M14 复核及修正顺序](M14.md)。M14 使用同一份 M13 EXE。仍属内部试验，原版、现场影像和本机母版保留。尚未达到 3A 写实或米级验收目标。
+
+- **A 线**　[分区检查](evidence/m13-coverage.json)覆盖 168 个分区、1,645 条接缝、17 段桥面和 280 条外墙边中点。移岸 2 米仅更新 4 区，增量与全量一致。可连续通过的分区边界抽样有 891 条步行短段和 112 条航迹。另保留南侧步行区边界靠水和 6 个道路样点碰墙的记录。没有独立平面或高程检查点。
+- **B 线**　[隔离目录安装及回退](evidence/m13-install.json)记录五次启动。首次离线中等艇，运行 `pnpm.cmd assets` 经本机服务校验后下一次启用精细艇。用 17 号、绑前盖的圆盘、55° 和树高 12 米检查重开与换版，默认盖上无设备。[断网与坏块](evidence/m13-cache.json)、[开发热刷新](evidence/m13-hot.json)、[正式版本恢复](evidence/m13-recovery.json)、[装配](evidence/m13-fitting.json)、[桌面巡游](evidence/m13-tour.json)通过。实艇设备尺寸与开盖限位仍待核实。
+- **C 线**　全湖树群、岸边草石与次桥加入距离裁剪和分季节外观。[冻结清单](evidence/m14-freeze.json)锁定 57 项输入，再抽取[第 37 秒](evidence/m14-holdout.json)。有效固定参照 0 / 7，仅作草坡、栅栏、树列与芦苇的定性记录。[实拍对照与试航](evidence/m14-gallery.json)复用原位置，19 个检查观测投影中位偏差 2.10%，最大 17.92%，视觉需返工。页面含 41 张图、37 个视图和 31 个一分钟测量段，[离线验收](evidence/m14-review.json)记录移动与桌面布局。
+- **性能需复查**　接电 Intel Arc 140V，WebView2 / D3D11，精细档 1920 × 1080。M13 四次换版试验中页面就绪约 2.37 至 2.57 秒。[不限帧](evidence/m13-routes.json)和[天气压力](evidence/m13-stress.json)共 12 段 P95 最高 16.9 毫秒。[锁帧首测](evidence/m13-locked.json)8 / 9 通过，第二轮贴水 26.17 FPS，最慢 1,811.4 毫秒。[另存复测](evidence/m13-locked-repeat.json)9 / 9 通过，均约 30 FPS，最慢 34.5 毫秒。原始长帧原因未明。[汇总](evidence/m13-performance.json)保留 78,983 个帧间隔对应的统计。
+- **复现**　`pnpm.cmd build:m13`、`pnpm.cmd test`（25 项）、`python tools/build-world/check.py`、`pnpm.cmd test:m13` 所列检查、`node tests/m13-install.mjs`、`node tests/tour.mjs --m13`、`node tests/bench.mjs locked --m13 --repeat`。桌面隔离目录及其余测量命令见 [M13](M13.md)。冻结后在原本机文件上用 `pnpm.cmd m14` 重生成或 `pnpm.cmd test:m14` 只检查。M9 至 M11 离线页、TypeScript 及 Rust 格式复核通过。Vite 仍提示主文件超过 500 kB。
+- **可重复性**　复核浏览器固定雨滴初始随机序列，桌面版维持正常变化。[连续运行两次](evidence/m14-repeat.json)后 41 张图与完整页面摘要一致。未发现原始照片、视频、艇模、母版或 EXE 进入版本跟踪。
+- **下一项**　优先处理四帧均偏离的翼楼角和台阶脚，调整贴水返岸两石、桥接坡、冬季树列和雾中深色碎点。若把第 37 秒用于调图，下轮验收换留出视角。今后保留本轮冻结数据和可回退程序，另用新版本号。
+
+## 历史记录
+
+**M12 已接入精修艇和装配工作台。** [试航程序](../out/SEU-Lake-M12.exe) · [离线图册](../out/SEU-Lake-M12.html) · [操作与复现](M12.md)。`west-m12.1` 内置 `usv-m11.2` 精细模型，首次离线可驾驶。原版及 M10、M11 保留。项目未公开。
+
+- A 线[回放](evidence/m12-trace.json)记录 18 段轨迹。飞行转俯视的观察点初测出画 9 帧。修正后六段连续切换均为 0 帧，未检出穿地、入墙或穿墩。独立过桥测试切入时仍有约 7.65° 的单帧最大转角。
+- B 线[运动](evidence/m12-motion.json)通过四处试放、三处拒绝和 30、60、144 FPS 同序列回归。[装配](evidence/m12-fitting.json)验证移动、旋转、开盖、贴合绑定、解绑、编号、换件、导入导出和断网重开。个人方案与场景缓存分开保存。船体采用五圆盘近似，吃水暂取约 0.14 米，姿态与干涉结果不代表实艇。
+- C 线[镜像纹理](evidence/m12-trace.json)在隐藏树群、艇身及桥拱时均有变化，物体复原后四组像素均一致。未核实桥跨、岸线、翼楼、冬夏石心，独立地理检查点仍为 0，35 至 39 秒留出段未参与。
+- 已逐项运行 `node tools/m12/motion.mjs`、`node tools/m12/trace.mjs`、`pnpm.cmd build:m12`、`pnpm.cmd test:m12`、`pnpm.cmd test`（22 项）、`python tools/build-world/check.py`、`node tests/preview.mjs --m12 --editor --tour --weather` 和 [`node tests/tour.mjs --m12`](evidence/m12-tour.json)。离线图册 24 张切图通过，Vite 仍提示主文件超过 500 kB。
+- Arc 140V、1920 × 1080、完整缓存离线。[贴水 60 秒](evidence/m12-water.json)平均 60 FPS，P95 16.8 毫秒，最慢 25.1 毫秒。[锁帧三段各 10 秒](evidence/m12-locked.json)均约 30 FPS，P95 33.4 至 33.5 毫秒，最慢 35.8 毫秒。命令为 `node tests/bench.mjs water --m12` 与 `node tests/bench.mjs locked --m12`。短测不覆盖装配面板或长时驾驶。
+
+**下一项 M13。** 分区接缝和全湖通行复核，扩展岸景、缓存与个人数据回归，延长精细画质性能检查。
+
+## M11 历史基线 · 2026-12-14
+
+**M11 同机位材质、通用艇静态检查和桌面回归已完成。** [桌面试验](../out/SEU-Lake-M11.exe) · [实景对照](../out/SEU-Lake-M11.html) · [通用艇检查](../out/SEU-Lake-M11-Boat.html) · [复现说明](M11.md)。场景 `west-m11.2`，艇模 `usv-m11.2`。独立桌面版仍驾驶演示艇。
+
+- A 线[五组灰模和材质图](evidence/m11-frames.json)共用 M10 相机与地面断面。三张实拍对应的 14 个区域平均亮度绝对差由 [32.9](evidence/m11-initial-tones.json) 降到 [9.4](evidence/m11-tones.json)，按 0 至 255 计。用于调色，不能独立评分。图像配准仍未过初筛，没有独立地理检查点。留出段未用。
+- B 线补齐石面、坡地、泥路、草叶与浅水过渡。[艇模](evidence/m11-boat.json)有 10 个具名部件，三档尺寸一致到约 1 毫米。艇壳标称 1.10 米，含突出件模型约长 1.16 米、宽 0.55 米，实艇宽度量取位置待核。默认设备均不随盖。精细档按 1° 步长扫查，前盖约 94°、后盖约 62° 首次可能触及设备。预览警告保留自由调整，实艇开角未知。
+- C 线增加拱底阴影、栏杆、灯、玻璃分格和推测远楼。围栏在同一坐标阻挡步行。夏季水口和远楼偏暗，冬季楼体倒影偏亮。台阶脚、翼楼、树列、石心和岸水接触仍需复核。详见[来源台账](ASSETS.md)。
+- 已运行 `pnpm.cmd m11 --repeat`，重复导出后母版和三档 GLB 摘要一致，断网页面、手机布局及独立设备检查通过。`pnpm.cmd test` 18 项通过。`pnpm.cmd test:m10`、`pnpm.cmd build:m11`、`node tests/preview.mjs --m11 --editor --tour --weather` 和 [`node tests/tour.mjs --m11`](evidence/m11-tour.json) 通过。Vite 仍提示主文件超过 500 kB。
+- Arc 140V、1920 × 1080、完整缓存离线。[最终版贴水 60 秒](evidence/m11-water.json)平均 60 FPS，P95 16.8 毫秒，最慢 21.8 毫秒。[锁帧三段各 10 秒](evidence/m11-locked.json)均为 30 FPS，P95 33.5 毫秒，最慢 36.2 毫秒。命令分别为 `node tests/bench.mjs water --m11` 和 `node tests/bench.mjs locked --m11`。早期 11.1 [首次测试](evidence/m11-water-first.json)记录 2 帧超过 50 毫秒，最慢 150 毫秒，[复跑](evidence/m11-water-repeat.json)最慢 18.3 毫秒，原因未确定。短测不能证明所有路线和时长稳定。
+
+**下一项 M12。** 新艇外廓驱动放艇和碰撞，装配与开盖接入应用，检查四处放艇、不同帧率下的轨迹和过桥回望。
+
+## M10 历史基线 · 2026-12-14
+
+**M10 已完成三线简模联调，实景偏差仍需修正。** [运行西岸试验版](../out/SEU-Lake-M10.exe) · [13 个视角离线对照](../out/SEU-Lake-M10.html) · [复现与验收记录](M10.md) · [结构层决策](decisions/0003-west-reconstruction.md)。版本 `west-m10.1`，原 V0.1 和场景包 2026.12.2 保留。实拍仅限本机查看。
+
+- A 线用冬季 4 帧共同估计相机与桥楼结构。[配准记录](evidence/m10-fit.json)中，28 次拟合观测的偏差中位数占画宽 0.18%，19 次复核观测为 2.10%，最大 17.92% 集中在侧翼候选楼角。复核未达初筛要求，独立地理检查点为 0。保留三跨、四跨和原楼廓假设。室外视频第 35 至 39 秒仍留出。
+- B 线接通步道、三条坡面断面、两石、水线、放艇与碰撞。西岸三处均可步行止步、放艇后驶离。临时移岸 2 米时，渲染、地图、站立、放艇与碰撞同步改变。4 个分块的增量重建、全量重建与恢复检查通过，见[空间记录](evidence/m10-spatial.json)。夏冬两石的对应关系未确定，驾驶艇仍沿用演示模型。
+- C 线用同一套桥轴和墩位生成桥面、拱券、坡道及碰撞。4 个候选孔中心可驶通，正对 3 个内墩会停船。玻璃立面和台阶为推测层，仅标出餐厅方向。按 `5` 恢复冬季桥楼机位，不改变环境时钟。
+- 已运行 `pnpm.cmd m10`、`pnpm.cmd test`（15 项通过）、`pnpm.cmd build:m10`、`node tests/preview.mjs --m10 --editor --tour` 和 `node tests/tour.mjs --m10`。47 个桥楼观测和 8 个石心观测的相机重投影一致。编辑器在实例重排后仍可选回原树。Vite 仍提示主文件超过 500 kB。
+- [实机漫游](evidence/m10-tour.json)和性能测量使用 Arc 140V、1920 × 1080、完整离线缓存。最终 EXE 的 `node tests/bench.mjs water --m10` [贴水 60 秒](evidence/m10-water.json)平均 60.0 FPS，P95 16.9 毫秒，最慢 17.7 毫秒。`node tests/bench.mjs locked --m10` [锁 30 FPS](evidence/m10-locked.json)三条路线各 10 秒，平均均约 30 FPS，P95 33.5 至 33.6 毫秒，最慢 34.4 毫秒。未观察到超过 50 毫秒的帧。
+
+**下一项 M11。** 固定相机、画幅和光照做轮廓与材质双重对照。复核侧翼、台阶脚和冬夏石心。按真实艇照打磨通用艇并保留母版、部件表和分级模型。静态朝向、尺寸、舱盖和设备核对后再接入驾驶。
+
+## M9 历史基线 · 2026-12-14
+
+**M9 三线基线与样件已通过本机检查。** [打开离线对照页](../out/SEU-Lake-M9.html) · [复现说明](M9.md) · [复拍与试载证据](evidence/m9-capture.json) · [实机基线](evidence/m9-routes.json)。当前版本 `west-m9.3`，V0.1 EXE 和正式场景包保持原样。按用户新决定，实景还原优先于日志回放。
+
+- A 线已建立 5 个候选机位和 24 组图像标注。重载后相机矩阵与 PNG 一致。13 个位置重复取点的中位差占画面宽度 0.224%。室外视频 35 至 39 秒留出。独立地理检查点仍为 0。
+- B 线已用 Blender 建出西岸水口和通用艇静态样件，设备离开舱盖独立建模。按 1.10 米等比取原艇截面，0.48 米含义及开盖角度未核实。基础艇和优化原型均完成隔离缓存复读。带贴图原型仅使用实验解码器，尚未替换驾驶艇。
+- C 线已核对夏冬远景线索，生成拱桥与退台立面的局部样件，支持岸上和艇上模拟视高。桥跨数、楼桥间距、餐厅范围及坡岸位置均属推测。样件没有进入正式碰撞。
+- 本机执行 `pnpm.cmd m9` 可重建对照页并断网检查。再次生成后 3 份母版 SHA-256 不变。`pnpm.cmd test`、`pnpm.cmd frontend`、`python tools/build-world/check.py`、`node tests/recovery.mjs` 及其 `--dev` 变体通过。Vite 仍提示主文件超过 500 kB。
+- `node tests/bench.mjs routes --m9` 对原版 1080p 跑完九段长测，P95 为 16.8 至 16.9 毫秒，最慢 30.2 毫秒，无超过 50 毫秒的帧。独立样件并入全湖后需重新测量。
+
+资料与分发条件见[素材台账](ASSETS.md)。
+
+## V0.1 历史基线 · 2026-12-13
 
 **M8 内部交付。** 程序 0.1.0，资源包 2026.12.2。当前提交用 `git log -1 --oneline -- docs/STATUS.md` 定位。下方依次保留早期记录。M3 与 M4 共同提交，其余按节点提交。双击 out/SEU-Lake.exe，或按 [README](../README.md) 重建。完整结果见 [分项验收](ACCEPTANCE.md)、[版本清单](evidence/release.json) 与 [恢复流程](WORKFLOW.md)。
 

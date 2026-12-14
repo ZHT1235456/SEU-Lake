@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+    />
+    <title>西岸实景对照 · SEU Lake M10</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: #172e31;
+        background: #f4f5f1;
+        --deep: #0e373b;
+        --green: #096c62;
+        --dim: #59706e;
+        --line: #dce3dd;
+        --tint: #e3f2ec;
+        --ink: #122d32;
+        --warn: #a54e18;
+        --paper: #fff;
+      }
+      body {
+        margin: 0;
+        font-size: 14px;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        color: var(--dim);
+        cursor: pointer;
+        font-weight: 600;
+        border: none;
+        background: transparent;
+        padding: 7px 12px;
+        border-radius: 7px;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #e9eeea;
+        color: var(--deep);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #df9550;
+        outline-offset: 2px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--tint);
+        color: var(--green);
+      }
+      button:disabled {
+        color: #9ca9aa;
+        background: transparent;
+        cursor: default;
+      }
+      header {
+        background: var(--deep);
+        color: white;
+      }
+      .limit {
+        width: min(94%, 1650px);
+        margin: auto;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header .row {
+        min-height: 68px;
+      }
+      .logo {
+        line-height: 1;
+        color: #96dbbd;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 620;
+        letter-spacing: 1px;
+      }
+      header strong {
+        font-size: 14px;
+        font-weight: 500;
+        color: #d1e8db;
+        border-left: 1px solid #658080;
+        padding-left: 18px;
+        margin-left: 10px;
+      }
+      .right {
+        margin-left: auto;
+      }
+      .private {
+        font-size: 12px;
+        color: #b2d6ca;
+        letter-spacing: 0.08em;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 2vw, 31px);
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .top {
+        padding: 23px 0 19px;
+      }
+      .top p,
+      footer {
+        font-size: 13px;
+        color: var(--dim);
+        margin-top: 4px;
+      }
+      .notice {
+        font-size: 12px;
+        padding: 6px 10px;
+        background: #f8e8d3;
+        color: #8b511f;
+        border-radius: 6px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+      }
+      nav button {
+        padding: 10px 17px;
+      }
+      nav button[aria-pressed="true"] {
+        background: var(--deep);
+        color: #fff;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 322px;
+        gap: 18px;
+        align-items: start;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--paper);
+        overflow: hidden;
+        box-shadow: 0 2px 4px #16343205;
+      }
+      .bar,
+      .bottom {
+        padding: 12px 17px;
+        gap: 5px;
+      }
+      .bar {
+        min-height: 58px;
+      }
+      .bar b {
+        margin-right: 5px;
+      }
+      .bar button {
+        font-size: 13px;
+        padding: 6px 9px;
+      }
+      .segment {
+        padding: 3px;
+        border-radius: 8px;
+        background: #f3f5f2;
+        gap: 1px;
+      }
+      .segment button[aria-pressed="true"] {
+        color: var(--deep);
+        background: white;
+        box-shadow: 0 1px 4px #153c381f;
+      }
+      .dark {
+        background: #152d30;
+      }
+      #stage {
+        --split: 51%;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: auto;
+        aspect-ratio: 16/9;
+        cursor: ew-resize;
+        user-select: none;
+        touch-action: none;
+      }
+      #stage:focus-visible {
+        outline: 4px solid #ffb45d;
+        outline-offset: -4px;
+      }
+      #stage img,
+      #points {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        display: block;
+      }
+      #left {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #divider {
+        position: absolute;
+        inset: 0 auto 0 var(--split);
+        width: 2px;
+        background: #f3fff9;
+        box-shadow: 0 0 4px #0006;
+        transform: translateX(-1px);
+      }
+      #divider span {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 39px;
+        height: 39px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 3px 10px #122d3266;
+        transform: translate(-50%, -50%);
+        font-size: 21px;
+        color: #15413b;
+        line-height: 1;
+        font-weight: 600;
+      }
+      .pill {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        background: #0a272ed9;
+        color: white;
+        padding: 5px 10px;
+        border: 1px solid #c3dfd242;
+        border-radius: 6px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+      }
+      #rt {
+        right: 14px;
+        left: auto;
+      }
+      #points {
+        filter: drop-shadow(0 1px 1px #091d22);
+      }
+      .bottom {
+        gap: 12px;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      input[type="range"] {
+        accent-color: var(--green);
+        flex: 1;
+        min-width: 70px;
+      }
+      figcaption {
+        border-top: 1px solid var(--line);
+        padding: 14px 18px;
+        line-height: 1.7;
+        font-size: 13px;
+      }
+      .mono,
+      output,
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .mono {
+        font-size: 12px;
+        color: var(--dim);
+        letter-spacing: 0.015em;
+      }
+      aside {
+        padding: 18px;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        color: var(--green);
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      aside p {
+        color: var(--dim);
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 9px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin: 14px 0;
+      }
+      .stat {
+        background: #f3f6f3;
+        border-radius: 9px;
+        padding: 10px 12px;
+      }
+      .stat small {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .stat b {
+        display: block;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        margin-top: 4px;
+      }
+      .warn,
+      .warn b {
+        color: var(--warn);
+      }
+      .rule {
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        margin-top: 15px;
+      }
+      #list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        margin-top: 11px;
+      }
+      #list button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        gap: 2px;
+        border: 1px solid var(--line);
+      }
+      #list button[aria-pressed="true"] {
+        border-color: #64a998;
+      }
+      #list .num {
+        font-size: 11px;
+        font-weight: 500;
+      }
+      #list button.warn {
+        color: var(--warn);
+      }
+      #selection {
+        font-size: 12px;
+        color: var(--green);
+      }
+      #camera {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 10px;
+        font-size: 12px;
+        color: var(--dim);
+        margin-bottom: 0;
+      }
+      dt,
+      dd {
+        margin: 0;
+      }
+      dd {
+        text-align: right;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        padding: 14px 0 22px;
+        line-height: 1.8;
+      }
+      footer .mono {
+        margin-left: auto;
+      }
+      .legend {
+        font-size: 12px;
+        line-height: 1.65;
+        color: var(--dim);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1050px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        #list {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .metrics {
+          max-width: 370px;
+        }
+        .top {
+          padding: 18px 0 12px;
+        }
+        nav button {
+          padding: 8px 11px;
+        }
+      }
+      @media (max-width: 640px) {
+        .private {
+          display: none;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        header strong {
+          padding-left: 10px;
+          margin-left: 0;
+        }
+        #list {
+          grid-template-columns: 1fr 1fr;
+        }
+        .bar,
+        .bottom {
+          padding: 10px;
+        }
+        nav {
+          gap: 1px;
+        }
+        .bar .right {
+          margin-left: 0;
+        }
+        .bar button {
+          padding: 6px;
+        }
+        .bottom span {
+          display: none;
+        }
+        .bar b {
+          font-size: 13px;
+        }
+        .notice {
+          margin: 0;
+        }
+        .pill {
+          font-size: 10px;
+          top: 8px;
+          left: 8px;
+        }
+        #rt {
+          right: 8px;
+        }
+        #divider span {
+          width: 30px;
+          height: 30px;
+        }
+        .top p {
+          line-height: 1.6;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="limit row">
+        <svg
+          class="logo"
+          viewBox="0 0 42 34"
+          width="41"
+          height="35"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path
+              d="M4 19Q10 1 21 17Q32 1 38 19M3 7h36M8 4v3m26-3v3M3 23q4 4 9 0t9 0 9 0 9 0M3 30q4 4 9 0t9 0 9 0 9 0"
+            />
+          </g>
+        </svg>
+        <span class="brand">SEU Lake</span><strong>九龙湖实验水域</strong>
+        <span class="right private">●　离线实景对照　 /　 M10</span>
+      </div>
+    </header>
+    <div class="limit">
+      <div class="row top">
+        <div>
+          <h1>西岸实景对照</h1>
+          <p>沿同一条岸线，核对草坡、桥孔与临湖建筑的位置。</p>
+        </div>
+        <span class="right notice">推测模型 · 未经实测</span>
+      </div>
+      <nav id="nav" aria-label="查看区域"></nav>
+      <main>
+        <section class="panel">
+          <div class="row bar">
+            <b id="view"></b>
+            <div id="times" class="row"></div>
+            <div class="right segment row">
+              <button id="photo">实拍</button><button id="base">原版</button
+              ><button id="only">只看 M10</button>
+            </div>
+          </div>
+          <div class="dark">
+            <div
+              id="stage"
+              tabindex="0"
+              role="slider"
+              aria-label="左右画面对比"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <img id="right" alt="右侧对照" draggable="false" /><img
+                id="left"
+                alt="左侧对照"
+                draggable="false"
+              />
+              <div id="divider"><span>‹ ›</span></div>
+              <svg id="points" aria-hidden="true"></svg>
+              <div class="pill" id="lt"></div>
+              <div class="pill" id="rt"></div>
+            </div>
+          </div>
+          <div class="bottom row">
+            <span>拖动分界线或按 ← →</span
+            ><input
+              id="range"
+              type="range"
+              value="51"
+              min="0"
+              max="100"
+              aria-label="左图所占比例"
+            /><output id="value" for="range"></output
+            ><button id="reset">居中</button>
+          </div>
+          <figcaption>
+            <b id="caption"></b>
+            <div class="mono" id="conditions"></div>
+          </figcaption>
+        </section>
+        <aside class="panel">
+          <div class="kicker" id="kicker"></div>
+          <h2 id="title"></h2>
+          <p id="detail"></p>
+          <div id="stats" class="metrics"></div>
+          <section id="landmarks" class="rule">
+            <div class="row">
+              <strong>逐点核对</strong
+              ><button class="right" id="all">显示全部</button>
+            </div>
+            <div class="legend">
+              ○ 实拍标记　＋ 模型投影<br />百分比为两点距离占画面宽度的比例。
+            </div>
+            <div id="list"></div>
+            <p id="selection" aria-live="polite"></p>
+          </section>
+          <dl id="camera" class="rule"></dl>
+        </aside>
+      </main>
+      <footer class="row">
+        现场素材仅限本机使用　 /　 地图 © OpenStreetMap contributors · ODbL
+        1.0　 /　 禁用于导航或测绘 <span class="mono" id="version"></span>
+      </footer>
+    </div>
+    <script type="application/json" id="data">
+      <!--DATA-->
+    </script>
+    <!--RUN-->
+  </body>
+</html>

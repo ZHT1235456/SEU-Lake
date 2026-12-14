@@ -1,0 +1,19 @@
+{
+  "browser": "158.0.4370.61",
+  "captureSeed": 20261214,
+  "command": "pnpm.cmd m14",
+  "runs": [
+    {
+      "report": "45df837ec248e67b84e0db0670921123f3aa82eddf406160106f98ad56579301",
+      "frameList": "e62d38c21fe196594d3de3489e970b798f3aa9a06b74654424229844849e9aee",
+      "images": 41,
+      "inputs": "12a837f2a03ce7d8967cae8987bf9e694817910779420c83ab64665bd1c2b70d"
+    },
+    {
+      "report": "45df837ec248e67b84e0db0670921123f3aa82eddf406160106f98ad56579301",
+      "frameList": "e62d38c21fe196594d3de3489e970b798f3aa9a06b74654424229844849e9aee",
+      "images": 41,
+      "inputs": "12a837f2a03ce7d8967cae8987bf9e694817910779420c83ab64665bd1c2b70d"
+    }
+  ]
+}

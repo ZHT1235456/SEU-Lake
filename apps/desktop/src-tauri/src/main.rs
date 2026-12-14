@@ -27,7 +27,14 @@ fn experiment() -> String {
         .find(|a| {
             matches!(
                 a.as_str(),
-                "--effects" | "--routes" | "--stress" | "--tour" | "--locked" | "--water"
+                "--effects"
+                    | "--routes"
+                    | "--stress"
+                    | "--tour"
+                    | "--locked"
+                    | "--water"
+                    | "--journey"
+                    | "--recall"
             )
         })
         .unwrap_or_default()

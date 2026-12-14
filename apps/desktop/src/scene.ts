@@ -1,18 +1,42 @@
 import atmosphere from "./sky.glsl?raw";
 import { land } from "./land";
+import { fieldwork } from "./fieldwork";
+import { district } from "./district";
+import { foreshore } from "./foreshore";
+import { westLayout } from "../../../packages/geo/west";
 import { ground } from "../../../packages/geo";
 import { paths } from "../../../packages/geo/paths";
 
 import { nature } from "./nature";
+import { lakeside } from "./lakeside";
 
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as T from "three";
 import { Water } from "three/addons/objects/Water.js";
 import type { Pack } from "./source";
+import type { Craft } from "./vessel";
 
-export async function makeWorld(pack: Pack) {
+export async function makeWorld(
+  pack: Pack,
+  reconstructed: boolean | "m11" = false,
+  craft?: Craft,
+  surfaces: Record<string, string> | null = null,
+) {
   const { map, config } = pack;
   const scene = new T.Scene();
+  const samples = surfaces ? new T.TextureLoader() : null;
+  const assets =
+    surfaces && samples
+      ? Promise.all(
+          Object.entries(surfaces).map(async ([key, url]) => {
+            const tex = await samples.loadAsync(url);
+            tex.colorSpace = T.SRGBColorSpace;
+            tex.anisotropy = 8;
+            tex.wrapS = tex.wrapT = T.RepeatWrapping;
+            return [key, tex] as const;
+          }),
+        )
+      : null;
   let seed = config.seed;
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -26,6 +50,11 @@ export async function makeWorld(pack: Pack) {
     new T.SphereGeometry(2400, 48, 28),
     new T.ShaderMaterial({
       side: T.BackSide,
+      defines: surfaces
+        ? { WEST_DAY: 1, FIELD_SKY: 1 }
+        : reconstructed === "m11"
+          ? { WEST_DAY: 1 }
+          : {},
       depthWrite: false,
       uniforms: {
         climate: { value: new T.Vector3(1, 0, 0) },
@@ -79,14 +108,25 @@ export async function makeWorld(pack: Pack) {
   scene.add(water);
 
   water.position.z = 200;
-  const g = ground(map, new Int32Array(pack.terrain));
+  const g = ground(
+    map,
+    new Int32Array(pack.terrain),
+    reconstructed
+      ? westLayout(map, reconstructed === "m11", !!assets)
+      : undefined,
+  );
+  water.position.y = g.site?.bank.waterLevel ?? 0;
   const roads = paths(g);
   const { surface, night, lamp } = land(scene, g, roads);
+  if (g.site) district(scene, g, roads);
   const loader = new GLTFLoader();
   const launch = new T.Group(),
     east = new T.Group();
   launch.visible = false;
+  east.visible = !g.site;
   scene.add(east, launch);
+  const fallback = new T.Group();
+  if (craft) launch.add(craft.active.root);
   const material = { ...config };
   async function apply(p: Pack) {
     const [a, b] = await Promise.all([
@@ -95,7 +135,7 @@ export async function makeWorld(pack: Pack) {
     ]);
     for (const [group, model] of [
       [east, a.scene],
-      [launch, b.scene],
+      [craft ? fallback : launch, b.scene],
     ]) {
       group.traverse((o) => {
         if (o instanceof T.Mesh) {
@@ -109,8 +149,28 @@ export async function makeWorld(pack: Pack) {
     Object.assign(material, p.config);
   }
   const details = apply(pack);
-  const trees = nature(scene, g, roads, surface);
+  const whole = !!assets || craft?.revision === "west-m13.1";
+  const trees = nature(scene, g, roads, surface, whole);
+  const finish =
+    reconstructed === "m11"
+      ? foreshore(scene, g, trees, water, surface)
+      : undefined;
+  const field = assets
+    ? fieldwork(
+        scene,
+        g,
+        roads,
+        surface,
+        trees.group,
+        Object.fromEntries(await assets),
+        trees.clock,
+        water,
+      )
+    : undefined;
   key.castShadow = true;
+  const banks = whole
+    ? lakeside(scene, trees.group, g, roads, trees.clock)
+    : undefined;
   key.target.position.set(-80, 0, 185);
   key.position.copy(key.target.position).addScaledVector(sun, 100);
   scene.add(key.target);
@@ -126,6 +186,10 @@ export async function makeWorld(pack: Pack) {
   key.shadow.normalBias = 0.05;
   key.shadow.bias = -0.0002;
   return {
+    banks,
+    field,
+    craft,
+    finish,
     scene,
     water,
     g,

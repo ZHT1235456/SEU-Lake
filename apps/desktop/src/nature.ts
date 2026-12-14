@@ -1,5 +1,7 @@
 import * as T from "three";
 import { batch } from "./land";
+import { shoreTrees } from "./shore-trees";
+import { crown } from "./lakeside";
 import { rng, grove, type Tree } from "../../../packages/geo/grove";
 import type { Ground } from "../../../packages/geo";
 import type { Paths } from "../../../packages/geo/paths";
@@ -86,14 +88,17 @@ export function nature(
   g: Ground,
   roads: Paths,
   surface: Parameters<typeof soil>[0],
+  whole = false,
 ) {
   soil(surface);
   const group = new T.Group();
   scene.add(group);
   const base = grove(g, roads),
     clock = { value: 0 };
+  const canopy = whole ? crown() : undefined;
   const mat = new T.MeshLambertMaterial({
-    map: foliage(),
+    map: canopy?.map ?? foliage(),
+    vertexColors: whole,
     alphaTest: 0.26,
     side: T.DoubleSide,
   });
@@ -108,28 +113,56 @@ export function nature(
   };
   const leaves = batch(
     group,
-    new T.PlaneGeometry(1, 1, 1, 1),
-    base.length * 3,
+    canopy?.leaves ?? new T.PlaneGeometry(1, 1, 1, 1),
+    base.length * (whole ? 1 : 3),
     mat,
   );
   const trunks = batch(
     group,
-    new T.CylinderGeometry(0.25, 0.5, 1, 5, 1, true),
+    canopy?.wood ?? new T.CylinderGeometry(0.25, 0.5, 1, 5, 1, true),
     base.length,
   );
   leaves.mesh.castShadow = true;
   trunks.mesh.castShadow = true;
   const palette = [0x78904b, 0x667c37, 0x9ba24e, 0x516939, 0x889a4f];
   let active: Tree[] = [];
+  const regular: Tree[] = [];
+  const shore = g.site
+    ? shoreTrees(group, g.site.bank.trees.length, whole)
+    : undefined;
   function redraw(trees: Tree[]) {
     active = trees;
+    regular.length = 0;
+    shore?.clear();
     leaves.mesh.count = trunks.mesh.count = 0;
-    for (const {
-      position: [x, z],
-      scale: h,
-      tone,
-    } of trees) {
+    for (const tree of trees) {
+      const {
+        position: [x, z],
+        scale: h,
+        tone,
+      } = tree;
       const y = g.height(x, z);
+      if (shore && tree.id.startsWith("west:shore:")) {
+        shore.add(tree, y);
+        continue;
+      }
+      regular.push(tree);
+      if (canopy) {
+        const spread =
+          h * (0.69 + 0.22 * Math.sin(x * 3.64 + z) + tone * 0.043);
+        trunks.put(x, y, z, spread, h, spread, 0x584536, x + z);
+        leaves.put(
+          x,
+          y + 0.599 * h,
+          z,
+          spread,
+          h * 0.86,
+          spread,
+          palette[tone],
+          x + z,
+        );
+        continue;
+      }
       trunks.put(x, y + 0.21 * h, z, h * 0.04, h * 0.48, h * 0.04, 0x574332);
       for (let k = 0; k < 3; k++)
         leaves.put(
@@ -143,6 +176,7 @@ export function nature(
           x + (k * Math.PI) / 3,
         );
     }
+    shore?.update();
     for (const { mesh } of [leaves, trunks]) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -160,6 +194,15 @@ export function nature(
       z = 164 + 47 * r(),
       d = g.distance(x, z);
     if (d < -0.05 || d > 13) continue;
+    if (g.site) {
+      const { along } = g.site.bank.coordinates(x, z);
+      if (
+        (Math.abs(along - 0.28 * d - 0.14 * Math.sin(3 * d)) < 0.48 && d < 9) ||
+        (d >= 9 && d < 11 && Math.abs(along) < 20) ||
+        (Math.abs(along) < 2.45 && d < 0.68)
+      )
+        continue;
+    }
     const y = g.height(x, z);
     if (d < 1.6 && stones.mesh.count < 900) {
       const s = 0.01 + 0.13 * r() ** 3;
@@ -222,6 +265,23 @@ export function nature(
   );
   group.add(meadow);
   return {
+    shore,
+    pick(ray: T.Raycaster) {
+      const extra = shore
+        ? [...shore.owners.keys()].filter((o) => o.visible)
+        : [];
+      const hit = ray.intersectObjects(
+        [trunks.mesh, leaves.mesh, ...extra],
+        false,
+      )[0];
+      if (hit?.instanceId === undefined) return undefined;
+      const { object, instanceId } = hit;
+      if (shore?.owners.has(object))
+        return shore.owners.get(object)![instanceId];
+      return regular[
+        Math.floor(instanceId / (object === leaves.mesh && !whole ? 3 : 1))
+      ];
+    },
     meadow,
     base,
     redraw,

@@ -1,0 +1,23 @@
+{
+  "browser": "158.0.4370.61",
+  "origin": "embedded",
+  "images": {
+    "workshop": "34140ed43b048aa33af17de9c14f6acc624643854cb471d1d3c8921842fdf8aa",
+    "blocked": "4cb2de70fc6b9ea00647d054b73b4b9475cdb07714a24682f7834eb5348ec8c7",
+    "bound": "f143bd17695ff0effa41cca76830ad22794a8ba6a368ff6aa7271a4de3d4c6ec",
+    "detached": "163480663efddfc2a9ae0bd0c0474099cea972fc1193e3171e10823be0e328c8",
+    "compact": "4bc4fd1ea0b63a7c2e1c7f044b737ad0f3284a3cb2452899080401737f5fcf65",
+    "onwater": "4f1d1f1fb9a7a09a8eb962885cc4fe00f1273253f7bda57e5c5532cae4549fad",
+    "wake": "ef4806119e00760561d02f81798e4feac7fffd3ef62ec018748890bfc7bcece2",
+    "aboard": "16ca9debfb4fe51a26d6f8e8e711b61d31fd51d7b087333ae51d43906602b0ac",
+    "default": "2ed4ae1815db26d29cc5843f9678282def8e21b2f0b24b74d99cba255218f03c"
+  },
+  "number": "17",
+  "angles": {
+    "BowHatch": 55,
+    "SternHatch": 0
+  },
+  "attachedY": 0.2392,
+  "detachedY": 0.2392,
+  "errors": []
+}

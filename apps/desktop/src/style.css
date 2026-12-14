@@ -377,6 +377,29 @@ dialog button {
 .clean header {
   justify-content: flex-end;
 }
+footer:has([data-camera="8"]) .switches {
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+footer:has([data-camera="8"]) .switches button {
+  padding-inline: clamp(10px, 1.03vw, 22px);
+  white-space: nowrap;
+}
+@media (max-width: 1410px) {
+  footer:has([data-camera="8"]) .help {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  footer:has([data-camera="8"]) {
+    align-items: start;
+    flex-direction: column-reverse;
+    gap: 5px;
+  }
+}
 .clean::after {
   display: none;
 }

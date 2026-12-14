@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "reference": {
+    "originWGS84": [118.81, 31.894],
+    "metres": ["east", "up", "south"],
+    "zero": "local water plane, no vertical datum",
+    "planChecks": 0,
+    "heightChecks": 0
+  },
+  "permanent": [
+    {
+      "date": "2022-05-03",
+      "type": "map_feature_revision",
+      "id": "332131128",
+      "source": "OpenStreetMap way/332131128",
+      "use": "ODbL 1.0, © OpenStreetMap contributors",
+      "accuracy": "unverified",
+      "scope": "main lake outline only"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "reconstruction_revision",
+      "id": "west-m10.1",
+      "base": "2026.12-m1",
+      "source": "tools/m10/ties.json",
+      "geometry": "packages/geo/west-fit.json",
+      "use": "local analysis only",
+      "scope": ["912640875", "1056927538", "west bank and two rock outlines"],
+      "accuracy": "candidate, no surveyed altitude, inferred geometry"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "reconstruction_revision",
+      "id": "west-m13.1",
+      "base": "west-m10.1",
+      "source": "apps/desktop/src/lakeside.ts",
+      "use": "internal trial",
+      "scope": "cosmetic vegetation, shore gravel and secondary rails",
+      "accuracy": "procedural extrapolation without field confirmation",
+      "structuralChange": false
+    }
+  ],
+  "transient": {
+    "calendar": "Asia/Shanghai",
+    "appearanceOnly": ["season", "weather", "waves", "sun position"],
+    "water": {
+      "relativeMetres": 0,
+      "surveyDate": null,
+      "observations": [],
+      "mode": "fixed reference, no measured water series"
+    }
+  }
+}

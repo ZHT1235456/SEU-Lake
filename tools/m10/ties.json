@@ -1,0 +1,137 @@
+{
+  "revision": "west-m10.1",
+  "reference": "video_20261214_082630.mp4",
+  "frame": [960, 540],
+  "fit": [
+    "abutment",
+    "pierFoot",
+    "glassFoot",
+    "glassHead",
+    "glassEnd",
+    "stairTop",
+    "podiumRight"
+  ],
+  "check": ["archCrown", "nextPier", "stairFoot", "wing", "roofStep"],
+  "views": [
+    {
+      "second": 5,
+      "prior": [76, -2, 0],
+      "points": {
+        "abutment": [211, 222],
+        "pierFoot": [123, 303],
+        "glassFoot": [426, 143],
+        "glassHead": [425, 28],
+        "glassEnd": [663, 142],
+        "stairTop": [370, 206],
+        "podiumRight": [700, 202],
+        "archCrown": [161, 229],
+        "stairFoot": [321, 228],
+        "wing": [852, 137],
+        "roofStep": [447, 8]
+      }
+    },
+    {
+      "second": 25,
+      "prior": [74, -2, 0],
+      "points": {
+        "abutment": [246, 227],
+        "pierFoot": [159, 310],
+        "glassFoot": [458, 143],
+        "glassHead": [455, 30],
+        "glassEnd": [696, 136],
+        "stairTop": [404, 207],
+        "podiumRight": [735, 198],
+        "archCrown": [200, 234],
+        "nextPier": [10, 345],
+        "stairFoot": [354, 229],
+        "wing": [889, 128],
+        "roofStep": [479, 9]
+      }
+    },
+    {
+      "second": 27,
+      "prior": [73, 0, 0],
+      "points": {
+        "abutment": [300, 282],
+        "pierFoot": [214, 364],
+        "glassFoot": [503, 205],
+        "glassHead": [502, 92],
+        "glassEnd": [743, 199],
+        "stairTop": [447, 266],
+        "podiumRight": [782, 263],
+        "archCrown": [249, 290],
+        "nextPier": [67, 399],
+        "stairFoot": [402, 288],
+        "wing": [938, 198],
+        "roofStep": [524, 56]
+      }
+    },
+    {
+      "second": 29,
+      "prior": [75, 5, 0],
+      "points": {
+        "abutment": [239, 386],
+        "pierFoot": [141, 468],
+        "glassFoot": [449, 309],
+        "glassHead": [450, 198],
+        "glassEnd": [688, 311],
+        "stairTop": [392, 370],
+        "podiumRight": [725, 373],
+        "archCrown": [187, 392],
+        "nextPier": [0, 502],
+        "stairFoot": [340, 393],
+        "wing": [869, 316],
+        "roofStep": [472, 164]
+      }
+    }
+  ],
+  "near": [
+    {
+      "second": 10,
+      "stoneLeft": [473, 466],
+      "stoneRight": [814, 417],
+      "shed": [295, 125]
+    },
+    {
+      "second": 12,
+      "stoneLeft": [410, 432],
+      "stoneRight": [749, 370],
+      "shed": [234, 76]
+    },
+    {
+      "second": 14,
+      "stoneLeft": [329, 420],
+      "stoneRight": [674, 367],
+      "shed": [151, 70]
+    }
+  ],
+  "rockCentresJ23": [
+    [155, 357],
+    [691, 374]
+  ],
+  "shoreZ": 174,
+  "structure": {
+    "waterLevel": 0,
+    "walkMargin": 0.4,
+    "zone": [-9, 9],
+    "knots": [-2, 0, 0.45, 1.4, 3, 6, 9, 12],
+    "sections": [
+      { "along": -9, "height": [-0.33, 0, 0.06, 0.22, 0.62, 1.68, 2.61, 2.83] },
+      { "along": 0, "height": [-0.28, 0, 0.04, 0.17, 0.54, 1.47, 2.56, 2.74] },
+      { "along": 9, "height": [-0.36, 0, 0.07, 0.25, 0.69, 1.8, 2.66, 2.88] }
+    ],
+    "treeInland": 0.95,
+    "halfPier": 0.83,
+    "springHeight": 0.12,
+    "crownDepth": 0.58,
+    "stepRun": 9,
+    "stairWidth": 3.7,
+    "stepCount": 32
+  },
+  "rockLayout": [
+    [-1.52, 0.09, 0.92, 0.59, 0.215],
+    [1.36, 0.02, 0.81, 0.58, 0.193]
+  ],
+  "wideW1": [766, 231],
+  "treeBearingsD27": [362, 693]
+}

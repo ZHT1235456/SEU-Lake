@@ -1,0 +1,68 @@
+<div class="fit-title">
+  <div><strong>实验艇装配</strong><span>模型预览 · 尺寸与开角待核实</span></div>
+  <button id="fit-close" aria-label="关闭装配">×</button>
+</div>
+<div class="fit-body">
+  <div class="fit-view">
+    <div class="fit-bar">
+      <button id="translate" aria-pressed="true">移动</button>
+      <button id="rotate" aria-pressed="false">旋转</button>
+      <button id="inspect">查看</button>
+      <button id="fit-home">复位视角</button>
+    </div>
+    <canvas id="fit-canvas" aria-label="旋转查看艇体或拖动三维轴"></canvas>
+    <div class="fit-hint">拖动空白处环视 · 滚轮缩放 · 点选设备</div>
+    <div id="fit-contacts" role="status"></div>
+  </div>
+  <div class="fit-form">
+    <div class="fit-row">
+      <label>安装位<select id="fit-device"></select></label>
+      <label
+        >艇号<input
+          id="fit-number"
+          maxlength="3"
+          inputmode="numeric"
+          pattern="[0-9]{1,3}"
+      /></label>
+    </div>
+    <div class="fit-row">
+      <label>设备<select id="fit-model"></select></label>
+      <label><input type="checkbox" id="fit-on" />装入</label>
+    </div>
+    <div class="fit-section">
+      艇体坐标 <small>右 X · 上 Y · 向艇尾 Z</small>
+    </div>
+    <div class="fit-values" id="fit-position"></div>
+    <div class="fit-values" id="fit-rotation"></div>
+    <div class="fit-section">安装面 <small id="fit-follow"></small></div>
+    <div class="fit-bar">
+      <select id="fit-base" aria-label="安装面"></select
+      ><button id="fit-snap">贴合并绑定</button
+      ><button id="fit-free">解绑</button>
+    </div>
+    <div id="fit-gap" role="status"></div>
+    <div class="fit-section">
+      舱盖 <small>按 1° 预检至 110° · 允许越过提示</small>
+    </div>
+    <label
+      >前盖<input id="fit-bow" type="range" min="0" max="110" step="1" /><output
+        id="fit-bow-value"
+      ></output
+    ></label>
+    <label
+      >后盖<input
+        id="fit-stern"
+        type="range"
+        min="0"
+        max="110"
+        step="1" /><output id="fit-stern-value"></output
+    ></label>
+  </div>
+</div>
+<div class="fit-footer">
+  <span id="fit-note" role="status"></span>
+  <button id="fit-reset">初始装配</button>
+  <input type="file" id="fit-file" accept=".json" hidden />
+  <button id="fit-import">导入</button><button id="fit-export">导出</button>
+  <button id="fit-save">保存到本机</button>
+</div>
