@@ -75,7 +75,7 @@
 \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
 \small
 \textbf{\color{seugreen}摘要：}面向无人水面艇（USV）算法验证与湖区态势可视化需求，本文设计并实现了一套基于东南大学九龙湖实拍视频的桌面端水面数字孪生系统（SEU Lake）。系统以 OpenStreetMap 岸线轮廓和环湖实拍视频为输入，在局部切平面米制坐标系下构建 168 分区无缝约束三角化地形，使三维视觉场景、步行路径、岸边障碍、船体碰撞包络与正交俯视地图严格共享同一地理基准；结合相机重投影拟合复原西岸草坡、三拱桥及临湖玻璃幕墙建筑。在仿真与渲染层面，集成简化 Fossen 三自由度差速水动力模型（60\,Hz RK4 积分）、五艇编队平滑变队上位机、抗闪烁建筑着色与 15\,Hz 采样 GPU 短弧扩散尾流场，并通过 Tauri~2 与 WebView2 封装为单文件离线桌面程序。实机测试表明，在 1920$\times$1080 分辨率下系统常规路线稳定 30\,FPS，五艇编队 60\,s 均值达 29.94\,FPS，为后续接入实艇遥测与参数辨识提供了高保真试验底座。\\[0.25em]
-\textbf{\color{seugreen}关键词：}数字孪生；实拍视频重建；无人艇编队；Fossen 水动力模型；短弧尾流；Three.js；Tauri~2
+\textbf{\color{seugreen}关键词：}数字孪生；实景三维重建；无人水面艇；编队控制；水动力仿真
 \end{minipage}}
 
 \vspace{0.3em}
