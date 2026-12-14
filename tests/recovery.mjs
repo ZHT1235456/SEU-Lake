@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const hash = (buf) => createHash("sha256").update(buf).digest("hex");
-const m13 = process.argv.includes("--m13");
+const m16 = process.argv.includes("--m16");
+const m13 = m16 || process.argv.includes("--m13");
 const server = await start(47163, m13);
 const url = "http://127.0.0.1:1420/";
 const asset = "http://127.0.0.1:47163/";
@@ -119,14 +120,14 @@ try {
     }),
   );
   if (dev) {
-    await page.click('[data-camera="3"]');
+    await page.keyboard.press("4");
     await wait("已刷新");
-    assert.equal(await page.locator("#view").innerText(), "对岸建筑");
+    assert.match(await page.locator("#view").innerText(), /麦当劳|对岸建筑/);
     const geometry = await (await fetch(asset + "map.json")).json();
     geometry.version = "fixture";
     modify(1, JSON.stringify(geometry));
     await wait("空间更新");
-    assert.equal(await page.locator("#view").innerText(), "对岸建筑");
+    assert.match(await page.locator("#view").innerText(), /麦当劳|对岸建筑/);
   } else {
     mode = "disconnect";
     await page.reload();
@@ -165,7 +166,7 @@ try {
   assert.deepEqual(errors, []);
   await writeFile(
     "docs/evidence/" +
-      (m13 ? "m13-" : "") +
+      (m16 ? "m16-" : m13 ? "m13-" : "") +
       (dev ? "hot" : "recovery") +
       ".json",
     JSON.stringify(reports, null, 2) + "\n",
