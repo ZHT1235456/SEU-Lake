@@ -2,12 +2,17 @@ import * as T from "three";
 import { type Ground, segment } from "../../../packages/geo";
 import {
   place,
+  slopes,
+  hedges,
+  bankLevel,
+  terraceTop,
   bearing,
   offsets,
   lateral,
 } from "../../../packages/geo/library";
 import type { Paths } from "../../../packages/geo/paths";
 import { batch } from "./land";
+import { rng } from "../../../packages/geo/grove";
 import { crown } from "./lakeside";
 import type { Stone } from "./masonry";
 
@@ -24,7 +29,7 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
   });
   const treeTop = batch(parent, canopy.leaves, 1110, leaves);
   const trunk = batch(parent, canopy.wood, 1110);
-  const shrub = batch(parent, canopy.leaves, 3100, leaves);
+  const shrub = batch(parent, canopy.leaves, 5400, leaves);
   // Vertically sparse leaflets leave the water and sky visible through
   // a willow curtain at walking height.
   const frond = document.createElement("canvas");
@@ -430,15 +435,140 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
         bush(x + 3 * r() - 1.5, z + r() * 4 - 2, 1.6 + 2.8 * r());
       if (j % 4 === 1) tree(x, z - 6, 4.95 + 2 * r());
     }
+  // 00:52, 03:36 and 04:08. A light trunk below uneven, spreading
+  // crowns. Seeded separately so edits never reshuffle the creek trees.
+  const leavesAt = rng(9031);
+  const hedgeColors = [0x899440, 0x627439, 0x647532, 0x566528, 0x909453];
+  function cluster(
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    color: number,
+  ) {
+    const [x, z] = place(u, v);
+    shrub.put(x, y, z, w, h, d, color, bearing + (leavesAt() - 0.5) * 0.7);
+  }
+  const limbs = batch(
+    parent,
+    new T.CylinderGeometry(0.26, 0.5, 1, 5, 1, true),
+    1000,
+  );
+  function avenue(u: number, v: number, h: number, y = terraceTop) {
+    const [x, z] = place(u, v);
+    const yaw = leavesAt() * Math.PI * 2,
+      w = h * (0.78 + leavesAt() * 0.28);
+    trunk.put(x, y, z, w, h, w, 0x453734, yaw);
+    const bark = w * 0.042;
+    pole(x, y + 0.71, z, bark, 1.43, bark, 0xf1f0e7);
+    // Clumps differ in spread, height and hue. Leave the branch forks visible.
+    const color = [0x6f8551, 0x596947, 0x819358, 0x586536, 0x576639][
+      Math.floor(leavesAt() * 5)
+    ];
+    treeTop.put(x, y + 0.744 * h, z, w * 0.94, h * 0.674, w * 0.91, color, yaw);
+    for (let j = 0; j < 5; j++) {
+      const a = yaw + j * 2.4,
+        rad = w * (0.21 + leavesAt() * 0.16);
+      cluster(
+        u + rad * Math.cos(a),
+        v + rad * Math.sin(a),
+        y + h * (0.58 + 0.21 * leavesAt()),
+        w * (0.47 + leavesAt() * 0.28),
+        h * (0.31 + leavesAt() * 0.24),
+        w * 0.54,
+        j % 3 ? color : 0x718253,
+      );
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = yaw + 2.4 * i,
+        d = w * (0.32 + 0.115 * leavesAt());
+      const size = 1.24 + leavesAt() * 1.57;
+      // Attach outlying sprays to the tree even when a gap opens below the
+      // main crown. The branch and spray use the same local end point.
+      const endU = u + d * Math.cos(a),
+        endV = v + d * Math.sin(a);
+      const [endX, endZ] = place(endU, endV);
+      const top = y + h * (0.56 + 0.25 * leavesAt()),
+        base = y + h * (0.35 + 0.036 * (i % 5));
+      limbs.put(
+        (x + endX) / 2,
+        (top + base) / 2,
+        (z + endZ) / 2,
+        0.011 * w,
+        Math.hypot(d, top - base),
+        0.011 * w,
+        0x483b36,
+        Math.atan2(endX - x, endZ - z),
+        Math.atan2(d, top - base),
+      );
+      cluster(endU, endV, top, size, 1.34 * size, size, color);
+    }
+    shadows.put(x, y + 0.027, z, w * 1.55, 1, w * 1.55, 0xffffff);
+    shadows.put(x, y + 0.028, z, 2.7, 1, 2.7, 0xffffff);
+  }
+  for (const side of [-1, 1]) {
+    for (const u of hedges) {
+      for (let i = 0; i < 13; i++) {
+        const x = side * u + 0.32 * (i - 6);
+        const c = () => hedgeColors[Math.floor(leavesAt() * 5)];
+        cluster(x, -0.24, 2.07, 0.49, 1.32, 0.51, c());
+        for (const v of [-0.48, -1.46, -2.43, -3.43])
+          cluster(x, v, 2.58 + leavesAt() * 0.05, 0.61, 0.32, 1.62, c());
+      }
+      const [x, z] = place(side * u, -2.56);
+      shadows.put(x, 1.283, z, 7.3, 1, 8.8, 0xffffff, bearing);
+    }
+    for (const [lo, hi] of slopes) {
+      for (let u = lo + 0.46; u < hi; u += 1.08) {
+        for (const v of [37.54, 42.66]) {
+          cluster(
+            side * u,
+            -v,
+            bankLevel(v)! + 0.18,
+            1.76,
+            0.46,
+            0.81,
+            hedgeColors[Math.floor(leavesAt() * 5)],
+          );
+        }
+      }
+      for (let u = lo + 1.9; u < hi; u += 3.08) {
+        const v = 67 + leavesAt() * 4;
+        cluster(
+          side * u,
+          -v,
+          bankLevel(v)! + 0.78,
+          5.84,
+          3.73 + leavesAt() * 2.7,
+          5.4,
+          0x415737,
+        );
+      }
+    }
+    // Planting islands behind the two long returns flank the open forecourt.
+    for (let j = 0; j < 12; j++) {
+      const u = side * (74 + j * 9.6),
+        v = -11.4;
+      const [x, z] = place(u, v);
+      box(x, 1.261, z, 6.85, 0.079, 3.45, 0xb9b6ad, bearing);
+      box(x, 1.289, z, 6.54, 0.101, 3.16, 0x627a3a, bearing);
+      avenue(
+        u + leavesAt() - 0.5,
+        v,
+        7.12 + leavesAt() * 2.58,
+        terraceTop + 0.08,
+      );
+    }
+  }
   // Lime-washed tree avenues, inner bank willows and distant screening.
   for (let i = 0; i < 41; i++) {
     const u = (i - 20) * 9.4;
     if (Math.abs(u) < 35) continue;
-    const [x, z] = place(u, -22);
-    tree(x, z, 6.7 + 4 * r(), false, 1.26);
+    avenue(u, -22, 7.5 + 4 * leavesAt());
     if (u > 145) continue;
-    const [X, Z] = place(u, -28.4);
-    tree(X, Z, 7.1 + 3 * r(), false, 1.26);
+    avenue(u + 3.2, -28.4, 7.3 + 4.5 * leavesAt());
     for (let j = 0; j < 6; j++) {
       const [a, b] = place(u + j * 0.86, -22.4);
       shrub.put(a, 1.58, b, 1.75, 0.88, 1.64, 0x56602e, bearing);
@@ -471,6 +601,12 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
     if (!g.building(x, z) && !pathNear(x, z)) tree(x, z, 8.7 + r() * 6);
   }
   for (let j = 0; j < 70; j++) tree(142 + j * 7.3, 809 + 10 * r(), 8 + 7 * r());
+  // Screening at the ends of the mown lawn. Keep both approaches open.
+  for (let i = 0; i < 32; i++) {
+    const [x, z] = place(-165 - 7 * leavesAt(), 16 + 4.85 * i);
+    if (g.distance(x, z) > 2 && !g.building(x, z) && !pathNear(x, z))
+      tree(x, z, 6.2 + 4.9 * leavesAt());
+  }
   // The two banded buildings are distant silhouettes seen across the lawn
   // (02:40). Their placement beyond the survey boundary is approximate.
   for (const side of [-1, 1]) {
@@ -482,12 +618,11 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
     }
     k.blocks(side * 198, 18, 270, 22, 36, 26, 0x637986);
   }
-  if (
-    treeTop.mesh.count > 1110 ||
-    shrub.mesh.count > 3100 ||
-    hanging.mesh.count > 4500
-  )
-    throw Error("林带容量不足");
+  for (const { mesh } of [trunk, limbs, treeTop, shrub, shadows, hanging])
+    if (mesh.count > mesh.instanceMatrix.count)
+      throw Error(
+        "林带容量不足 " + mesh.count + "/" + mesh.instanceMatrix.count,
+      );
   return (season: number) => {
     leaves.color.setHex([0xbfb29e, 0xd2efa9, 0xf1ffd4, 0xffb365][season]);
     leaves.alphaTest = [0.565, 0.35, 0.31, 0.45][season];

@@ -10,6 +10,11 @@ import {
   local,
   poolId,
   galleryTop,
+  shoreline,
+  terraceTop,
+  copingTop,
+  slopes,
+  profile,
   mottoBase,
 } from "../packages/geo/library.ts";
 import { wakeField, resolution, spacing } from "../packages/geo/wake.ts";
@@ -186,4 +191,91 @@ test("A hard differential turn retains a longer jet than a straight pass at the 
   assert.equal(at(36, 36), 0);
   assert.ok(at(36, 0) > 0);
   assert.ok(at(0, 36) > 0);
+});
+
+test("Both crescent arcs and all offset courses stay concentric and never double back", () => {
+  assert.equal(map.library.revision, "library-m20.2");
+  for (const [section, arc, sign] of [
+    [plan.stone, map.library.inner, -1],
+    [plan.walk, map.library.outer, 1],
+  ]) {
+    assert.ok(arc.maxOffset < 0.4);
+    assert.deepEqual(section.row(0), section.line);
+    const rows =
+      sign < 0
+        ? Array.from(
+            { length: shoreline.count + 1 },
+            (_, i) => i * shoreline.run,
+          )
+        : [
+            0,
+            shoreline.cap,
+            shoreline.stripe,
+            shoreline.drain,
+            shoreline.width,
+          ];
+    for (const offset of rows) {
+      const row = section.row(offset);
+      for (let j = 1; j < row.length; j++) {
+        const p = row[j],
+          a = row[j - 1];
+        assert.ok((local(...p)[0] - local(...a)[0]) * sign < 0);
+        if (j > row.length - (sign < 0 ? 3 : 2)) continue;
+        const d = Math.hypot(p[0] - arc.center[0], p[1] - arc.center[1]);
+        assert.ok(Math.abs(d - arc.radius - sign * offset) < 0.002);
+        if (j > 1) assert.ok(Math.hypot(p[0] - a[0], p[1] - a[1]) < 0.8);
+      }
+    }
+  }
+});
+test("Walking follows the seven stone courses, cap and path with no landing bumps", () => {
+  const point = (section, d, i) => section.row(d)[i];
+  const mid = Math.floor(plan.north.length / 2);
+  for (const i of [mid - 26, mid, mid + 26]) {
+    let last = point(plan.stone, 0.33, i);
+    assert.equal(roads.walk(...point(plan.stone, -0.1, i)), null);
+    for (let j = 1; j <= shoreline.count; j++) {
+      const p = point(plan.stone, shoreline.run * j - 0.082, i);
+      const height = (terraceTop * j) / shoreline.count;
+      assert.equal(roads.walk(...p), height);
+      assert.equal(roads.step(...last, roads.walk(...last), ...p), height);
+      assert.equal(roads.step(...p, height, ...last), roads.walk(...last));
+      last = p;
+    }
+  }
+  for (const i of [
+    2,
+    Math.floor(plan.south.length / 2),
+    plan.south.length - 3,
+  ]) {
+    assert.equal(
+      roads.walk(...point(plan.walk, 0.32, i)),
+      copingTop + shoreline.rise,
+    );
+    for (const d of [
+      shoreline.cap + 0.05,
+      shoreline.stripe,
+      shoreline.drain,
+      shoreline.width - 0.02,
+    ]) {
+      assert.equal(roads.walk(...point(plan.walk, d, i)), copingTop);
+    }
+  }
+  for (const { u, half } of plan.mouths) {
+    const a = place(u - half - 0.3, 8.05),
+      b = place(u + half + 0.3, 8.05);
+    assert.equal(roads.step(...a, copingTop, ...b), copingTop);
+    assert.equal(roads.deck(...place(u, 8.05)), 0);
+  }
+});
+test("Grass profiles reach the adjoining plaza on both sides of the entrance", () => {
+  for (const side of [-1, 1])
+    for (const [a, b] of [...slopes, [48.3, 53.7], [83.3, 88.7]]) {
+      const at = (v) => place((side * (a + b)) / 2, -v);
+      for (const [d, y] of profile.slice(b - a > 6 ? 0 : 1))
+        assert.ok(Math.abs(roads.walk(...at(d)) - y) < 1e-5);
+      const top = roads.step(...at(36), terraceTop, ...at(70));
+      assert.equal(top, 4.36);
+      assert.equal(roads.step(...at(70), top, ...at(36)), terraceTop);
+    }
 });

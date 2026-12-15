@@ -1,5 +1,5 @@
 """Library water layer. All radii are visual estimates, never surveyed widths."""
-from math import dist
+from math import atan2, ceil, cos, dist, sin, sqrt, tau
 from shapely import Polygon, LinearRing
 
 
@@ -21,6 +21,30 @@ def curve(points, step):
                 for w, x, y, z in zip(prev, a, b, after)
             ]))
     return out + [points[-1]]
+
+
+def fitted_arc(points):
+    """Fit x² + z² = 2ax + 2bz + c to the original map vertices, in metres."""
+    # Subtract the mean first to avoid large coordinates in the normal equations.
+    n = len(points)
+    x0, z0 = (sum(d)/n for d in zip(*points))
+    q = [(x-x0, z-z0) for x, z in points]
+    xx, xz, zz, xxr, zzr = (sum(col) for col in zip(*[
+        (x*x, x*z, z*z, x*(x*x+z*z), z*(x*x+z*z)) for x, z in q
+    ]))
+    den = 2*(xx*zz-xz*xz)
+    a, b = (zz*xxr-xz*zzr)/den, (xx*zzr-xz*xxr)/den
+    radius = sqrt((xx+zz)/n+a*a+b*b)
+    centre = [x0+a, z0+b]
+    angles = [atan2(z-centre[1], x-centre[0]) for x,z in points]
+    sweep = (angles[-1]-angles[0]+tau/2) % tau - tau/2
+    count = ceil(radius*abs(sweep)/0.74)
+    arc = []
+    for j in range(count+1):
+        angle = angles[0]+sweep*j/count
+        arc.append(rounded([centre[0]+radius*cos(angle), centre[1]+radius*sin(angle)]))
+    return arc, dict(center=rounded(centre), radius=round(radius,3),
+                     maxOffset=round(max(abs(dist(p,centre)-radius) for p in points),3))
 
 
 def library_district(ways, lake_id):
@@ -67,9 +91,11 @@ def library_district(ways, lake_id):
     # The December walk shows single smooth arcs between the long straight
     # walls. Subdivide only those arcs, leaving the six bridge axes unaltered.
     rim = ways["332132208"]["points"]
-    north = [rim[0], *curve(rim[1:8], 1.8), *rim[8:10]]
-    south = [rim[10], *curve(rim[11:22], 1.8), rim[22]]
+    apron, inner = fitted_arc(rim[1:8])
+    coping, outer = fitted_arc(rim[11:22])
+    north = [rim[0], *apron, *rim[8:10]]
+    south = [rim[10], *coping, rim[22]]
     assert Polygon(north+south).is_valid
     ways["332132208"]["points"] = north+south+[rim[0]]
-    return dict(revision="library-m20.1", northCount=len(north),
+    return dict(revision="library-m20.2", northCount=len(north), inner=inner, outer=outer,
                 channel=stream, ways=ids, estimated=True)

@@ -47,8 +47,8 @@ async function log(report: object) {
 async function run() {
   const experiment = desktop ? await invoke<string>("experiment") : "";
   const { config, origin, sync } = await source((pack) => {
-    if (pack.map.library?.revision !== "library-m20.1")
-      throw Error("地形包缺少图书馆水系");
+    if (pack.map.library?.revision !== "library-m20.2")
+      throw Error("地形包与月牙湾岸线版本不匹配");
     if (!embeddedBoat) return;
     try {
       westLayout(pack.map, true, !!surfaces);
@@ -271,6 +271,9 @@ async function run() {
     const next = [
       "运行信息　/　" + (meta.reconstruction ?? "V0.1"),
       ...(craft ? ["艇模 · " + craft.detail] : []),
+      ...(nav.mode === 1 && !station.active
+        ? ["飞行高度 " + camera.position.y.toFixed(2) + " m · 相对水面"]
+        : []),
       ...(b.exists && model === "hydro"
         ? [
             "三自由度 · 待标定",

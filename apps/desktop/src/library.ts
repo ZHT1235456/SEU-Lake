@@ -7,12 +7,13 @@ import {
   place,
   local,
   lateral,
-  offsets,
+  slopes,
+  bankLevel,
   terraceTop,
-  copingTop,
 } from "../../../packages/geo/library";
 import { batch } from "./land";
 import { structure, type Stone } from "./masonry";
+import { crescent } from "./crescent";
 import { inscription } from "./inscription";
 import { riparian } from "./creek";
 
@@ -21,7 +22,6 @@ const porcelain = 0xd2cfc5,
   stone = 0xb9b5ae,
   granite = 0x99948b,
   lintel = 0x646262;
-const evergreen = [0x4a5931, 0x39492c, 0x394330, 0x52623a, 0x525834];
 
 // The frontal bay spacing, paired piers, side towers and entrance canopy
 // follow 04:04–04:12. Room layouts and the rear elevation are not surveyed.
@@ -335,95 +335,13 @@ function bicycles(parent: T.Group, { r, pole, round }: Stone) {
   }
 }
 function plaza(k: Stone, plan: Plan) {
-  const { blocks: B, flower, slab, quad, r } = k;
+  const { blocks: B } = k;
   // Upper plaza ends at the north end of the curved apron. The south walk
   // is narrow with a raised coping. No proxy road spans the water.
-  const { north, south } = plan;
-  B(0, 0.83, -13.54, 388.6, 0.86, 20.88, 0xb8b4a9);
+  B(0, 0.83, -14.04, 388.6, 0.86, 19.88, 0xb8b4a9);
   B(-24.65, 0.83, -30.5, 339.3, 0.86, 13.04, 0xb8b4a9);
   for (const v of [-6.23, -14, -21, -34.36])
     B(v < -24 ? -24.5 : 0, 1.268, v, v < -24 ? 339 : 388, 0.013, 0.28, granite);
-  for (const [line, inside] of [
-    [north, true],
-    [south, false],
-  ] as const) {
-    const edge = offsets(line);
-    for (let i = 1; i < line.length; i++) {
-      const a = (d: number) => lateral(line, edge, i - 1, -d),
-        b = (d: number) => lateral(line, edge, i, -d);
-      if (inside) {
-        // Plan is clockwise in X,Z. Positive offsets on both shores
-        // run toward land when the strip follows the reversed normal.
-        for (let j = 0; j < 7; j++) {
-          const y = (terraceTop * (j + 1)) / 7,
-            d = 0.44 * j,
-            end = d + 0.44;
-          slab(
-            a(d),
-            b(d),
-            b(end),
-            a(end),
-            y,
-            -0.16,
-            j % 2 ? 0xbdbab2 : 0xb2ada5,
-            j === 0 ? 0x524e45 : 0x80796f,
-          );
-          quad(
-            [...a(d), y - 0.04],
-            [...b(d), y - 0.04],
-            [...b(d), y - 0.055],
-            [...a(d), y - 0.055],
-            0x545247,
-          );
-        }
-        const p = a(3.08),
-          q = b(3.08);
-        const u = local(...(p as [number, number]))[0],
-          v = local(...(q as [number, number]))[0];
-        slab(
-          p,
-          q,
-          place(v, -3.1),
-          place(u, -3.1),
-          terraceTop - 0.002,
-          -0.02,
-          0xb8b4a9,
-          granite,
-        );
-      } else {
-        slab(
-          a(0),
-          b(0),
-          b(0.46),
-          a(0.46),
-          copingTop + 0.135,
-          -0.07,
-          0xc0bdb4,
-          0x685f52,
-        );
-        slab(
-          a(0.46),
-          b(0.46),
-          b(3.86),
-          a(3.86),
-          copingTop,
-          0.21,
-          0xc8c4bc,
-          0x877f76,
-        );
-        slab(
-          a(3.39),
-          b(3.39),
-          b(3.54),
-          a(3.54),
-          copingTop + 0.008,
-          0.55,
-          0xaaa597,
-          granite,
-        );
-      }
-    }
-  }
   for (const t of plan.stairs) {
     B(t.u, t.y * 0.5, t.v, t.w, t.y, t.d, 0x9d9991);
     B(t.u, t.y - 0.043, t.v + t.d / 2, t.w, 0.081, 0.037, 0xbcb8ab);
@@ -450,17 +368,8 @@ function plaza(k: Stone, plan: Plan) {
         B(side * u + a, 0.94, 0.103, 0.287, 0.207, 0.032, 0xb7b39f);
         B(side * u + a, 1.12, 0.116, 0.439, 0.042, 0.137, granite);
       }
-      B(side * u, 2.04, -1.92, 4.23, 1.1, 3.45, 0x39432a);
-      for (let n = 0; n < 115; n++)
-        flower(
-          side * u + (r() - 0.5) * 4.23,
-          1.81 + r() * 0.67,
-          -0.28 - r() * 3.41,
-          0.24,
-          0.169,
-          0.24,
-          evergreen[n % 5],
-        );
+      // Low stone reveals and clipped hedges, fine leaves in riparian().
+      B(side * u, 2.04, -2.05, 4.14, 1.08, 3.66, 0x39462b);
     }
     for (const u of [32, 68, 104, 140, 180]) {
       B(side * u, 1.48, -7.44, 16.13, 0.45, 1.46, 0x53642e);
@@ -471,11 +380,30 @@ function plaza(k: Stone, plan: Plan) {
         B(side * u, 1.72 + 0.4 * i, -16, 0.54, 0.069, 0.54, 0xc6b38f);
       k.round(x, 6.73, z, 0.44, 0.46, 0.44, 0xe6e2d8);
     }
-    for (let j = 0; j < 38; j++) {
-      const u = side * (18 + j * 2.45);
-      flower(u, 3.73 + r(), -76 + r() * 4, 2.82, 2.73, 2.69, evergreen[j % 5]);
-      if (Math.abs(Math.abs(u) - 51) > 4 && Math.abs(Math.abs(u) - 86) > 4)
-        flower(u, 2.3, -48, 2.1, 1.1, 2.1, 0x5f692c);
+    // Narrow slots between inclined grass panels with small garden lights.
+    for (const [lo, hi] of slopes) {
+      const n = Math.round((hi - lo) / 4.8);
+      for (let i = 1; i < n; i++) {
+        const u = side * (lo + ((hi - lo) * i) / n);
+        const [x, z] = place(u, -39.5);
+        const y = bankLevel(39.5)!;
+        k.box(x, y, z, 0.34, 0.081, 5.24, 0x2f3522, bearing, 0.281);
+        k.pole(x, y + 0.29, z, 0.11, 0.64, 0.11, 0x363637);
+        B(u, y + 0.57, -39.5, 0.223, 0.21, 0.225, 0xe5debf);
+        B(u, y + 0.72, -39.5, 0.28, 0.082, 0.29, 0x4d4d45);
+      }
+      for (const v of [-37.54, -42.66]) {
+        const h = bankLevel(-v)!;
+        B(
+          (side * (lo + hi)) / 2,
+          h + 0.11,
+          v,
+          hi - lo - 0.22,
+          0.35,
+          0.52,
+          0x39462a,
+        );
+      }
     }
   }
 }
@@ -597,7 +525,7 @@ function crossing(k: Stone, plan: Plan) {
           const l = (d - 0.102) * side;
           beam(
             sample(0, l),
-            sample(1, l),
+            sample(type === "slab" ? 1 - 0.3 / length : 1, l),
             h + 0.074,
             0.204,
             0.174,
@@ -647,6 +575,7 @@ export function campusWaters(
     south = structure(core, night, 3412, 5600);
   hall(south);
   plaza(south, plan);
+  crescent(core, plan);
   inscription(core, south);
   bicycles(core, south);
   south.finish();

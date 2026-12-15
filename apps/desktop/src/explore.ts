@@ -43,6 +43,12 @@ export function explore(
   const keys = new Set<string>();
   const axis = (a: string, c: string) =>
     Number(keys.has(a)) - Number(keys.has(c));
+  // Alias keys never multiply the climb rate.
+  const lift = () =>
+    Number(keys.has("Space") || keys.has("KeyE")) -
+    Number(
+      keys.has("ControlLeft") || keys.has("ControlRight") || keys.has("KeyQ"),
+    );
   const presets = [
     { name: "西岸远眺", p: [-86, 3.25, 185], pitch: -0.135 },
     { name: "贴水观澜", p: [-45, 0.8, 185], pitch: 0.035 },
@@ -114,13 +120,13 @@ export function explore(
     ? [
         {
           name: "图书馆 · 月牙湾",
-          p: forecourt(0.15, 4.02, 38.6),
+          p: forecourt(0.15, 3.65, 37.1),
           to: forecourt(0, 6.32, -45),
           fov: 47,
         },
         {
           name: "石阶 · 长池",
-          p: forecourt(135, 2.23, 7.87),
+          p: forecourt(135, 2.23, 8.13),
           to: forecourt(103, 1.18, 1.3),
           fov: 54,
         },
@@ -462,7 +468,11 @@ export function explore(
     if (document.body.classList.contains("monitoring")) return;
     if (
       e.target instanceof HTMLInputElement ||
-      e.target instanceof HTMLSelectElement
+      e.target instanceof HTMLSelectElement ||
+      e.target instanceof HTMLTextAreaElement ||
+      (e.target instanceof HTMLElement && e.target.isContentEditable) ||
+      e.isComposing ||
+      document.querySelector("dialog[open]")
     )
       return;
     if (e.code === "Escape") {
@@ -470,7 +480,13 @@ export function explore(
       el("info").hidden = true;
       return;
     }
-    if (e.repeat) return;
+    if (mode === 1) {
+      // A click on 飞行 can leave that button focused. Space must not
+      // click it again on keyup or trigger a new camera transition.
+      if (e.code === "Space" && !e.altKey && !e.metaKey) e.preventDefault();
+      if (e.ctrlKey && /^Key[WASDEQ]$/.test(e.code)) e.preventDefault();
+    }
+    if (e.repeat || e.altKey || e.metaKey) return;
     keys.add(e.code);
     if (e.code === "KeyR") select(selected);
     if (
@@ -539,8 +555,12 @@ export function explore(
           mode === 2
             ? span / (2 * Math.tan(T.MathUtils.degToRad(fov / 2)))
             : clamp(
-                pos.y + ds * axis("KeyE", "KeyQ"),
-                g.height(pos.x, pos.z) + 0.45,
+                pos.y + ds * lift(),
+                Math.max(
+                  g.height(pos.x, pos.z),
+                  roads.library?.footway(pos.x, pos.z) ?? 0,
+                  roads.deck(pos.x, pos.z),
+                ) + 0.45,
                 1150,
               );
       }

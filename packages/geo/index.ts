@@ -2,8 +2,15 @@ import { refineBank, type WestLayout } from "./west.ts";
 import { plazas, poolId } from "./library.ts";
 export type Point = number[];
 export type Shape = { id: string; points: Point[] };
+export type PoolArc = { center: Point; radius: number; maxOffset: number };
 export type MapData = {
-  library?: { revision: string; northCount: number; channel: Point[] };
+  library?: {
+    revision: string;
+    northCount: number;
+    channel: Point[];
+    inner: PoolArc;
+    outer: PoolArc;
+  };
   origin: number[];
   scale: number[];
   west: Point;

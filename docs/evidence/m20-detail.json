@@ -46,11 +46,11 @@
         90
       ],
       "rendered": [
-        677,
-        703,
-        89
+        676,
+        702,
+        91
       ],
-      "errorPx": 1
+      "errorPx": 2
     },
     {
       "glyph": "名",
@@ -61,10 +61,10 @@
       ],
       "rendered": [
         712,
-        741,
-        88
+        740,
+        89
       ],
-      "errorPx": 1
+      "errorPx": 0
     },
     {
       "glyph": "世",
@@ -75,8 +75,8 @@
       ],
       "rendered": [
         750,
-        782,
-        89
+        781,
+        90
       ],
       "errorPx": 2
     },
@@ -89,10 +89,10 @@
       ],
       "rendered": [
         883,
-        923,
-        82
+        922,
+        84
       ],
-      "errorPx": 0
+      "errorPx": 2
     },
     {
       "glyph": "人",
@@ -104,7 +104,7 @@
       "rendered": [
         942,
         986,
-        85
+        86
       ],
       "errorPx": 1
     },
@@ -118,7 +118,7 @@
       "rendered": [
         997,
         1041,
-        71
+        73
       ],
       "errorPx": 1
     },
@@ -131,10 +131,10 @@
       ],
       "rendered": [
         1060,
-        1107,
-        69
+        1106,
+        71
       ],
-      "errorPx": 2
+      "errorPx": 1
     },
     {
       "glyph": "国",
@@ -146,12 +146,12 @@
       "rendered": [
         1130,
         1172,
-        61
+        64
       ],
       "errorPx": 2
     }
   ],
-  "blue": 45348,
+  "blue": 46647,
   "stiles": [
     [
       475.5,
@@ -185,44 +185,44 @@
     {
       "key": "inscription-reference",
       "gl": 0,
-      "draws": 272,
-      "triangles": 5006544
+      "draws": 274,
+      "triangles": 5108382
     },
     {
       "key": "inscription",
       "gl": 0,
-      "draws": 92,
-      "triangles": 2710424
+      "draws": 94,
+      "triangles": 2812262
     },
     {
       "key": "inscription-side",
       "gl": 0,
-      "draws": 62,
-      "triangles": 2029422
+      "draws": 64,
+      "triangles": 2131260
     },
     {
       "key": "bicycles",
       "gl": 0,
-      "draws": 63,
-      "triangles": 2053968
+      "draws": 65,
+      "triangles": 2155806
     },
     {
       "key": "entrance",
       "gl": 0,
-      "draws": 135,
-      "triangles": 3883444
+      "draws": 137,
+      "triangles": 4102790
     },
     {
       "key": "entrance-side",
       "gl": 0,
       "draws": 101,
-      "triangles": 3563024
+      "triangles": 3566914
     },
     {
       "key": "entrance-night",
       "gl": 0,
-      "draws": 138,
-      "triangles": 3980570
+      "draws": 140,
+      "triangles": 4111892
     }
   ]
 }

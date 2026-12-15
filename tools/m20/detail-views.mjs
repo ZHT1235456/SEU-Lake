@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
-import { bearing, place, mottoBase } from "../../packages/geo/library.ts";
+import { details as crescent } from "./crescent-views.mjs";
+import { place, mottoBase } from "../../packages/geo/library.ts";
 import fit from "../../packages/geo/terrace-fit.json" with { type: "json" };
 import deck from "../../packages/geo/deck-fit.json" with { type: "json" };
 
@@ -24,13 +25,9 @@ const south = end - 2.8,
   join = (start + 3.6 + south) / 2 - 1.8;
 const door = [pier, lower + 1.56, join + (south - join) * 0.325];
 export const details = [
-  // Pose fitted to the plinth and medallion in the 03:04.54 video frame.
   {
+    ...crescent.find((view) => view.key === "red"),
     key: "inscription-reference",
-    eye: xyz(22, 2.218, 38.404),
-    angles: [-47.051 - (bearing * 180) / Math.PI, -10.822, -2.713],
-    vfov: 31.681,
-    date: "2026-12-15",
   },
   look("inscription", xyz(0, 2.66, 28), xyz(0, 2.66, mottoBase.v), 37),
   look(

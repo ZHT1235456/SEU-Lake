@@ -1,0 +1,83 @@
+{
+  "revision": "library-m20.2",
+  "note": "1280 × 720. Signed model distances in metres where rays reach the rim plane. Negative is water. Fit frames, no survey accuracy implied.",
+  "poses": [
+    {
+      "seconds": 172,
+      "key": "east",
+      "nearBankVisible": true,
+      "leftMetres": 0.342,
+      "centreMetres": -0.664,
+      "rightMetres": -1.543,
+      "maxMetres": 0.342
+    },
+    {
+      "seconds": 177,
+      "key": "approach",
+      "nearBankVisible": true,
+      "leftMetres": 0.753,
+      "centreMetres": -0.239,
+      "rightMetres": -1.121,
+      "maxMetres": 0.753
+    },
+    {
+      "seconds": 181,
+      "key": "mid",
+      "nearBankVisible": false,
+      "leftMetres": -0.235,
+      "centreMetres": -0.924,
+      "rightMetres": -1.525,
+      "maxMetres": -0.235
+    },
+    {
+      "seconds": 184.54,
+      "key": "red",
+      "nearBankVisible": false,
+      "leftMetres": -0.097,
+      "centreMetres": -0.765,
+      "rightMetres": -1.322,
+      "maxMetres": -0.097
+    },
+    {
+      "seconds": 187.33,
+      "key": "walk",
+      "nearBankVisible": false,
+      "leftMetres": -0.081,
+      "centreMetres": -0.994,
+      "rightMetres": -1.746,
+      "maxMetres": -0.081
+    }
+  ],
+  "paving198s": [
+    {
+      "name": "water",
+      "d": 0,
+      "samples": 5,
+      "maxAbs": 0.031
+    },
+    {
+      "name": "cap",
+      "d": 0.69,
+      "samples": 6,
+      "maxAbs": 0.034
+    },
+    {
+      "name": "inlay",
+      "d": 1.95,
+      "samples": 4,
+      "maxAbs": 0.017
+    },
+    {
+      "name": "drain",
+      "d": 3,
+      "samples": 4,
+      "maxAbs": 0.053
+    },
+    {
+      "name": "grass",
+      "d": 3.88,
+      "samples": 5,
+      "maxAbs": 0.15
+    }
+  ]
+}

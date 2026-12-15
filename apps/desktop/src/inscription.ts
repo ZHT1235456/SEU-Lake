@@ -102,13 +102,14 @@ function plaque(radius: number) {
 }
 
 export function inscription(parent: T.Group, { blocks }: Stone) {
-  const { v, width, depth, height } = mottoBase;
+  const { v, width, depth, height, scale } = mottoBase;
   const top = terraceTop + height;
   const sign = new T.Group();
   const [x, z] = place(0, v);
   sign.name = "以科学名世　以人才报国";
   sign.position.set(x, top, z);
   sign.rotation.y = bearing;
+  sign.scale.setScalar(scale);
   parent.add(sign);
 
   // The sign uses centimetres in its own front plane. Reflecting both Y
@@ -120,8 +121,8 @@ export function inscription(parent: T.Group, { blocks }: Stone) {
     depth: 10,
     bevelEnabled: false,
   });
-  geometry.scale(0.01, -0.01, -0.01).translate(-width / 2, 2, 0.05);
-  // Dark returns and a lighter top edge keep the 10 cm depth legible
+  geometry.scale(0.01, -0.01, -0.01).translate(-width / (2 * scale), 2, 0.05);
+  // Dark returns and a lighter top edge keep the scaled relief legible
   // even in the diffuse overcast preset. All ten letters share one draw.
   const normals = geometry.attributes.normal;
   const paint = new T.Color(),
@@ -147,10 +148,10 @@ export function inscription(parent: T.Group, { blocks }: Stone) {
   badge.position.y = 0.79;
   sign.add(badge);
   const plinth = new T.Mesh(
-    new T.BoxGeometry(width, height, depth),
+    new T.BoxGeometry(width / scale, height / scale, depth / scale),
     new T.MeshLambertMaterial({ color: 0xc22435 }),
   );
-  plinth.position.y = -height / 2;
+  plinth.position.y = -height / (2 * scale);
   sign.add(plinth);
 
   // Thin ties on the reverse hold the separated dots in 科、学、国.
@@ -161,11 +162,11 @@ export function inscription(parent: T.Group, { blocks }: Stone) {
     [1879, 144, 156],
   ]) {
     blocks(
-      u / 100 - width / 2,
-      top + 2 - (y0 + y1) / 200,
-      v - 0.054,
+      (u / 100) * scale - width / 2,
+      top + (2 - (y0 + y1) / 200) * scale,
+      v - 0.054 * scale,
       0.017,
-      (y1 - y0) / 100,
+      ((y1 - y0) / 100) * scale,
       0.025,
       0x8c1929,
     );
@@ -189,9 +190,9 @@ export function inscription(parent: T.Group, { blocks }: Stone) {
       }
     }
     if (!bottom) throw Error("题字支脚未接触字面 " + u);
-    const h = (202 - bottom) / 100;
+    const h = ((202 - bottom) / 100) * scale;
     blocks(
-      u / 100 - width / 2,
+      (u / 100) * scale - width / 2,
       top + h / 2,
       v - 0.022,
       0.022,

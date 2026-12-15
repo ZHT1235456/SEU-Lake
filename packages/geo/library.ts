@@ -1,3 +1,4 @@
+import { courses, ordinate } from "./crescent.ts";
 import { segment, type Ground, type Point } from "./index.ts";
 
 // Plan coordinates follow the long straight north bank of 月牙湾. The
@@ -17,8 +18,24 @@ export const libraryId = "300030310",
   poolId = "332132208",
   walkId = "630436309";
 // Local footprint in metres. Use the same plinth for walking and rendering.
-export const mottoBase = { v: 10.36, width: 19.38, depth: 0.64, height: 0.39 };
-export const hedges = [22, 42, 59, 77, 95, 112, 131, 151, 172];
+const signScale = 0.836;
+export const mottoBase = {
+  v: 10.748,
+  scale: signScale,
+  width: 19.38 * signScale,
+  depth: 0.64 * signScale,
+  height: 0.39 * signScale,
+};
+export const shoreline = {
+  count: 7,
+  run: 0.44,
+  cap: 0.69,
+  rise: 0.135,
+  stripe: 1.95,
+  drain: 3.0,
+  width: 3.88,
+};
+export const hedges = [30, 42, 59, 77, 95, 112, 131, 151, 172];
 export const terraceTop = 1.26,
   copingTop = 0.59,
   galleryTop = 5.68;
@@ -36,7 +53,10 @@ export function plazas(x: number, z: number, d: number, base: number) {
   const north =
     v <= (Math.abs(u) > 35 ? 3 : 18) &&
     v < 0.5 * (22 + Math.sqrt(Math.max(0, 28 * 28 - u * u)));
-  const land = north && v < 17 ? terraceTop - 0.125 : 0.44;
+  const land =
+    north && v < 17
+      ? terraceTop - 0.125
+      : 0.44 + 0.118 * clamp((v + 1) / 6) * clamp((65 - v) / 20);
   const rise = clamp((-v - 45) / 27) * clamp((140 - Math.abs(u)) / 20);
   const top =
     Math.min(land, (north ? 0.33 : 0.28) * d) + rise * 1.12 * clamp(d / 13);
@@ -121,12 +141,48 @@ export function foreSteps() {
   for (const u of [-86, 86, -51, 51]) series(u, 5.4, -37, 0.52, 9, 1.26, 2.61);
   return list;
 }
+// Grass banks either side of the three flights seen at 03:36 and 04:08.
+// Breaks in the profile double as mesh rows and walking interpolation knots.
+export const slopes = [
+  [15.5, 48.3],
+  [53.7, 83.3],
+  [88.7, 121],
+];
+export const profile = [
+  [37, terraceTop],
+  [41.68, 2.61],
+  [42.72, 2.91],
+  [54, 2.91],
+  [64, 4.36],
+  [75, 4.36],
+  [88, 2.255],
+];
+export function bankLevel(distance: number) {
+  for (let j = 1; j < profile.length; j++) {
+    const [a, y] = profile[j - 1],
+      [b, h] = profile[j];
+    // World to local rotation can move a boundary point by a few ulps.
+    if (distance >= a - 1e-6 && distance <= b + 1e-6)
+      return y + (h - y) * clamp((distance - a) / (b - a));
+  }
+  return undefined;
+}
 // Estimate the plane and supports once for both walking and rendering.
 export function libraryPlan(g: Ground) {
   const meta = g.map.library!;
   const pool = g.map.water.find((w) => w.id === poolId)!.points;
   const north = pool.slice(0, meta.northCount);
   const south = pool.slice(meta.northCount);
+  const stone = courses(north, meta.inner, true);
+  const walk = courses(south, meta.outer, false);
+  const edges = Array.from({ length: shoreline.count }, (_, j) =>
+    ordinate(stone.row(shoreline.run * (j + 1)), local),
+  );
+  const topEdge = ordinate(north, local),
+    bottomEdge = ordinate(south, local);
+  const cap = ordinate(walk.row(shoreline.cap), local),
+    grass = ordinate(walk.row(shoreline.width), local);
+  const mouths: { u: number; half: number }[] = [];
   const stairs = foreSteps();
   const spans: Span[] = [],
     piers: Point[] = [],
@@ -172,7 +228,8 @@ export function libraryPlan(g: Ground) {
     // the deck and the obstruction blocking the lower-clearance culverts.
     if (type === "slab") {
       const u = local(x, z)[0];
-      points.splice(0, 2, place(u, -0.93), place(u, 9.25));
+      mouths.push({ u, half: width / 2 });
+      points.splice(0, 2, place(u, -1.3), place(u, bottomEdge(u) + 0.3));
     } else {
       for (const k of [0, points.length - 1]) {
         const a = points[k],
@@ -249,30 +306,32 @@ export function libraryPlan(g: Ground) {
     const [u, v] = local(x, z);
     if (Math.abs(u) > 194.95 || v > 43 || v < -100) return undefined;
     if (u > 145 && v < -23.98) return undefined;
-    if (v < -36.99) {
+    if (v < -37) {
       for (const t of stairs)
         if (
           Math.abs(u - t.u) <= t.w / 2 &&
           Math.abs(v - t.v) <= t.d / 2 + 0.0001
         )
           return t.y;
+      // Past the side flights the landings join the profile of the banks.
+      if (Math.abs(u) >= slopes[0][0] && Math.abs(u) <= slopes.at(-1)![1])
+        return bankLevel(-v);
       return undefined;
     }
-    if (v < -3.1 && Math.abs(u) < 193.95) return terraceTop;
-    if (v < -3.15 || v > 41) return undefined;
-    const nearest = (line: Point[]) => {
-      let best = Infinity;
-      for (let i = 1; i < line.length; i++)
-        best = Math.min(best, segment(x, z, line[i - 1], line[i]).d);
-      return best;
-    };
-    const d = nearest(north);
-    if (d < 3.1)
+    if (v < -4.1 && Math.abs(u) < 193.95) return terraceTop;
+    if (v < -4.15 || v > 41) return undefined;
+    if (v <= topEdge(u)) {
+      for (let j = 0; j < edges.length; j++)
+        if (v >= edges[j](u)) return (terraceTop * (j + 1)) / shoreline.count;
+      return terraceTop;
+    }
+    if (v >= bottomEdge(u) && v <= grass(u))
       return (
-        (Math.min(7, Math.ceil(Math.max(0.01, d) / 0.44)) * terraceTop) / 7
+        copingTop +
+        (v < cap(u) && !mouths.some((m) => Math.abs(u - m.u) < m.half)
+          ? shoreline.rise
+          : 0)
       );
-    if (nearest(south) < 3.74) return copingTop;
-    if (Math.abs(u) < 28 && v < 16) return terraceTop;
     return undefined;
   };
   const blocked = (x: number, z: number) => {
@@ -303,6 +362,9 @@ export function libraryPlan(g: Ground) {
     managed,
     north,
     south,
+    stone,
+    walk,
+    mouths,
     footway,
     ridge,
     blocked,

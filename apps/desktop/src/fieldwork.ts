@@ -822,6 +822,15 @@ export function fieldwork(
      ground*=.58+min(.96,patchB.g*3.1);
      vec3 margin=mix(ground,lawn,smoothstep(.29,2.32,toBank+shade*.47));
      diffuseColor.rgb=mix(diffuseColor.rgb,margin,.92*smoothstep(-.21,.46,toBank));
+     // The grass south of the pool is closely mown (03:18). Preserve
+     // the field's fine grain, without the rough grass of the launch bank.
+     vec2 court=mat2(.99814,.06099,-.06099,.99814)*(p-vec2(392.1,607.95));
+     float cut=smoothstep(5.,9.,court.y)*(1.-smoothstep(163.,198.,court.y))*
+       (1.-smoothstep(153.,192.,abs(court.x)))*smoothstep(1.9,2.94,toBank);
+     vec3 sward=mix(vec3(.026,.084,.014),vec3(.047,.091,.021),leafFall);
+     float mowing=.048*sin(court.y*1.42+court.x*.012)+.06*sin(court.x*.107+court.y*.077);
+     float wear=clamp(.76+.63*patchA.g+.31*patchB.g+fine.g*.9+mowing,.66,1.46);
+     diffuseColor.rgb=mix(diffuseColor.rgb,sward*wear,cut*.94);
      float local=(1.-smoothstep(28.,44.,abs(p.x+87.)))*(1.-smoothstep(60.,87.,abs(p.y-188.)));
      if(local>.001){
        vec2 rel=p-vec2(-73.36308,174.);
@@ -905,6 +914,9 @@ export function fieldwork(
     vec2 uv=worldPosition.xz;
     float reachX=smoothstep(85.,221.,uv.x)*smoothstep(293.,351.,uv.y);
     float shelter=reachX*mix(.85,1.,smoothstep(221.,300.,uv.x));
+    // Quieter front pool. Keep the short ripples in the mirrored steps,
+    // while diffusing the bright overcast sky as in the 03:04 view.
+    float pool=smoothstep(582.,599.,uv.y)*smoothstep(177.,218.,uv.x);
     vec2 air=vec2(.58,-.81462);
     vec2 across=vec2(-air.y,air.x);
     vec2 phase=vec2(dot(uv,across),dot(uv,air));
@@ -916,6 +928,7 @@ export function fieldwork(
     vec2 tilt=.57*sw+.84*cut+.63*cap+.38*veer;
     noise.xy=noise.xy*.36+(.001+.102*chop)*(air*tilt.y+.58*across*tilt.x);
     noise.xy*=1.-shelter*.58;
+    noise.xy*=1.-.42*pool;
     vec3 surfaceNormal = normalize`,
       )
       .replace(
@@ -926,7 +939,7 @@ export function fieldwork(
         "texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion )",
         `textureLod(mirrorSampler,clamp(mirrorCoord.xy / mirrorCoord.w + distortion,vec2(0.001),vec2(.999)),
            clamp(log2(float(textureSize(mirrorSampler,0).x)/768.) +
-              (1.04+1.92*chop)*smoothstep(2.,32.,distance) + .5*(1.-abs(eyeDirection.y)),0.,4.8))`,
+              (1.04+1.92*chop-.8*pool)*smoothstep(2.,32.,distance) + .5*(1.-abs(eyeDirection.y)),0.,4.8))`,
       )
       .replace(
         "gl_FragColor = vec4( outgoingLight, alpha );",
@@ -953,7 +966,13 @@ export function fieldwork(
         vec3 riverbed=daylight*mix(vec3(.030,.055,.045),vec3(.051,.057,.031),smoothstep(551.,597.,uv.y))*mottling;
         float viewCos=clamp(dot(surfaceNormal,eyeDirection),0.,1.);
         float sheen=.039+.82*pow(1.-viewCos,3.45);
-        vec3 quiet=mix(riverbed,glint,sheen)+daylight*vec3(.046,.052,.047)*flash;
+        float cloud=pool*overcast;
+        vec3 haze=vec3(1.,.985,.95)*daylight;
+        vec3 reflected=mix(glint,glint*vec3(1.08,1.03,.92)+.16*haze,
+          cloud*smoothstep(.21,.75,reflection));
+        riverbed=mix(riverbed,vec3(.145,.137,.108)*daylight,.74*cloud);
+        sheen+=.095*cloud*(1.-viewCos);
+        vec3 quiet=mix(riverbed,reflected,sheen)+daylight*vec3(.046,.052,.047)*flash;
         outgoingLight=mix(outgoingLight,quiet,.91*shelter);
         float underArch=1.-smoothstep(5.,31.,max(toDeck.y,toDeck.x*2.));
         outgoingLight*=(.11+.89*sky)*(1.-.45*underArch);
