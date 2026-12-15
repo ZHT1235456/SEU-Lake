@@ -13,13 +13,15 @@ import {
 import type { Paths } from "../../../packages/geo/paths";
 import { batch } from "./land";
 import { rng } from "../../../packages/geo/grove";
+import { northLeaves } from "./north-trees";
 import { crown } from "./lakeside";
 import type { Stone } from "./masonry";
 
 // 06:47–25:57 and the short return clip. The inner trail, whitewashed
 // trunks and planted rafts are estimates constrained by water and crossings.
 export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
-  const { box, r, round, pole, beam, quad } = k;
+  const { box, round, pole, quad } = k;
+  let r = k.r;
   const canopy = crown();
   const leaves = new T.MeshLambertMaterial({
     vertexColors: true,
@@ -171,7 +173,11 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
         segment(x, z, p.a, p.b).d < p.width * 0.5 + 0.25,
     );
   }
-  for (let i = 2; i < chain.length; i++) {
+  // From the lake inlet to the bend the editor now owns individual trees.
+  // Preserve the existing downstream and lotus seed states independently
+  // of the number of trees and rocks generated in the north.
+  r = rng(4088619224);
+  for (let i = 57; i < chain.length; i++) {
     for (const side of [-1, 1]) {
       const [x, z] = at(i, side, 3.2 + 3.9 * r());
       if (
@@ -198,6 +204,52 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
         pole(A, y + 0.38, B, 0.102, 0.79, 0.102, 0x4d5556);
         pole(A, y + 0.76, B, 0.12, 0.17, 0.12, 0xe9e5d2);
         pole(A, y + 0.89, B, 0.142, 0.07, 0.142, 0x525859);
+      }
+    }
+  }
+  // Trimmed hedging beyond the far bank and irregular low growth tucked
+  // into the upper courses. Keep the sight line down the stream open.
+  const scrub = batch(parent, canopy.leaves, 1140, northLeaves(canopy.map));
+  const plant = rng(51744);
+  for (let i = 1; i < 51; i++) {
+    const a = at(i, -1, 6.4),
+      b = at(i + 1, -1, 6.4);
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.63);
+    for (let j = 0; j < n; j++) {
+      const x = a[0] + ((b[0] - a[0]) * j) / n,
+        z = a[1] + ((b[1] - a[1]) * j) / n;
+      if (crosses(x, z, 2) || pathNear(x, z) || g.height(x, z) < 0.4) continue;
+      if (i > 34 && i % 6 < 4) continue;
+      scrub.put(
+        x,
+        g.height(x, z) + 0.36,
+        z,
+        1.64,
+        0.9 + plant() * 0.21,
+        1.3,
+        [0x5f712f, 0x6e8243, 0x717246][Math.floor(3 * plant())],
+        2 * plant(),
+      );
+    }
+    for (const side of [-1, 1]) {
+      if (plant() < 0.52) continue;
+      for (let j = 0; j < 9; j++) {
+        const [u, v] = at(i, side, 0.79 + plant() * 2.5);
+        const x = u + plant() * 2 - 1,
+          z = v + plant() * 2 - 1;
+        if (crosses(x, z, 0.68) || g.height(x, z) < 0.25 || pathNear(x, z))
+          continue;
+        const scale = 0.51 + plant() * 0.73;
+        scrub.put(
+          x,
+          g.height(x, z) + scale * 0.32,
+          z,
+          scale * 1.78,
+          scale,
+          scale * 1.44,
+          [0x787638, 0x7e8248, 0x717c49, 0x4c673d][j % 4],
+          plant() * 6,
+        );
       }
     }
   }
@@ -341,28 +393,8 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
       0x26282a,
     );
   }
-  // Eroded stone abutments, occasional planted floating beds and a timber bank.
-  for (const span of paths.library!.spans)
-    if (span.type === "ford") {
-      for (const [x, z] of span.points) {
-        for (let j = 0; j < 28; j++) {
-          const X = x + 8 * r() - 4,
-            Z = z + 7 * r() - 3.5;
-          if (crosses(X, Z, -0.03) || g.distance(X, Z) > 2.85) continue;
-          round(
-            X,
-            g.height(X, Z) + 0.1,
-            Z,
-            0.45 + r(),
-            0.33 + r() * 0.45,
-            0.53 + 0.52 * r(),
-            [0x896e60, 0xb29680, 0x887467][j % 3],
-            j,
-            0.42 * r(),
-          );
-        }
-      }
-    }
+  // Planted floating beds and timber bank.
+  r = rng(1710763922);
   for (const index of [8, 26, 43, 56, 67, 76, 84]) {
     const a = chain[index],
       b = chain[index + 1],
@@ -618,12 +650,23 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
     }
     k.blocks(side * 198, 18, 270, 22, 36, 26, 0x637986);
   }
-  for (const { mesh } of [trunk, limbs, treeTop, shrub, shadows, hanging])
+  for (const { mesh } of [
+    trunk,
+    limbs,
+    treeTop,
+    shrub,
+    scrub,
+    shadows,
+    hanging,
+  ])
     if (mesh.count > mesh.instanceMatrix.count)
       throw Error(
         "林带容量不足 " + mesh.count + "/" + mesh.instanceMatrix.count,
       );
   return (season: number) => {
+    scrub.mesh.material.color.setHex(
+      [0xffefc8, 0xc5ff9d, 0xf6ffcf, 0xfab37b][season],
+    );
     leaves.color.setHex([0xbfb29e, 0xd2efa9, 0xf1ffd4, 0xffb365][season]);
     leaves.alphaTest = [0.565, 0.35, 0.31, 0.45][season];
     willow.color.setHex([0xb3a374, 0xc4e890, 0xdff896, 0xdfbb6c][season]);

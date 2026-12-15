@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ground, boundary } from "../packages/geo/index.ts";
 import { westLayout } from "../packages/geo/west.ts";
+import { grove } from "../packages/geo/grove.ts";
+import { route } from "../apps/desktop/src/routes.ts";
 import { paths } from "../packages/geo/paths.ts";
 import { createBoat, trackHz, trackSeconds } from "../packages/geo/motion.ts";
 import {
@@ -83,6 +85,65 @@ test("All 14 bridge centre lines and their approaches can be walked without step
       assert.notEqual(y, null, id + " apron " + j);
       assert.equal(roads.step(x, z, y, ...a), h, id + " reverse " + j);
     }
+  }
+});
+test("North bridge kerbs, tessellated approaches and rockwork match their physical surfaces", () => {
+  assert.equal(plan.northBridges.filter((b) => b.wide).length, 4);
+  assert.equal(plan.northBridges.filter((b) => !b.wide).length, 3);
+  const boat = createBoat(g, roads, shape);
+  for (const b of plan.northBridges) {
+    for (const sign of [-1, 1]) {
+      const p = b.at(0, sign * (b.side - 0.08));
+      assert.equal(roads.walk(...p), b.h + b.rim, b.id);
+      assert.equal(roads.deck(...p), b.h + b.rim, b.id);
+    }
+    for (const triangle of b.aprons.flat()) {
+      const [s, l, y] = triangle[0].map(
+        (_, i) => triangle.reduce((sum, p) => sum + p[i], 0) / 3,
+      );
+      const p = b.at(s, l);
+      assert.ok(Math.abs(b.floor(...p) - y) < 1e-5, b.id);
+      assert.ok(Math.abs(roads.walk(...p) - y) < 1e-5, b.id + " approach " + p);
+    }
+    if (b.sill) {
+      for (const sign of [-1, 0, 1])
+        assert.ok(boat.edge(...b.at(sign * b.sill.pitch, b.sill.l)).margin < 0);
+    }
+  }
+  for (const { x, z } of [...plan.gardens.pots, ...plan.gardens.rocks]) {
+    assert.ok(plan.blocked(x, z));
+    assert.equal(roads.walk(x, z), null);
+  }
+});
+test("North plantings preserve tree ids across local regeneration and avoid bridge landings", () => {
+  const trees = grove(g, roads);
+  assert.equal(new Set(trees.map((t) => t.id)).size, trees.length);
+  const planted = trees.filter((t) => t.id.startsWith("north:"));
+  assert.ok(planted.length > 30);
+  for (const {
+    position: [x, z],
+  } of planted) {
+    assert.ok(!plan.northBridges.some((b) => b.floor(x, z) !== undefined));
+    assert.ok(g.distance(x, z) > 2);
+  }
+  for (const [x, z] of [
+    [376, 351],
+    [510, 387],
+  ]) {
+    assert.deepEqual(
+      grove(g, roads, [x, z]),
+      trees.filter(
+        (t) => Math.hypot(t.position[0] - x, t.position[1] - z) < 50,
+      ),
+    );
+  }
+});
+test("Northern movie clears the decks throughout the loop", () => {
+  for (let i = 0; i <= 360; i++) {
+    const {
+      pos: { x, y, z },
+    } = route(6, i / 360);
+    assert.ok(y > Math.max(g.height(x, z), roads.deck(x, z)) + 1.5);
   }
 });
 test("The full width of the letter plinth is solid with walkable space on both sides", () => {

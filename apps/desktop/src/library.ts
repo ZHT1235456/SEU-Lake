@@ -15,6 +15,8 @@ import { batch } from "./land";
 import { structure, type Stone } from "./masonry";
 import { crescent } from "./crescent";
 import { inscription } from "./inscription";
+import { northGardens } from "./north-gardens";
+import { northBridges } from "./north-bridges";
 import { riparian } from "./creek";
 
 type Plan = NonNullable<Paths["library"]>;
@@ -412,6 +414,7 @@ function crossing(k: Stone, plan: Plan) {
   const { quad, slab, box, beam, pole, round, r } = k;
   for (const span of plan.spans) {
     const { points, edge, width, h, type } = span;
+    if (type === "ford") continue;
     const d = width * 0.5;
     for (let i = 1; i < points.length; i++) {
       const sample = (t: number, u: number) => {
@@ -422,8 +425,7 @@ function crossing(k: Stone, plan: Plan) {
       const a = points[i - 1],
         b = points[i],
         length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const pavement =
-        type === "glass" ? 0xc7b4a6 : type === "slab" ? 0xbab1a2 : 0xc3c3c0;
+      const pavement = type === "glass" ? 0xc7b4a6 : 0xbab1a2;
       slab(
         sample(0, -d),
         sample(1, -d),
@@ -525,34 +527,12 @@ function crossing(k: Stone, plan: Plan) {
           const l = (d - 0.102) * side;
           beam(
             sample(0, l),
-            sample(type === "slab" ? 1 - 0.3 / length : 1, l),
+            sample(1 - 0.3 / length, l),
             h + 0.074,
             0.204,
             0.174,
-            type === "slab" ? 0x817e79 : 0x697172,
+            0x817e79,
           );
-          if (width >= 6)
-            beam(
-              sample(0, l * 0.82),
-              sample(1, l * 0.82),
-              h + 0.007,
-              0.092,
-              0.012,
-              0xd6ad60,
-            );
-        }
-        if (span.id === "912640890") {
-          for (let j = -1; j <= 1; j++) {
-            const l = j * 1.77;
-            beam(
-              sample(0.62, l - 0.8),
-              sample(0.62, l + 0.8),
-              0.07,
-              0.24,
-              0.6,
-              0x777772,
-            );
-          }
         }
       }
     }
@@ -582,6 +562,8 @@ export function campusWaters(
   const decks = group(scene, "九曲桥 · 环馆水系"),
     deck = structure(decks, night, 5719, 2200);
   crossing(deck, plan);
+  northBridges(decks, plan.northBridges);
+  northGardens(decks, g, plan.gardens, plan.northBridges);
   deck.finish();
   const grove = group(scene, "柳岸与林径"),
     garden = structure(grove, night, 135, 1300);

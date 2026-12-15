@@ -41,8 +41,12 @@
 
 月牙湾的「以科学名世　以人才报国」按步行视频手绘成[矢量轮廓](apps/desktop/src/motto.svg)。Three.js 把十个字一起挤出成有厚度的实体，保留每个字的起落、镂空和细支脚。可查看[题字近景](docs/screenshots/inscription.jpg)、[蓝色单车](docs/screenshots/bicycles.jpg)和[湖滨餐厅一楼入口](docs/screenshots/entrance.jpg)。[画面对照记录](docs/M20.md#题字单车与餐厅入口)说明了校正方法和精度范围。
 
-| 九曲桥及西立面 | 月牙湾长池与石阶 |
+选「北溪 · 石桥」可从水面看两座并排的低桥，切到「电影」会沿溪升起、越过双桥再降回近水处。桥身、石岸、护缘和四季树带的实拍依据见[北溪石桥与林带](docs/M20.md#北溪石桥与林带)。
+
+| 北溪双桥与林带 | 桥间叠石与分块侧板 |
 | :---: | :---: |
+| ![向西看北溪双桥、绿篱与涂白树干](docs/screenshots/north.jpg) | ![双桥之间的石岸与低路缘](docs/screenshots/north-pair.jpg) |
+| **九曲桥及西立面** | **月牙湾长池与石阶** |
 | ![九曲桥折角、曲线铺装和玻璃栏板](docs/screenshots/jiuqu.jpg) | ![南岸石质步道、跨池石板和绿篱](docs/screenshots/causeway.jpg) |
 | **东侧水道与浮床** | **图书馆周边全景** |
 | ![东侧水道、垂柳和种植浮床](docs/screenshots/creek.jpg) | ![月牙湾与主湖之间的图书馆及两侧河岸](docs/screenshots/library-aerial.jpg) |
@@ -182,10 +186,11 @@ pnpm.cmd dev
 | `node tools/m16/camera.mjs --crescent` | 生成 11 张岸线检查图，核对南岸露出范围和铺装边线 |
 | `node tests/m20-flight.mjs` | 检查飞行升降、同时按键、失焦和下降下限 |
 | `node tools/m20/views.mjs` | 在本地完整构建后检查七处机位、南岸放艇、桥面步行和电影路线 |
-| `node tests/bench.mjs library --m20` | 月牙湾、九曲桥及东侧河道的 1080p 实机测试 |
+| `node tools/m16/camera.mjs --north` | 渲染北溪机位并复查桥侧石板、叠石和桥下阴影 |
+| `node tests/bench.mjs library --m20` | 月牙湾、九曲桥、东溪与北溪双桥的 1080p 实机测试 |
 | `node tests/bench.mjs fleet --m20` | 桌面端 1080p 全屏五艇编队 60 秒性能基准测试 |
 
-> **M20 本机实测**　在 Intel Arc 140V 上使用内置地图离线运行，1920 × 1080，锁定 30 FPS。[月牙湾、九曲桥、东溪](docs/evidence/m20-library.json)分别测 10 秒，均约 30 FPS，最慢帧 34.2 ms。此前的[五艇 60 秒测试](docs/evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。结果仅覆盖这台电脑和上述测试路线。
+> **M20 本机实测**　在 Intel Arc 140V 上使用内置地图离线运行，1920 × 1080，锁定 30 FPS。[月牙湾、九曲桥、东溪与北溪双桥](docs/evidence/m20-library.json)各测 10 秒，四段均约 30 FPS，最长帧 33.9 ms。北溪双桥平均 30.00 FPS。此前的[五艇 60 秒测试](docs/evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。结果仅覆盖这台电脑和上述测试路线。
 >
 > **M19 实机性能参考**（Intel Arc 140V · 1920 × 1080 · 完整离线缓存）：常规锁帧路线稳定约 `30.0 FPS`（最慢帧 `34.8 ms`）；五艇编队 60 秒复测均值 `29.94 FPS`，贴水单艇不限帧均值约 `60.0 FPS`。
 

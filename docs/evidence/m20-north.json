@@ -1,0 +1,52 @@
+{
+  "views": [
+    "weir",
+    "west",
+    "channel",
+    "walk",
+    "pair",
+    "face",
+    "paving",
+    "return",
+    "east",
+    "wood",
+    "foot",
+    "park",
+    "above",
+    "rockery",
+    "diagonal",
+    "bend"
+  ],
+  "resolution": [
+    1280,
+    720
+  ],
+  "glErrors": 0,
+  "meanRGB": {
+    "left": [
+      49,
+      59,
+      70
+    ],
+    "right": [
+      43,
+      53,
+      65
+    ],
+    "rocks": [
+      108,
+      82,
+      72
+    ],
+    "facing": [
+      48,
+      59,
+      70
+    ],
+    "under": [
+      14,
+      15,
+      14
+    ]
+  }
+}

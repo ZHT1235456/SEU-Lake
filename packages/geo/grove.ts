@@ -1,5 +1,6 @@
+import { rng } from "./random.ts";
 import { segment, type Ground } from "./index.ts";
-import { local } from "./library.ts";
+import { local, lateral, offsets } from "./library.ts";
 import type { Paths } from "./paths.ts";
 export type Tree = {
   id: string;
@@ -7,9 +8,7 @@ export type Tree = {
   scale: number;
   tone: number;
 };
-export function rng(n: number) {
-  return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
+export { rng } from "./random.ts";
 export function grove(g: Ground, roads: Paths, center?: number[]) {
   const byCell = new Map<string, Paths["strips"]>();
   for (const s of roads.strips) {
@@ -23,6 +22,9 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
       }
   }
   const trees: Tree[] = [];
+  // Include neighbouring candidates when testing the spacing at the edge
+  // of a local regeneration. Trim the extra ring after placement.
+  const searchRadius = roads.library ? 56 : 50;
   function add(id: string, x: number, z: number, h: number, tone: number) {
     if (roads.library && x > 145 && z > 485) {
       const [u, v] = local(x, z);
@@ -53,7 +55,8 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
       const r = rng(Math.imul(i, 73856093) ^ Math.imul(j, 19349663));
       const x = (i + r()) * 13,
         z = (j + r()) * 13;
-      if (center && Math.hypot(x - center[0], z - center[1]) >= 50) continue;
+      if (center && Math.hypot(x - center[0], z - center[1]) >= searchRadius)
+        continue;
       const d = g.distance(x, z);
       if (
         d < 2 ||
@@ -78,6 +81,58 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
       }
       add("tree:" + i + ":" + j, x, z, 4 + 8 * r(), Math.floor(r() * 5));
     }
+  if (roads.library && g.map.library) {
+    // The north-side walk shows a near-continuous avenue behind an open
+    // strip of grass. Keep a separate stable id for each bank and station.
+    const chain = g.map.library.channel,
+      edge = offsets(chain);
+    for (let i = 1; i < 57; i++) {
+      for (const side of [-1, 1]) {
+        const rand = rng(3035 + 17 * i + side);
+        const park = i > 34;
+        const willow = side === 1 && [7, 14, 25, 32, 41, 48, 55].includes(i);
+        if (!willow && side === 1 && i % 2 === 0 && !park) continue;
+        if (i === 18 || i === 19) continue; // stone garden between the pair
+        const distance = willow
+          ? 4.18
+          : side < 0
+            ? 8.55 + rand() * 1.65
+            : park
+              ? 4.7 + rand() * 2.6
+              : 6.48 + rand() * 0.4;
+        const [x, z] = lateral(chain, edge, i, side * (chain[i][2] + distance));
+        if (center && Math.hypot(x - center[0], z - center[1]) >= 50) continue;
+        if (
+          roads.library.northBridges.some((b) => {
+            const [s, l] = b.local(x, z);
+            return Math.abs(l) < b.side + 1.8 && Math.abs(s) < b.half + 6;
+          }) ||
+          g.distance(x, z) < 2.3
+        )
+          continue;
+        if (
+          trees.some(
+            (t) =>
+              !t.id.startsWith("north:") &&
+              Math.hypot(t.position[0] - x, t.position[1] - z) < 2.65,
+          )
+        )
+          continue;
+        const form = willow
+          ? "willow"
+          : park && i % 3 !== 0
+            ? "winter"
+            : "avenue";
+        add(
+          "north:" + form + ":" + side + ":" + i,
+          x,
+          z,
+          willow ? 7.4 + rand() * 2.2 : 7.3 + rand() * 4.7,
+          Math.floor(5 * rand()),
+        );
+      }
+    }
+  }
   if (g.site) {
     const { bank } = g.site;
     for (const [i, position] of bank.trees.entries())
@@ -95,5 +150,10 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
   } else add("west:north", -83, 176, 9, 1);
   if (g.site?.field) add("west:south", -104, 211, 8, 2);
   else add("west:south", -87, 193, 8, 2);
-  return trees;
+  return center
+    ? trees.filter(
+        (t) =>
+          Math.hypot(t.position[0] - center[0], t.position[1] - center[1]) < 50,
+      )
+    : trees;
 }

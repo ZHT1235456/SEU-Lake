@@ -65,6 +65,8 @@ window.renderField = async ({
       .addScaledVector(world.sun, 100);
     renderer.shadowMap.needsUpdate = true;
     world.banks.update(cam, 1);
+    world.library?.update(cam);
+    world.field?.update(cam);
     renderer.render(world.scene, cam);
     result.push({
       key,

@@ -10,10 +10,11 @@
   ],
   "walkBridge": true,
   "launchPool": true,
-  "visibleOrangePixels": 1128,
+  "visibleOrangePixels": 1139,
   "films": [
     4,
-    5
+    5,
+    6
   ],
   "errors": []
 }

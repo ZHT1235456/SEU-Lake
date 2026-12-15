@@ -1,4 +1,5 @@
 import * as T from "three";
+import { northShade } from "./north-gardens";
 import type { Water } from "three/addons/objects/Water.js";
 import type { Ground } from "../../../packages/geo";
 import type { Paths } from "../../../packages/geo/paths";
@@ -12,6 +13,10 @@ import { shorelinePlanting } from "./planting";
 type Textures = Record<string, T.Texture>;
 function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
   const draw = rng(1459);
+  // The view along the north stream includes the west shore hundreds of
+  // metres away. Keep the crowns but simplify the distant woody skeleton.
+  const limbs: ((far: boolean) => void)[] = [];
+  const distantWood = new T.CylinderGeometry(0.45, 0.52, 1, 5, 1, true);
   const wood = (sample: T.Texture, n: number) => {
     const mat = new T.MeshLambertMaterial({ map: sample });
     const white = sample === tex.paint;
@@ -78,6 +83,9 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
       };
     const b = batch(group, woodGeo, n, mat);
     b.mesh.receiveShadow = b.mesh.castShadow = true;
+    limbs.push((far) => {
+      b.mesh.geometry = far ? distantWood : woodGeo;
+    });
     return (a: T.Vector3, z: T.Vector3, w: number, tint = 0xffffff) => {
       const d = z.clone().sub(a),
         m = a.clone().lerp(z, 0.5);
@@ -367,7 +375,15 @@ function planeTrees(group: T.Group, g: Ground, tex: Textures, roads: Paths) {
       );
     }
   }
-  return mat;
+  tip.mesh.computeBoundingSphere();
+  return {
+    material: mat,
+    update(p: T.Vector3) {
+      const far = tip.mesh.boundingSphere!.distanceToPoint(p) > 174;
+      tip.mesh.visible = !far;
+      for (const update of limbs) update(far);
+    },
+  };
 }
 
 function wetland(
@@ -380,6 +396,7 @@ function wetland(
     pos: number[] = [],
     colors: number[] = [],
     indices: number[] = [],
+    distant: number[] = [],
     flex: number[] = [];
   const color = new T.Color();
   function reed(
@@ -415,6 +432,10 @@ function wetland(
         flex.push(t * t * h);
       }
     }
+    // Share vertices, flex and tint across levels. Retain the central
+    // width of the broad leaves, whose tip and base both taper to zero.
+    if (broad) distant.push(k, k + 5, k + 4, k + 4, k + 5, k + 8);
+    else distant.push(k, k + 1, k + 8, k + 1, k + 9, k + 8);
     for (let i = k; i < k + 8; i += 2)
       indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
     if (!bent && !broad && random() < (x < -79 && z < 214 ? 0.052 : 0.14)) {
@@ -593,7 +614,19 @@ function wetland(
   const patch = new T.Mesh(geometry, mat);
   patch.name = "Reeds · winter shoreline";
   group.add(patch);
-  return mat;
+  geometry.computeBoundingSphere();
+  const far = new T.BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes))
+    far.setAttribute(name, attribute);
+  far.setIndex(distant);
+  far.boundingSphere = geometry.boundingSphere;
+  return {
+    material: mat,
+    update(p: T.Vector3) {
+      patch.geometry =
+        geometry.boundingSphere!.distanceToPoint(p) > 128 ? far : geometry;
+    },
+  };
 }
 
 function groundCover(g: Ground, group: T.Group) {
@@ -685,8 +718,10 @@ export function fieldwork(
   stonework(scene, g, roads, tex);
   const illuminate = hall(scene, g, roads, tex);
   const beds = garden(scene, g, roads, tex);
-  const leaves = planeTrees(group, g, tex, roads),
-    reeds = wetland(group, g, roads, wind),
+  const westTrees = planeTrees(group, g, tex, roads),
+    westReeds = wetland(group, g, roads, wind),
+    leaves = westTrees.material,
+    reeds = westReeds.material,
     fall = groundCover(g, group);
   // A spray of leaves with separate petal centres. One instanced draw,
   // with the base under the soil rather than a floating flower head.
@@ -785,9 +820,11 @@ export function fieldwork(
     "bankDistance",
     new T.BufferAttribute(g.shore, 1),
   );
+  const shadowMask = northShade(roads.library);
   surface.material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       leafFall: season,
+      abutments: { value: shadowMask },
       meadow: { value: tex.meadow },
       litter: { value: tex.crackle },
       turfSample: { value: tex.bank },
@@ -796,13 +833,13 @@ export function fieldwork(
       bedSample: { value: tex.autumn },
     });
     shader.vertexShader =
-      "attribute float bankDistance;varying float toBank;varying vec3 slope;\n" +
+      "attribute float bankDistance,northCover;varying float toBank,shadeFromTrees;varying vec3 slope;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n slope=position;toBank=bankDistance;",
+        "#include <begin_vertex>\n slope=position;toBank=bankDistance;shadeFromTrees=northCover;",
       );
     shader.fragmentShader =
-      "varying float toBank;varying vec3 slope;uniform sampler2D meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
+      "varying float toBank,shadeFromTrees;varying vec3 slope;uniform sampler2D abutments,meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `
@@ -822,6 +859,22 @@ export function fieldwork(
      ground*=.58+min(.96,patchB.g*3.1);
      vec3 margin=mix(ground,lawn,smoothstep(.29,2.32,toBank+shade*.47));
      diffuseColor.rgb=mix(diffuseColor.rgb,margin,.92*smoothstep(-.21,.46,toBank));
+     // A narrow dry fringe, close-cut grass and broad pools of leaf litter
+     // beneath the trees seen at 15:16 and 20:45 on the northern walk.
+     float northStrip=smoothstep(271.,304.,p.x)*(1.-smoothstep(525.,552.,p.x))*
+       smoothstep(298.,326.,p.y)*(1.-smoothstep(384.,416.,p.y-.42*max(0.,p.x-447.)));
+     if(northStrip>.001){
+       vec3 fall=texture2D(litter,mat2(.84,.54,-.54,.84)*warped*.315).rgb;
+       float carpet=smoothstep(.13,.76,shadeFromTrees+.32*(patchB.g-.14)+.27*(shade-.5));
+       vec3 cutGrass=mix(vec3(.086,.158,.044),.84*lawn,.44)*(.86+shade*.37+fine.g*.57);
+       vec3 dry=mix(vec3(.24,.167,.086),fall,.6)*(.81+patchA.g*1.2);
+       vec3 soil=mix(dry,cutGrass,smoothstep(.15,.85,toBank+.18*shade));
+       soil=mix(soil,dry,.82*carpet*(.19+.81*leafFall));
+       soil*=1.-.43*shadeFromTrees;
+       diffuseColor.rgb=mix(diffuseColor.rgb,soil,northStrip*smoothstep(.015,.21,toBank));
+     }
+     if(p.x>272. && p.x<592. && p.y>304. && p.y<496.)
+       diffuseColor.rgb*=1.-texture2D(abutments,(p-vec2(272.,304.))/vec2(320.,192.)).r;
      // The grass south of the pool is closely mown (03:18). Preserve
      // the field's fine grain, without the rough grass of the launch bank.
      vec2 court=mat2(.99814,.06099,-.06099,.99814)*(p-vec2(392.1,607.95));
@@ -895,7 +948,15 @@ export function fieldwork(
   mirror.generateMipmaps = true;
   mirror.minFilter = T.LinearMipmapLinearFilter;
   const overcast = { value: 0 };
+  const spans = roads.library?.northBridges ?? [];
+  // Use the actual deck axes for the sheltered water under each short span.
+  const shadeAxes = spans.map(
+    (b) => new T.Vector4(b.x, b.z, Math.sin(b.angle), Math.cos(b.angle)),
+  );
+  const shadeSize = spans.map((b) => new T.Vector2(b.face, b.side));
   Object.assign(water.material.uniforms, {
+    northAxes: { value: shadeAxes },
+    northSize: { value: shadeSize },
     facets: { value: waves },
     overcast,
     crossing: { value: new T.Vector4(mx, mz, dx, dz) },
@@ -906,6 +967,11 @@ export function fieldwork(
     uniform float overcast;
     uniform vec4 crossing;
     uniform vec2 reach;
+    #define NORTH_COUNT ${spans.length}
+    #if NORTH_COUNT > 0
+      uniform vec4 northAxes[NORTH_COUNT];
+      uniform vec2 northSize[NORTH_COUNT];
+    #endif
   ` +
     water.material.fragmentShader
       .replace(
@@ -917,6 +983,8 @@ export function fieldwork(
     // Quieter front pool. Keep the short ripples in the mirrored steps,
     // while diffusing the bright overcast sky as in the 03:04 view.
     float pool=smoothstep(582.,599.,uv.y)*smoothstep(177.,218.,uv.x);
+    float creek=smoothstep(270.,299.,uv.x)*(1.-smoothstep(516.,549.,uv.x))*
+      smoothstep(313.,331.,uv.y)*(1.-smoothstep(379.,401.,uv.y-.69*max(0.,uv.x-455.)));
     vec2 air=vec2(.58,-.81462);
     vec2 across=vec2(-air.y,air.x);
     vec2 phase=vec2(dot(uv,across),dot(uv,air));
@@ -928,7 +996,7 @@ export function fieldwork(
     vec2 tilt=.57*sw+.84*cut+.63*cap+.38*veer;
     noise.xy=noise.xy*.36+(.001+.102*chop)*(air*tilt.y+.58*across*tilt.x);
     noise.xy*=1.-shelter*.58;
-    noise.xy*=1.-.42*pool;
+    noise.xy*=1.-.42*pool-.59*creek;
     vec3 surfaceNormal = normalize`,
       )
       .replace(
@@ -972,10 +1040,25 @@ export function fieldwork(
           cloud*smoothstep(.21,.75,reflection));
         riverbed=mix(riverbed,vec3(.145,.137,.108)*daylight,.74*cloud);
         sheen+=.095*cloud*(1.-viewCos);
+        riverbed=mix(riverbed,vec3(.028,.028,.018)*daylight,creek);
+        sheen=mix(sheen,.096+.81*pow(1.-viewCos,2.09),creek);
         vec3 quiet=mix(riverbed,reflected,sheen)+daylight*vec3(.046,.052,.047)*flash;
         outgoingLight=mix(outgoingLight,quiet,.91*shelter);
         float underArch=1.-smoothstep(5.,31.,max(toDeck.y,toDeck.x*2.));
         outgoingLight*=(.11+.89*sky)*(1.-.45*underArch);
+        #if NORTH_COUNT > 0
+        if(uv.x>275.&&uv.y>323.&&uv.y<500.){
+          float shade=0.;
+          for(int i=0;i<NORTH_COUNT;i++){
+            vec4 axis=northAxes[i];
+            vec2 v=uv-axis.xy;
+            vec2 edge=abs(vec2(dot(v,axis.zw),dot(v,vec2(axis.w,-axis.z))))-northSize[i];
+            float d=max(edge.x,edge.y);
+            shade=max(shade,1.-smoothstep(-.31,1.21,d));
+          }
+          outgoingLight*=1.-.92*shade;
+        }
+        #endif
         gl_FragColor=vec4(max(outgoingLight,vec3(.001)),alpha);`,
       );
   const sign = new T.Group();
@@ -1018,8 +1101,18 @@ export function fieldwork(
   );
   board.position.set(0, 1.48, 0.032);
   sign.add(board);
+  const smallDetail = new T.Group();
+  smallDetail.name = "西岸 · 近地落叶和花瓣";
+  smallDetail.add(fall, petals.mesh);
+  group.add(smallDetail);
+  const extent = new T.Box3().setFromObject(smallDetail);
   return {
-    update: planting.update,
+    update(camera: T.Camera) {
+      planting.update(camera);
+      westTrees.update(camera.position);
+      westReeds.update(camera.position);
+      smallDetail.visible = extent.distanceToPoint(camera.position) < 180;
+    },
     season(s: number, day: number, cover: number) {
       illuminate(day);
       planting.tint(s, day);

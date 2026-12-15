@@ -144,7 +144,7 @@ try {
     rows.length,
     mode === "water" || mode === "fleet"
       ? 1
-      : mode === "effects"
+      : mode === "effects" || mode === "library"
         ? 4
         : mode === "routes" || (extended && mode === "locked")
           ? 9

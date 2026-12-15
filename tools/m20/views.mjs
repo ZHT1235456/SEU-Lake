@@ -114,6 +114,10 @@ try {
   await key("1");
   await shot("base");
   assert.equal(await label(), "西岸草坡");
+  await page.selectOption("#places", { label: places[4] });
+  await page.locator("[data-mode]").nth(3).click();
+  assert.equal(await page.locator("#film").inputValue(), "6");
+  await shot("north-film");
   assert.deepEqual(errors, []);
   await writeFile(
     "docs/evidence/m20-views.json",
@@ -123,7 +127,7 @@ try {
         walkBridge: true,
         launchPool: true,
         visibleOrangePixels: orange,
-        films: [4, 5],
+        films: [4, 5, 6],
         errors,
       },
       null,

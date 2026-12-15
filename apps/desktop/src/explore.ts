@@ -139,9 +139,9 @@ export function explore(
         },
         {
           name: "北溪 · 石桥",
-          p: [327, 3.6, 360.9],
-          to: [367, 0.24, 350],
-          fov: 50,
+          p: [401.2, 2.31, 354.35],
+          to: [385, 1.14, 351],
+          fov: 35,
         },
         {
           name: "东溪 · 林径",
@@ -345,7 +345,7 @@ export function explore(
     // Choose a local tracking shot when the user enters movie mode.
     film =
       i >= libraryIndex
-        ? [3, 3, 4, 4, 5, 5, 3][i - libraryIndex]
+        ? [3, 3, 4, 4, 6, 5, 3][i - libraryIndex]
         : i < 3
           ? i
           : 0;

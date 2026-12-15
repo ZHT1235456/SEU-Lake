@@ -17,6 +17,7 @@ export function paths(g: Ground) {
   const footprints = library?.spans.map((span) => ({
     span,
     points: outline(span),
+    floor: library.northBridges.find((b) => b.id === span.id)?.floor,
   }));
   if (library) piers.push(...library.piers);
   const site = g.site;
@@ -134,7 +135,8 @@ export function paths(g: Ground) {
   function deck(x: number, z: number) {
     if (footprints && x > 115 && z > 305) {
       for (const entry of footprints)
-        if (boundary(x, z, entry.points).d <= 0.0001) return entry.span.h;
+        if (boundary(x, z, entry.points).d <= 0.0001)
+          return entry.floor?.(x, z) ?? entry.span.h;
     }
     let top = 0;
     for (const s of bridges) {

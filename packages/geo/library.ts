@@ -1,3 +1,4 @@
+import { bridgeGardens, crossingHeight, northCrossing } from "./north.ts";
 import { courses, ordinate } from "./crescent.ts";
 import { segment, type Ground, type Point } from "./index.ts";
 
@@ -214,7 +215,8 @@ export function libraryPlan(g: Ground) {
             ? "ford"
             : null;
     if (!type) continue;
-    const h = type === "glass" ? 1.04 : type === "slab" ? 0.58 : 0.84;
+    const h =
+      type === "glass" ? 1.04 : type === "slab" ? 0.58 : crossingHeight(r.kind);
     const width =
       type === "glass"
         ? 6.65
@@ -280,6 +282,26 @@ export function libraryPlan(g: Ground) {
         }
       }
   }
+  const northBridges = spans
+    .filter((s) => s.type === "ford")
+    .map((s) => northCrossing(s, g));
+  for (const { sill, id, at } of northBridges) {
+    if (!sill) continue;
+    // The gaps around the three blocks are not passable in this model.
+    const d = sill.pitch + sill.run / 2;
+    const l = sill.l - sill.thickness / 2;
+    limits.push({
+      id,
+      points: [
+        at(-d, l),
+        at(d, l),
+        at(d, l + sill.thickness),
+        at(-d, l + sill.thickness),
+      ],
+    });
+  }
+  const gardens = bridgeGardens(g, northBridges);
+  limits.push(...gardens.toes);
   const clearWay = new Set([
     "630100650",
     "630100649",
@@ -302,6 +324,12 @@ export function libraryPlan(g: Ground) {
   // Reserve the forecourt for the stair flights, terrace and stone walkway.
   const managed = (id: string) => hidden.has(id) || clearWay.has(id);
   const footway = (x: number, z: number) => {
+    if (x > 273 && z > 321 && z < 496) {
+      for (const bridge of northBridges) {
+        const y = bridge.floor(x, z);
+        if (y !== undefined) return y;
+      }
+    }
     if (x < 184 || z < 488) return undefined;
     const [u, v] = local(x, z);
     if (Math.abs(u) > 194.95 || v > 43 || v < -100) return undefined;
@@ -341,7 +369,7 @@ export function libraryPlan(g: Ground) {
       rail.some((r) => segment(x, z, r.a, r.b).d < 0.26)
     )
       return true;
-    if (z < 565) return false;
+    if (z < 565) return gardens.blocked(x, z);
     const [u, v] = local(x, z);
     if (
       Math.abs(u) < mottoBase.width / 2 + 0.17 &&
@@ -355,6 +383,8 @@ export function libraryPlan(g: Ground) {
   };
   return {
     spans,
+    northBridges,
+    gardens,
     piers,
     stairs,
     rail,

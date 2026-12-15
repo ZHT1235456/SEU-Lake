@@ -1,5 +1,6 @@
 import * as T from "three";
 import { batch } from "./land";
+import { northTrees } from "./north-trees";
 import { shoreTrees } from "./shore-trees";
 import { crown } from "./lakeside";
 import { rng, grove, type Tree } from "../../../packages/geo/grove";
@@ -130,10 +131,15 @@ export function nature(
   const shore = g.site
     ? shoreTrees(group, g.site.bank.trees.length, whole)
     : undefined;
+  const north =
+    roads.library && canopy
+      ? northTrees(group, base, canopy, surface.geometry)
+      : undefined;
   function redraw(trees: Tree[]) {
     active = trees;
     regular.length = 0;
     shore?.clear();
+    north?.clear();
     leaves.mesh.count = trunks.mesh.count = 0;
     for (const tree of trees) {
       const {
@@ -144,6 +150,10 @@ export function nature(
       const y = g.height(x, z);
       if (shore && tree.id.startsWith("west:shore:")) {
         shore.add(tree, y);
+        continue;
+      }
+      if (north?.ids.has(tree.id)) {
+        north.add(tree, y);
         continue;
       }
       regular.push(tree);
@@ -177,6 +187,7 @@ export function nature(
         );
     }
     shore?.update();
+    north?.update();
     for (const { mesh } of [leaves, trunks]) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -269,16 +280,24 @@ export function nature(
   group.add(meadow);
   return {
     shore,
+    north,
     pick(ray: T.Raycaster) {
       const extra = shore
         ? [...shore.owners.keys()].filter((o) => o.visible)
         : [];
       const hit = ray.intersectObjects(
-        [trunks.mesh, leaves.mesh, ...extra],
+        [
+          trunks.mesh,
+          leaves.mesh,
+          ...extra,
+          ...[...(north?.owners.keys() ?? [])].filter((o) => o.visible),
+        ],
         false,
       )[0];
       if (hit?.instanceId === undefined) return undefined;
       const { object, instanceId } = hit;
+      if (north?.owners.has(object))
+        return north.owners.get(object)![instanceId];
       if (shore?.owners.has(object))
         return shore.owners.get(object)![instanceId];
       return regular[

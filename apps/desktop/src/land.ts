@@ -181,7 +181,11 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
       const X = x + Math.cos(yaw) * (width / 2 + 0.65),
         Z = z - Math.sin(yaw) * (width / 2 + 0.65),
         Y = g.height(X, Z);
-      if (Y > 0.4 && !g.building(X, Z)) {
+      if (
+        Y > 0.4 &&
+        !g.building(X, Z) &&
+        !paths.library?.northBridges.some((b) => b.floor(X, Z) !== undefined)
+      ) {
         put(X, Y + 1.65, Z, 0.09, 3.3, 0.09, 0x384449);
         bulbs.put(X, Y + 3.33, Z, 1, 0.8, 1, 0xffedd2);
       }

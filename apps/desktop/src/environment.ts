@@ -132,6 +132,7 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
       const m = new Date(ms).getUTCMonth();
       const season = Math.floor(((m + 1) % 12) / 3);
       trees.shore?.season(season);
+      trees.north?.season(season);
       w.finish?.update(season, day, cover);
       w.banks?.season(season, day);
       w.library?.season(season);

@@ -23,6 +23,18 @@ export function route(index: number, t: number) {
       468 + 21 * Math.cos(a),
     );
     target.set(204, 4, 433);
+  } else if (index === 6) {
+    // Track the creek, lifting over the parallel decks and descending
+    // towards the water at either end. Always look upstream.
+    const bend = (x: number) =>
+      351.05 + (x < 378 ? 0.0056 : 0.0025) * (x - 378) ** 2;
+    const x = 379.5 + 21.7 * Math.cos(a);
+    pos.set(
+      x,
+      2.31 + 4.54 * Math.sin(a) ** 2,
+      bend(x) + 1.95 * Math.cos(a) + Math.sin(a),
+    );
+    target.set(x - 15, 1.14, bend(x - 15));
   } else if (index === 5) {
     pos.set(
       574.65 + 1.3 * Math.cos(a),
@@ -60,7 +72,7 @@ export function benchmark(
   const count =
     mode === "water" || mode === "fleet"
       ? 1
-      : quick
+      : quick || mode === "library"
         ? 4
         : stress || (locked && !extended)
           ? 3
