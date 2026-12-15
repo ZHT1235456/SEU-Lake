@@ -3,7 +3,8 @@ import { chromium } from "playwright-core";
 import { preview } from "vite";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { start } from "../tools/asset-server/server.mjs";
-const out = "out/m19/";
+const id = process.argv.includes("--m20") ? "m20" : "m19";
+const out = "out/" + id + (id === "m20" ? "/ui/" : "/");
 await mkdir(out, { recursive: true });
 const service = await start(47163, true);
 let app, browser;
@@ -164,7 +165,7 @@ try {
     restoredVia: ["Escape", "double click", "H"],
   };
   await writeFile(
-    "docs/evidence/m19-ui.json",
+    "docs/evidence/" + id + "-ui.json",
     JSON.stringify(result, null, 2) + "\n",
   );
   console.log(result);

@@ -9,6 +9,7 @@ with TemporaryDirectory() as folder:
     assert not build(spec,root)
     terrain=(root/'terrain.bin').read_bytes()
     assert terrain==(OUTPUT/'terrain.bin').read_bytes()
+    assert (root/'map.json').read_bytes()==(OUTPUT/'map.json').read_bytes()
     edges=Counter()
     area=0
     for a,b,c,d,e,f in struct.iter_unpack('<iiiiii',terrain):

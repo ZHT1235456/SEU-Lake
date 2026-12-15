@@ -1,4 +1,5 @@
 import { campusShell, campusFinish } from "./campus";
+import { libraryId } from "../../../packages/geo/library";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Ground } from "../../../packages/geo";
@@ -118,6 +119,7 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
   }
   const roofs: number[] = [];
   const walls = g.map.buildings
+    .filter((b) => !paths.library || b.id !== libraryId)
     .flatMap((b) =>
       b.id !== "1056927538"
         ? [b]
@@ -165,7 +167,7 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
   const lamp = bulbs.mesh.material;
   let n = 0;
   for (const { a, b, width, bridge, kind, id } of paths.strips) {
-    if (id === g.site?.bridge.id) continue;
+    if (id === g.site?.bridge.id || paths.library?.managed(id)) continue;
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
       dy = b[2] - a[2],
@@ -225,7 +227,10 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
           pitch,
         );
   }
-  for (const [x, z, y] of paths.piers) put(x, y * 0.5, z, 1, y, 1, 0x786e65);
+  for (const [x, z, y] of paths.piers) {
+    const gap = paths.library && x > 130 && z > 325 ? 0.54 : 1;
+    put(x, y * 0.5, z, gap, y, gap, 0x786e65);
+  }
   const road = new T.BufferGeometry();
   road.setAttribute("position", new T.Float32BufferAttribute(paving, 3));
   road.setAttribute("color", new T.Float32BufferAttribute(pavingColor, 3));

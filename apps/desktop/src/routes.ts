@@ -13,6 +13,23 @@ export function route(index: number, t: number) {
   } else if (index === 1) {
     pos.set(-42 + 14 * Math.cos(a), 0.83, 195 + 45 * Math.sin(a));
     target.set(58, 6, 178 + 26 * Math.sin(a));
+  } else if (index === 3) {
+    pos.set(394 + 12 * Math.sin(a), 3.8 + 1.5 * Math.cos(a), 644 + Math.sin(a));
+    target.set(389, 7, 565);
+  } else if (index === 4) {
+    pos.set(
+      168 + 17 * Math.sin(a),
+      13 + 7 * Math.cos(a),
+      468 + 21 * Math.cos(a),
+    );
+    target.set(204, 4, 433);
+  } else if (index === 5) {
+    pos.set(
+      574.65 + 1.3 * Math.cos(a),
+      3.65 + 1.2 * Math.sin(a),
+      456 + 8 * Math.sin(a),
+    );
+    target.set(551, 0.54, 435);
   } else {
     pos.set(
       10 + 470 * Math.sin(a),
@@ -38,7 +55,7 @@ export function benchmark(
   const frames: number[] = [],
     quick = mode === "effects",
     stress = mode === "stress",
-    locked = mode === "locked",
+    locked = mode === "locked" || mode === "library",
     duration = quick ? 5000 : (stress || locked) && !extended ? 10000 : 60000;
   const count =
     mode === "water" || mode === "fleet"
@@ -50,7 +67,14 @@ export function benchmark(
           : 9;
   return (now: number, camera: T.PerspectiveCamera) => {
     if (phase >= count) return;
-    const index = mode === "water" ? 1 : quick ? 0 : phase % 3;
+    const index =
+      mode === "library"
+        ? 3 + phase
+        : mode === "water"
+          ? 1
+          : quick
+            ? 0
+            : phase % 3;
     if (start < 0) {
       start = now + 2000;
       effects(quick ? phase : 0);

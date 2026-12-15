@@ -1,4 +1,5 @@
 import { segment, type Ground } from "./index.ts";
+import { local } from "./library.ts";
 import type { Paths } from "./paths.ts";
 export type Tree = {
   id: string;
@@ -23,6 +24,14 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
   }
   const trees: Tree[] = [];
   function add(id: string, x: number, z: number, h: number, tone: number) {
+    if (roads.library && x > 145 && z > 485) {
+      const [u, v] = local(x, z);
+      if (
+        (Math.abs(u) < 200 && v > -47 && v < 159) ||
+        (Math.abs(u) < 45 && v > -110 && v <= -47)
+      )
+        return;
+    }
     if (
       g.site?.field &&
       id.startsWith("tree:") &&

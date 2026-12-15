@@ -2,6 +2,7 @@ import { boundary, segment, type Ground, type Point } from "./index.ts";
 import { shoreAccess } from "./shore.ts";
 import { trail } from "./trail.ts";
 import { promenade } from "./promenade.ts";
+import { libraryPlan, outline } from "./library.ts";
 export function paths(g: Ground) {
   const strips: {
     a: Point;
@@ -12,6 +13,12 @@ export function paths(g: Ground) {
     id: string;
   }[] = [];
   const piers: Point[] = [];
+  const library = g.map.library ? libraryPlan(g) : null;
+  const footprints = library?.spans.map((span) => ({
+    span,
+    points: outline(span),
+  }));
+  if (library) piers.push(...library.piers);
   const site = g.site;
   const path = site?.field ? promenade(g) : null;
   const east = site?.field ? trail(g) : null;
@@ -32,6 +39,21 @@ export function paths(g: Ground) {
     }
   }
   for (const r of g.map.roads) {
+    if (library?.managed(r.id)) {
+      const span = library.spans.find((s) => s.id === r.id);
+      if (span)
+        for (let i = 1; i < span.points.length; i++) {
+          strips.push({
+            a: [...span.points[i - 1], span.h],
+            b: [...span.points[i], span.h],
+            width: span.width,
+            bridge: true,
+            kind: r.kind,
+            id: r.id,
+          });
+        }
+      continue;
+    }
     if (site && r.id === site.bridge.id) {
       const { axis, length, deck, width } = site.bridge;
       const start = [...axis(0), deck],
@@ -110,8 +132,13 @@ export function paths(g: Ground) {
   const steps = strips.filter((s) => s.kind === "steps");
   const bridges = strips.filter((s) => s.bridge);
   function deck(x: number, z: number) {
+    if (footprints && x > 115 && z > 305) {
+      for (const entry of footprints)
+        if (boundary(x, z, entry.points).d <= 0.0001) return entry.span.h;
+    }
     let top = 0;
     for (const s of bridges) {
+      if (library?.managed(s.id)) continue;
       const q = segment(x, z, s.a, s.b);
       const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
       const along =
@@ -128,9 +155,23 @@ export function paths(g: Ground) {
     if (east?.blocked(x, z) || access?.blocked(x, z)) return null;
     if (site?.fence && segment(x, z, site.fence.a, site.fence.b).d < 0.24)
       return null;
-    if (Math.abs(x) > 575 || z < -475 || z > 875 || g.building(x, z))
+    if (
+      x < -575 ||
+      x > (library ? 589 : 575) ||
+      z < -475 ||
+      z > 875 ||
+      g.building(x, z)
+    )
       return null;
     const y = deck(x, z);
+    if (library && x > 115 && z > 305) {
+      if (library.blocked(x, z)) return null;
+      if (y > 0) return y;
+      const margin = g.distance(x, z);
+      if (margin < 0.24) return null;
+      const top = library.footway(x, z);
+      if (top !== undefined) return top;
+    }
     if (!y && g.distance(x, z) < (site?.bank.walkMargin ?? 0.4)) return null;
     if (site) {
       const { edge, front, start, end, top, width } = site.terrace;
@@ -193,6 +234,7 @@ export function paths(g: Ground) {
     return y;
   }
   return {
+    library,
     access,
     step,
     east,

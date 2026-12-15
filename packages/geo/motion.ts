@@ -33,12 +33,14 @@ export type TrackSample = [
   speed: number,
   effort?: number,
   tick?: number,
+  portN?: number,
+  starboardN?: number,
 ];
 // Effort only drives the visual aeration. A free-rolling hull still displaces water.
 export const propEffort = (s: { port: number; starboard: number }) =>
   Math.min(1, (Math.abs(s.port) + Math.abs(s.starboard)) / 72);
 export const trackHz = 15;
-export const trackSeconds = 3.6;
+export const trackSeconds = 4;
 export type Steering = "simple" | "hydro";
 export function createBoat(
   g: Ground,
@@ -77,8 +79,14 @@ export function createBoat(
   let accumulator = 0,
     step = 0;
   const radius = shape?.radius ?? 0.95;
+  const shoreAt =
+    g.shoreAt ?? ((x: number, z: number) => boundary(x, z, g.lake));
+  const barriers = [
+    ...(roads.obstructions ?? []),
+    ...(roads.library?.limits ?? []),
+  ];
   function sample(x: number, z: number) {
-    const q = boundary(x, z, g.lake);
+    const q = shoreAt(x, z);
     let margin = -q.d - radius,
       obstacle = "岸线",
       nx = q.x,
@@ -92,7 +100,9 @@ export function createBoat(
         nz = c;
       }
     }
-    for (const blocker of roads.obstructions ?? []) {
+    for (const blocker of x > 130 && z > 320
+      ? barriers
+      : (roads.obstructions ?? [])) {
       const q = boundary(x, z, blocker.points);
       if (q.d - radius < margin) {
         margin = q.d - radius;
@@ -130,7 +140,7 @@ export function createBoat(
       local.along <= bank.zone[1];
     if (shape && fromShore) {
       if (roads.deck(x, z)) return { reason: "桥面不能放艇，请移至岸边" };
-      const q = boundary(x, z, g.lake);
+      const q = shoreAt(x, z);
       if (q.d > 6 || roads.walk(x, z) === null)
         return { reason: "请走到距水边 6 米内的陆地" };
       const d = Math.max(q.d, 0.001);
@@ -275,6 +285,8 @@ export function createBoat(
               ? Math.abs(throttle)
               : 0,
           (step - 1) / (60 / trackHz),
+          model === "hydro" ? fluid.port : undefined,
+          model === "hydro" ? fluid.starboard : undefined,
         ]);
         track.length = Math.min(trackSeconds * trackHz, track.length);
       }

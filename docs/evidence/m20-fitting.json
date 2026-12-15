@@ -1,0 +1,24 @@
+{
+  "browser": "158.0.4370.61",
+  "origin": "offline-cache",
+  "images": {
+    "medium": "5ad60fd57490bf13f698380825ba8b68431f498d470823c862faab1d609709ff",
+    "workshop": "ba0611d35258a63dadafa86bda0b6dd1d088d91b2abe866b0711b4ce27b40643",
+    "blocked": "b00667198515801c397e0f8eba5b20b5f3d8889545af43ec4c22acf5a20fd6ee",
+    "bound": "7e8179971da70ecbe62835b0edc94f922d780f483197890250c75b73bcd12309",
+    "detached": "5ea2fd2bd25da0f4c8b58294605e7c4dfad240a3b3cbeefe73e4748ad963ffbc",
+    "compact": "00ec20eadc7a8a235ef4e80c13d4c217b9936a91ce79180558d6c9abc7d18b02",
+    "onwater": "c445f60012452c30c9c5c9a22fadf7f49153594564b1a19172c5bf130b87ad1b",
+    "wake": "8e90abda5a870bbfa9ddda366b98a9838bcecf90cebdfa54c7fdaaaba5902656",
+    "aboard": "02eb2faf7fa5cf60d8e6c28fe0366def361df415c2717e6a335efac3f85208c6",
+    "default": "26a09bee93de6ee3ecc1514c757af0ac4c0c7242d2912e03349016954d809b09"
+  },
+  "number": "17",
+  "angles": {
+    "BowHatch": 55,
+    "SternHatch": 0
+  },
+  "attachedY": 0.2392,
+  "detachedY": 0.2392,
+  "errors": []
+}

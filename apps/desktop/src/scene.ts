@@ -1,5 +1,6 @@
 import atmosphere from "./sky.glsl?raw";
 import { land } from "./land";
+import { campusWaters } from "./library";
 import { fieldwork } from "./fieldwork";
 import { district } from "./district";
 import { foreshore } from "./foreshore";
@@ -121,6 +122,9 @@ export async function makeWorld(
   water.position.y = g.site?.bank.waterLevel ?? 0;
   const roads = paths(g);
   const { surface, night, lamp } = land(scene, g, roads);
+  const library = roads.library
+    ? campusWaters(scene, g, roads, night)
+    : undefined;
   if (g.site) district(scene, g, roads);
   const loader = new GLTFLoader();
   const launch = new T.Group(),
@@ -189,6 +193,7 @@ export async function makeWorld(
   key.shadow.normalBias = 0.05;
   key.shadow.bias = -0.0002;
   return {
+    library,
     banks,
     field,
     craft,

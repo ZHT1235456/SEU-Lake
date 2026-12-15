@@ -5,7 +5,15 @@ import assert from "node:assert/strict";
 import { cpus, freemem, totalmem } from "node:os";
 const mode = process.argv[2] || "effects";
 assert.ok(
-  ["effects", "stress", "routes", "locked", "water", "fleet"].includes(mode),
+  [
+    "effects",
+    "stress",
+    "routes",
+    "locked",
+    "library",
+    "water",
+    "fleet",
+  ].includes(mode),
 );
 const path = join(
   process.env.LOCALAPPDATA,
@@ -23,6 +31,7 @@ const study = [
   "m17",
   "m18",
   "m19",
+  "m20",
 ].find((name) => process.argv.includes("--" + name));
 const extended =
     study === "m13" ||
@@ -30,7 +39,8 @@ const extended =
       study === "m16" ||
       study === "m17" ||
       study === "m18" ||
-      study === "m19") &&
+      study === "m19" ||
+      study === "m20") &&
       (mode === "water" || mode === "fleet")),
   load = [];
 const repeat = extended && process.argv.includes("--repeat");
@@ -79,7 +89,8 @@ const proc = spawn(
     study !== "m16" &&
     study !== "m17" &&
     study !== "m18" &&
-    study !== "m19"
+    study !== "m19" &&
+    study !== "m20"
     ? "out/SEU-Lake-" + study.toUpperCase() + ".exe"
     : "out/SEU-Lake.exe",
   ["--" + mode],
@@ -144,6 +155,8 @@ try {
       (r) => r.event === "frame-sample" && r.shadersOK && !r.glError,
     ),
   );
+  if (mode === "library")
+    assert.ok(rows.every((r) => r.width === 1920 && r.height === 1080));
   if (extended) {
     assert.ok(
       rows.every(

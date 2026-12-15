@@ -1,0 +1,19 @@
+{
+  "places": [
+    "图书馆 · 月牙湾",
+    "石阶 · 长池",
+    "九曲桥",
+    "桥上 · 望图书馆",
+    "北溪 · 石桥",
+    "东溪 · 林径",
+    "图书馆 · 全景"
+  ],
+  "walkBridge": true,
+  "launchPool": true,
+  "visibleOrangePixels": 1131,
+  "films": [
+    4,
+    5
+  ],
+  "errors": []
+}

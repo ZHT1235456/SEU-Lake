@@ -1,6 +1,18 @@
-# 开发交接 · 2026-12-14
+# 开发交接 · 2026-12-15
 
-## GitHub 公开仓库、Release 发布与中文技术论文
+## M20 图书馆周边水系与双桨尾流
+
+[本机程序](../out/SEU-Lake.exe) · [19 秒月牙湾试航](../out/m20/图书馆月牙湾试航.mp4) · [操作、视频时间索引、算法与复现步骤](M20.md) · [素材台账](ASSETS.md)
+
+- **水系与场景**　按 `L` 进入图书馆月牙湾，`Shift+L` 反向切换，`1` 回西岸。两段 12 月 15 日的步行影像用于前广场、长池、石阶、馆门、九曲桥、河岸和绿化的外观比对。利用同一份 OSM 快照补提 14 段水道，约 444 米。主湖和月牙湾分别计算下水位置。新增 7 个机位、3 条电影镜头，联通 14 处可步行桥面。个人校正与缓存继续分开。
+- **地理复核**　`python tools/build-world/build.py` 与 `python tools/build-world/check.py` 核对 168 个分区和 1,683 条内部接缝，地图及地形文件可逐字节再现。和 M19 相比有 11 区的地形字节改变，西岸移动单点试验重建 4 区。楼高、背面、屋面、植被和水道宽度为估计。保守阻止艇穿过低桥的规则只用于模拟。未获得真实净空、水深或可航性数据。
+- **尾流**　单艇、编队和回看共用 960 × 960 局部 GPU 纹理。左右桨独立，弧纹随历史艇位和水流扩散。`node tests/m19-wake.mjs --m20` 检查三队形，最大[通道相对差](evidence/m20-wake.json)为 1.490%。`node tools/m20/wash.mjs` 的[同机位仿真对比](evidence/m20-wash.json)显示，第 8 秒白沫亮迹从 0.746 缩短到 0.456 个艇长。数值只用于渲染回归。波高、波速和流场尚未实测。
+- **验证**　`pnpm.cmd test` 通过 54 项。新测试覆盖桥头双向接坡、月牙湾下水、石堰与栏板、独立推流、漂移和衰减。Playwright 验证[七机位与放艇后的艇身可见性](evidence/m20-views.json)、[离线装配和驾驶](evidence/m20-fitting.json)、[上位机对称布局、回看及 CSV 导出](evidence/m20-ui.json)。`node tests/tour.mjs --m20` 的[全屏漫游](evidence/m20-tour.json)通过。试航 456 帧已编码并全片解码检查。
+- **构建**　`pnpm.cmd build` 写入 `out/SEU-Lake.exe`，SHA-256 为 `d0973a118650238ab4fb58d230d688c3edcea5771c1fbd31d2dfbb6ada5f142f`。单独重建 M20 前端，逐个核对所用网页文件与打包时完全一致。基础构建未加载本机精修资产，也通过了月牙湾、步行、俯视地图跳九曲桥的检查。此次只在本机开发，保留 M19 的已发布版本和论文。
+- **性能**　在 Intel Arc 140V、1920 × 1080、内置地图离线模式运行 `node tests/bench.mjs library --m20`。月牙湾、九曲桥和东溪各测 10 秒，[三段均约 30 FPS](evidence/m20-library.json)，最长帧 34.1 ms。`node tests/bench.mjs fleet --m20` 的[五艇 60 秒](evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。`node tests/bench.mjs locked --m20` 在[原有三条路线](evidence/m20-locked.json)均约 30 FPS，最慢帧 33.9 ms。这些结果覆盖指定机位和时长。
+- **下一步**　从长片的重复路段提取同一桥墩和石阶的多视角对应点，先校正桥头、岸坡落差和水道宽度。待有已授权的同步航速、桨推力及标定镜头后，再比较不同航速下的波峰距离和消散曲线。
+
+## GitHub 公开仓库、Release 发布与中文技术论文 · 2026-12-14
 
 - **公开仓库与 Release**　按用户最新决定，通过本地 GitHub 凭证与代理证书配置创建公开仓库 `https://github.com/ZHT1235456/SEU-Lake`，将仓库源码、渲染截图与文档推送至 `main` 分支，并将 `out/SEU-Lake.exe`（SHA-256 `417453a54efe7284cb99e2f185a2697d6be7fe70ea5a00e2d73ca113dbe87e62`）作为 `v0.1.0` Release 资产上传。原始现场照片、视频母带及本地日志继续由 `.gitignore` 严格隔离，未提交至仓库。
 - **规范化 README 与中文 LaTeX 论文**　补充整理 `above.png`、`boat.png`、`spring.png`、`rain.png` 至 `docs/screenshots/`（共 10 张程序渲染截图），重写 [README.md](../README.md)；并在 `docs/` 下撰写并编译了 [《基于实拍视频的东南大学湖面数字孪生系统》](基于实拍视频的东南大学湖面数字孪生系统.tex)（[PDF](基于实拍视频的东南大学湖面数字孪生系统.pdf)，XeLaTeX 编译 5 页 A4，含 TikZ 彩色系统流程图、数学公式、10 张截图与实机基准汇总表）。

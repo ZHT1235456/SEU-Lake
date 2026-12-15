@@ -1,5 +1,6 @@
 """Static build from the checked-in WGS84 source. No network or raster imagery required."""
 from pathlib import Path
+from library import library_district
 import json, math, hashlib, struct
 from shapely import Polygon, LineString, box, constrained_delaunay_triangles, union_all, get_parts
 
@@ -28,8 +29,9 @@ def extract(source):
     ways={w['id']:{**w,'points':[project(p) for p in w['points']]} for w in source['ways']}
     lake=Polygon(ways[WATER_ID]['points'])
     assert lake.is_valid and lake.area>90000
-    # Only the campus lake is navigable. Adjoining bodies are shown as context.
-    area=lake.buffer(245)
+    # Keep the original footprint and include paths all around the library.
+    area=lake.buffer(245).union(box(145,300,580,733))
+    library=library_district(ways, WATER_ID)
     roads=[]; buildings=[]; water=[]; woods=[]
     for key,w in ways.items():
         p=w['points']; tags=w['tags']
@@ -51,7 +53,7 @@ def extract(source):
                 buildings.append(dict(id=key,name=tags.get('name',''),points=p[:-1],height=h,estimated='height' not in tags))
             elif tags.get('natural')=='water':water.append(dict(id=key,points=p[:-1]))
             elif tags.get('natural')=='wood':woods.append(p[:-1])
-    return dict(schema=1,version='2026.12-m1',origin=ORIGIN,scale=scale,water=water,roads=roads,buildings=buildings,woods=woods,
+    return dict(schema=1,library=library,version='2026.12-m1',origin=ORIGIN,scale=scale,water=water,roads=roads,buildings=buildings,woods=woods,
                 lakeId=WATER_ID,attribution=source['credit'],sourceSHA256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
                 verticalDatum='local assumed water level = 0 m',west=[-86,185],surveyed=False)
 

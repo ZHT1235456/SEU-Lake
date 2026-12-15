@@ -46,17 +46,16 @@ async function log(report: object) {
 }
 async function run() {
   const experiment = desktop ? await invoke<string>("experiment") : "";
-  const { config, origin, sync } = await source(
-    embeddedBoat
-      ? (pack) => {
-          try {
-            westLayout(pack.map, true, !!surfaces);
-          } catch {
-            throw Error("西岸地理基准不兼容");
-          }
-        }
-      : undefined,
-  );
+  const { config, origin, sync } = await source((pack) => {
+    if (pack.map.library?.revision !== "library-m20.1")
+      throw Error("地形包缺少图书馆水系");
+    if (!embeddedBoat) return;
+    try {
+      westLayout(pack.map, true, !!surfaces);
+    } catch {
+      throw Error("西岸地理基准不兼容");
+    }
+  });
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -111,7 +110,9 @@ async function run() {
     ? "1"
     : (localStorage.getItem("seu.quality") ?? "1");
   limit.value = experiment
-    ? experiment === "locked" || experiment === "fleet"
+    ? experiment === "locked" ||
+      experiment === "fleet" ||
+      experiment === "library"
       ? "30"
       : "0"
     : (localStorage.getItem("seu.limit") ?? "0");
@@ -326,6 +327,7 @@ async function run() {
     // Individual blades subtend less than a pixel from the aerial route.
     trees.meadow.visible = output.position.y < 300;
     world.banks?.update(output, +quality.value);
+    world.library?.update(output);
     world.field?.update(output);
     renderer.render(scene, output);
     if (experiment === "fleet") bench?.(now, camera);

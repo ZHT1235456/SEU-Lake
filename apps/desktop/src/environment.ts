@@ -134,6 +134,7 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
       trees.shore?.season(season);
       w.finish?.update(season, day, cover);
       w.banks?.season(season, day);
+      w.library?.season(season);
       w.field?.season(season, day, cover);
       trees.mat.color.setHex([0x958279, 0xdfffad, 0xffffff, 0xff8e39][season]);
       trees.mat.alphaTest = [0.87, 0.44, 0.26, 0.54][season];

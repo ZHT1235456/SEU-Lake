@@ -903,6 +903,8 @@ export function fieldwork(
         "vec3 surfaceNormal = normalize",
         `
     vec2 uv=worldPosition.xz;
+    float reachX=smoothstep(85.,221.,uv.x)*smoothstep(293.,351.,uv.y);
+    float shelter=reachX*mix(.85,1.,smoothstep(221.,300.,uv.x));
     vec2 air=vec2(.58,-.81462);
     vec2 across=vec2(-air.y,air.x);
     vec2 phase=vec2(dot(uv,across),dot(uv,air));
@@ -913,6 +915,7 @@ export function fieldwork(
     vec2 veer=texture2D(facets,uv.yx/vec2(49.,19.)+vec2(-.014,.097)*time,.55).xy-.5;
     vec2 tilt=.57*sw+.84*cut+.63*cap+.38*veer;
     noise.xy=noise.xy*.36+(.001+.102*chop)*(air*tilt.y+.58*across*tilt.x);
+    noise.xy*=1.-shelter*.58;
     vec3 surfaceNormal = normalize`,
       )
       .replace(
@@ -944,6 +947,14 @@ export function fieldwork(
         waveLight=max(waveLight,vec3(.056,.073,.096));
         vec3 mixed=mix(glint,waveLight*exposure,.24+(.48+.10*windFacing)*rough);
         outgoingLight=mix(outgoingLight,mixed,.87*grazing);
+        // Smaller fetch in the sheltered reaches around the library. Preserve
+        // the actual mirrored columns, foliage and sky at grazing angles.
+        float mottling=.94+.062*sin(uv.x*.73+uv.y*.29)+.21*tilt.x+.22*tilt.y;
+        vec3 riverbed=daylight*mix(vec3(.030,.055,.045),vec3(.051,.057,.031),smoothstep(551.,597.,uv.y))*mottling;
+        float viewCos=clamp(dot(surfaceNormal,eyeDirection),0.,1.);
+        float sheen=.039+.82*pow(1.-viewCos,3.45);
+        vec3 quiet=mix(riverbed,glint,sheen)+daylight*vec3(.046,.052,.047)*flash;
+        outgoingLight=mix(outgoingLight,quiet,.91*shelter);
         float underArch=1.-smoothstep(5.,31.,max(toDeck.y,toDeck.x*2.));
         outgoingLight*=(.11+.89*sky)*(1.-.45*underArch);
         gl_FragColor=vec4(max(outgoingLight,vec3(.001)),alpha);`,

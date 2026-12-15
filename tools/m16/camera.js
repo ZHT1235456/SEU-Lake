@@ -12,6 +12,7 @@ window.renderField = async ({
   boat,
   wake,
   samples,
+  pool,
   survey,
   facade,
 }) => {
@@ -30,7 +31,7 @@ window.renderField = async ({
   const env = environment(world, renderer);
   if (facade) return facades(world, renderer, env);
   if (survey) return flight(world, renderer, env);
-  if (wake) return trial(world, renderer, env, samples);
+  if (wake) return trial(world, renderer, env, samples, pool);
   const el = (id) => document.getElementById(id);
   const result = [];
   for (const {

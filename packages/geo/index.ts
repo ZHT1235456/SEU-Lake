@@ -1,7 +1,9 @@
 import { refineBank, type WestLayout } from "./west.ts";
+import { plazas, poolId } from "./library.ts";
 export type Point = number[];
 export type Shape = { id: string; points: Point[] };
 export type MapData = {
+  library?: { revision: string; northCount: number; channel: Point[] };
   origin: number[];
   scale: number[];
   west: Point;
@@ -57,6 +59,13 @@ export function boundary(x: number, z: number, p: Point[]) {
 export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
   const raw = site ? refineBank(input, site) : input;
   const lake = m.water.find((w) => w.id === m.lakeId)!.points;
+  const pool = m.library && m.water.find((w) => w.id === poolId)?.points;
+  function shoreAt(x: number, z: number) {
+    const wet = boundary(x, z, lake);
+    if (!pool || z < 455 || x < 75) return wet;
+    const second = boundary(x, z, pool);
+    return wet.d < second.d ? wet : second;
+  }
   const distance = (x: number, z: number) =>
     Math.min(...m.water.map((w) => boundary(x, z, w.points).d));
   const xyz = new Float32Array((raw.length / 2) * 3),
@@ -76,7 +85,8 @@ export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
         (0.23 * Math.sin(x * 0.08) * Math.cos(z * 0.17) +
           0.21 * Math.sin(0.13 * z)) +
       Math.min(1, s / 65) * 1.1 * Math.sin(x * 0.04) * Math.sin(0.035 * z);
-    xyz.set([x, site ? site.bank.height(x, z, s, y) : y, z], i * 1.5);
+    const h = m.library ? plazas(x, z, s, y) : y;
+    xyz.set([x, site ? site.bank.height(x, z, s, h) : h, z], i * 1.5);
     shore[i / 2] = s;
     if (i % 6 === 4) {
       const a = Math.floor((raw[i - 4] + raw[i - 2] + raw[i]) / 60000),
@@ -160,6 +170,16 @@ export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
         boundary(x, z, w.points).d < r,
     );
   }
-  return { map: m, lake, xyz, shore, height, distance, building, site };
+  return {
+    map: m,
+    lake,
+    xyz,
+    shore,
+    height,
+    distance,
+    building,
+    site,
+    shoreAt,
+  };
 }
 export type Ground = ReturnType<typeof ground>;

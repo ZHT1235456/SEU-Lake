@@ -1,5 +1,6 @@
 import * as T from "three";
 import { boundary } from "../../../packages/geo";
+import { place } from "../../../packages/geo/library";
 import { route } from "./routes";
 import { nearest, createBoat } from "../../../packages/geo/motion";
 import { boatVisuals } from "./wake";
@@ -45,7 +46,7 @@ export function explore(
   const presets = [
     { name: "西岸远眺", p: [-86, 3.25, 185], pitch: -0.135 },
     { name: "贴水观澜", p: [-45, 0.8, 185], pitch: 0.035 },
-    { name: "湖区俯瞰", p: [10, 876, 174], pitch: -Math.PI / 2 },
+    { name: "湖区俯瞰", p: [76, 876, 212], pitch: -Math.PI / 2 },
     { name: "对岸建筑", p: [19, 6, 168], pitch: 0.126 },
   ];
   const site = g.site;
@@ -103,6 +104,76 @@ export function explore(
       });
     }
     el("view").textContent = presets[0].name;
+  }
+  const libraryIndex = presets.length;
+  function forecourt(u: number, y: number, v: number) {
+    const [x, z] = place(u, v);
+    return [x, y, z];
+  }
+  const campusViews = roads.library
+    ? [
+        {
+          name: "图书馆 · 月牙湾",
+          p: forecourt(0.15, 4.02, 38.6),
+          to: forecourt(0, 6.32, -45),
+          fov: 47,
+        },
+        {
+          name: "石阶 · 长池",
+          p: forecourt(135, 2.23, 7.87),
+          to: forecourt(103, 1.18, 1.3),
+          fov: 54,
+        },
+        { name: "九曲桥", p: [143, 22.8, 463], to: [194, 1, 442], fov: 55 },
+        {
+          name: "桥上 · 望图书馆",
+          p: [185.84, 2.69, 448.79],
+          to: [294, 9.72, 466],
+          fov: 52,
+        },
+        {
+          name: "北溪 · 石桥",
+          p: [327, 3.6, 360.9],
+          to: [367, 0.24, 350],
+          fov: 50,
+        },
+        {
+          name: "东溪 · 林径",
+          p: [574, 3.6, 459],
+          to: [550, 0.55, 435],
+          fov: 56,
+        },
+        {
+          name: "图书馆 · 全景",
+          p: [440, 295, 771],
+          to: [364, 0, 489],
+          fov: 57,
+        },
+      ].map((v) => {
+        const dx = v.p[0] - v.to[0],
+          dz = v.p[2] - v.to[2];
+        return {
+          ...v,
+          yaw: Math.atan2(dx, dz),
+          pitch: Math.atan2(v.to[1] - v.p[1], Math.hypot(dx, dz)),
+        };
+      })
+    : [];
+  presets.push(...campusViews);
+  const chooser = document.createElement("select");
+  if (campusViews.length) {
+    chooser.id = "places";
+    chooser.setAttribute("aria-label", "选择水域与机位");
+    chooser.title = "图书馆与周边水域 · 按 L 切换机位";
+    chooser.add(new Option("西岸 · 实验水域", "0"));
+    campusViews.forEach(({ name }, i) =>
+      chooser.add(new Option(name, String(libraryIndex + i))),
+    );
+    chooser.onchange = () => {
+      select(+chooser.value);
+      chooser.blur();
+    };
+    document.querySelector(".brand")!.append(chooser);
   }
   const modes = ["步行", "飞行", "俯视", "电影", "驾驶"];
   let mode = 1,
@@ -173,6 +244,12 @@ export function explore(
     { text: "两江北路桥", x: bridge[0], z: bridge[1], left: true },
     { text: "九曲桥", x: 186, z: 443, left: false },
     { text: "实验艇", x: 0, z: 0, left: false },
+    ...(roads.library
+      ? [
+          { text: "李文正图书馆", x: 387, z: 467, left: false },
+          { text: "月牙湾", x: 393, z: 631, left: false },
+        ]
+      : []),
     ...(roads.path
       ? [
           {
@@ -190,6 +267,8 @@ export function explore(
     if (j === 4) node.className = "vessel";
     node.onclick = () => {
       if (j === 4) switchTo(4);
+      else if (roads.library && (j === 5 || j === 6 || j === 3))
+        select(libraryIndex + (j === 3 ? 2 : j === 5 ? 6 : 0));
       else {
         pos.x = v.x;
         pos.z = v.z;
@@ -246,13 +325,26 @@ export function explore(
     yaw = i === 2 ? 0 : site?.field && i === 0 ? -1.376 : -Math.PI / 2;
     fov = site?.field && i === 0 ? 58 : site?.field && i === 3 ? 34 : 56;
     roll = 0;
-    if (i >= 4 && site) {
+    chooser.value = String(i >= libraryIndex ? i : 0);
+    if (i >= libraryIndex) {
+      const v = campusViews[i - libraryIndex];
+      yaw = v.yaw;
+      fov = v.fov;
+    } else if (i >= 4 && site) {
       const projection = i === 4 ? site.fit.projection : photos[i - 5];
       yaw = -T.MathUtils.degToRad(projection.angles[0]);
       roll = T.MathUtils.degToRad(projection.angles[2]);
       fov = projection.vfov;
     }
-    span = 916;
+    // Choose a local tracking shot when the user enters movie mode.
+    film =
+      i >= libraryIndex
+        ? [3, 3, 4, 4, 5, 5, 3][i - libraryIndex]
+        : i < 3
+          ? i
+          : 0;
+    (el("film") as HTMLSelectElement).value = String(film);
+    span = 1000;
   }
   function switchTo(i: number, relaunch = false) {
     roll = 0;
@@ -289,9 +381,9 @@ export function explore(
       const h = roads.walk(eye.x, eye.z);
       const local =
         prev === 1 &&
-        roads.access &&
+        (roads.access || roads.library) &&
         eye.y - g.height(eye.x, eye.z) < 4 &&
-        g.distance(eye.x, eye.z) > 0;
+        (g.distance(eye.x, eye.z) > 0 || roads.deck(eye.x, eye.z) > 0);
       let [a, c] = nearest(
         local ? eye.x : x,
         local ? eye.z : z,
@@ -299,8 +391,8 @@ export function explore(
       );
       // At pedestrian height stay on this bank even if the gaze crosses the lake.
       // If the launch strip is one step ahead, approach it only over walkable ground.
-      if (local && h !== null) {
-        const shore = boundary(a, c, g.lake);
+      if (local && h !== null && !roads.deck(a, c)) {
+        const shore = g.shoreAt(a, c);
         if (shore.d > 6 && shore.d <= 7.25) {
           const fraction = (shore.d - 5.85) / shore.d;
           const sx = a + fraction * (shore.x - a),
@@ -381,6 +473,21 @@ export function explore(
     if (e.repeat) return;
     keys.add(e.code);
     if (e.code === "KeyR") select(selected);
+    if (
+      e.code === "KeyL" &&
+      campusViews.length &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey
+    ) {
+      const n = campusViews.length;
+      select(
+        libraryIndex +
+          (selected < libraryIndex
+            ? 0
+            : (selected - libraryIndex + (e.shiftKey ? -1 : 1) + n) % n),
+      );
+    }
     if (e.code === "KeyI") el("stats").click();
     if (e.code === "KeyV" && mode === 4) el("aboard").click();
     if (e.key === "0" && roads.east) select(9);
@@ -426,7 +533,7 @@ export function explore(
           tryStep(pos.x, pos.z + dz);
         }
       } else {
-        pos.x = clamp(pos.x + dx, -580, 580);
+        pos.x = clamp(pos.x + dx, -580, 590);
         pos.z = clamp(pos.z + dz, -480, 880);
         pos.y =
           mode === 2
@@ -485,6 +592,22 @@ export function explore(
               }
             }
           }
+          if (roads.library && x > 130 && z > 320) {
+            // The south pool has a vertical coping above the terrain.
+            // Keep a low chase camera on the water side of the stone lip.
+            if (z > 568 && y < 1.46 && g.shoreAt(x, z).d > -0.18) break;
+            const deck = roads.deck(x, z);
+            if (deck && y > deck - 0.49 && y < deck + 0.15) break;
+            if (
+              roads.library.limits.some(
+                (s) =>
+                  s.id === "S-ridge" &&
+                  y < 1.25 &&
+                  boundary(x, z, s.points).d < 0.14,
+              )
+            )
+              break;
+          }
           if (
             g.building(x, z, 0.13) ||
             g.height(x, z) > y - 0.12 ||
@@ -510,7 +633,7 @@ export function explore(
       goal.rotation.set(pitch, yaw, 0, "YXZ");
       el("speed").textContent = boat.groundSpeed.toFixed(1) + " m/s";
     }
-    const nearby = mode === 0 && boundary(pos.x, pos.z, g.lake).d <= 6;
+    const nearby = mode === 0 && g.shoreAt(pos.x, pos.z).d <= 6;
     el("launch").hidden = !nearby || (!shape && !!roads.deck(pos.x, pos.z));
     if (shape && mode === 0) {
       const reason = nearby ? boat.plan(pos.x, pos.z, true).reason : "";

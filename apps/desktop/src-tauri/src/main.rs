@@ -32,6 +32,7 @@ fn experiment() -> String {
                     | "--stress"
                     | "--tour"
                     | "--locked"
+                    | "--library"
                     | "--water"
                     | "--fleet"
                     | "--journey"

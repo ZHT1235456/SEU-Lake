@@ -1,5 +1,12 @@
 import * as T from "three";
-import { resolution, spacing, folds } from "../../../packages/geo/wake";
+import {
+  resolution,
+  spacing,
+  folds,
+  initialSpread,
+  dispersion,
+  maxSpread,
+} from "../../../packages/geo/wake";
 import { trackHz, trackSeconds } from "../../../packages/geo/motion";
 
 // Batch the same ring and prop-wash primitives as the CPU reference. One
@@ -12,7 +19,7 @@ export function wakePass(renderer: T.WebGLRenderer) {
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const geo = new T.InstancedBufferGeometry(),
     quad = new T.PlaneGeometry(2, 2);
-  const max = 5 * trackHz * trackSeconds * 4;
+  const max = 5 * trackHz * trackSeconds * 7;
   const source = new T.InstancedBufferAttribute(
     new Float32Array(max * 4),
     4,
@@ -57,10 +64,11 @@ export function wakePass(renderer: T.WebGLRenderer) {
       float bell(float d){return exp(-d*d);}
       void main(){
         if(gain.x>0.){
-          float d=(radius-length(point))*${spacing};
-          float crest=${folds.map(([offset, w, g]) => `${g}*bell((d-${offset.toFixed(3)})/${w})`).join("+")};
           float behind=dot(point,gain.yz)/max(.001,length(point));
-          float lobe=max(0.,1.-2.45*(behind-.53)*(behind-.53));
+          float spread=min(${maxSpread},${initialSpread}+${dispersion}*radius*${spacing});
+          float d=(radius-length(point))*${spacing}/(spread*(.84+.16*behind*behind));
+          float crest=${folds.map(([offset, w, g]) => `${g.toFixed(3)}*bell((d-${offset.toFixed(3)})/${w})`).join("+")};
+          float lobe=max(0.,1.-1.64*(behind-.65)*(behind-.65));
           gl_FragColor=vec4(gain.x*crest*mix(1.,lobe*lobe,bias),0.,0.,0.);
         }else{
           float q=max(0.,1.-dot(point,point)/(radius*radius));
@@ -83,7 +91,7 @@ export function wakePass(renderer: T.WebGLRenderer) {
     aftZ: number,
     bias: number,
   ) {
-    source.setXYZW(count, x, z, r, r + 0.18 / spacing);
+    source.setXYZW(count, x, z, r, r + (0.18 * maxSpread) / spacing);
     gains.setXYZW(count++, amplitude, 255 * aftX, 255 * aftZ, bias);
   }
   function wash(x: number, z: number, r: number, foam: number, slick: number) {

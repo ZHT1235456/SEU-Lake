@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
   const survey =
     mode === "m16" ||
     mode === "m17" ||
+    mode === "m20" ||
     mode === "m19" ||
     mode === "m18" ||
     (mode === "development" && existsSync(file("../m16/textures/index.json")));

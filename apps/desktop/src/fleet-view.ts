@@ -69,6 +69,8 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
           a.speed + (b.speed - a.speed) * f,
           propEffort(a) + (propEffort(b) - propEffort(a)) * f,
           tick,
+          a.port + (b.port - a.port) * f,
+          a.starboard + (b.starboard - a.starboard) * f,
         ]);
       }
       return path;
@@ -100,6 +102,8 @@ export function fleetView(world: World, updateBoat: BoatLayer) {
             Math.hypot(s.u, s.v),
             propEffort(s),
             step / (60 / trackHz),
+            s.port,
+            s.starboard,
           ]);
           if (line.length > trackSeconds * trackHz) line.pop();
         });

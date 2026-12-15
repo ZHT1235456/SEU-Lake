@@ -1,0 +1,174 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { ground, boundary } from "../packages/geo/index.ts";
+import { westLayout } from "../packages/geo/west.ts";
+import { paths } from "../packages/geo/paths.ts";
+import { createBoat, trackHz, trackSeconds } from "../packages/geo/motion.ts";
+import { place, local, poolId, galleryTop } from "../packages/geo/library.ts";
+import { wakeField, resolution, spacing } from "../packages/geo/wake.ts";
+import map from "../scenes/seu-lake/map.json" with { type: "json" };
+const g = ground(
+  map,
+  new Int32Array(
+    Uint8Array.from(readFileSync("scenes/seu-lake/terrain.bin")).buffer,
+  ),
+  westLayout(map, true, true),
+);
+const roads = paths(g),
+  plan = roads.library;
+const shape = {
+  radius: 0.24,
+  length: 1.1,
+  width: 0.48,
+  clearance: 0.25,
+  probes: [-0.31, 0, 0.31],
+};
+test("Library channel connects to the west water, while the crescent is a separate launch basin", () => {
+  const pool = map.water.find((w) => w.id === poolId);
+  assert.equal(map.library.ways.length, 14);
+  for (const [x, z] of map.library.channel.slice(1, -1)) {
+    assert.ok(boundary(x, z, g.lake).d < -0.5);
+    assert.ok(g.shoreAt(x, z).d < -0.5);
+    if (!roads.deck(x, z)) assert.equal(roads.walk(x, z), null);
+  }
+  const p = place(0, 24);
+  assert.ok(boundary(...p, pool.points).d < -5);
+  assert.ok(boundary(...p, g.lake).d > 40);
+  assert.ok(g.shoreAt(...p).d < -5);
+  assert.equal(roads.walk(...p), null);
+  const boat = createBoat(g, roads, shape);
+  assert.equal(boat.launch(...place(0, 36), true), "");
+  assert.ok(boundary(boat.b.x, boat.b.z, pool.points).d < -1);
+  assert.ok(boat.edge(boat.b.x, boat.b.z).margin > 0);
+  assert.match(boat.plan(185.84, 448.79, true).reason, /桥面/);
+});
+test("All 14 bridge centre lines and their approaches can be walked without stepping into the water", () => {
+  assert.deepEqual(
+    ["glass", "slab", "ford"].map(
+      (t) => plan.spans.filter((s) => s.type === t).length,
+    ),
+    [1, 6, 7],
+  );
+  for (const { type, id, points, h } of plan.spans) {
+    for (let k = 1; k < points.length; k++) {
+      const a = points[k - 1],
+        b = points[k];
+      assert.equal(roads.step(...a, h, ...b), h, id + " segment " + k);
+      if (type !== "glass") {
+        const x = (a[0] + b[0]) / 2,
+          z = (a[1] + b[1]) / 2;
+        assert.ok(createBoat(g, roads, shape).edge(x, z).margin < 0, id);
+      }
+    }
+    for (const j of [0, points.length - 1]) {
+      const a = points[j],
+        b = points[j ? j - 1 : 1],
+        k = 1.5 / Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const x = a[0] + (a[0] - b[0]) * k,
+        z = a[1] + (a[1] - b[1]) * k;
+      assert.ok(g.distance(x, z) > 0.24, id + " landing " + j);
+      const y = roads.step(...a, h, x, z);
+      assert.notEqual(y, null, id + " apron " + j);
+      assert.equal(roads.step(x, z, y, ...a), h, id + " reverse " + j);
+    }
+  }
+});
+test("Plaza stairs, rails and rock ridge have matching physical limits", () => {
+  for (const [u, v] of [
+    [0, 0],
+    [120, 6],
+    [-135, -85],
+  ]) {
+    const [a, b] = local(...place(u, v));
+    assert.ok(Math.hypot(a - u, b - v) < 1e-6);
+  }
+  assert.equal(roads.step(...place(0, 8), 1.26, ...place(0, -96)), galleryTop);
+  assert.equal(roads.walk(...place(0, 10.36)), null);
+  assert.equal(roads.walk(...place(42, -2.56)), null);
+  for (const { a, b } of plan.rail)
+    assert.equal(roads.walk((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), null);
+  const contact = createBoat(g, roads, shape).edge(...plan.ridge[45]);
+  assert.equal(contact.obstacle, "岸石");
+  assert.ok(contact.margin < 0);
+  assert.ok(plan.piers.length > 0);
+});
+test("Signed twin propellers leave independent short jets while turning in place", () => {
+  const grid = wakeField(1.1, 0.48);
+  function foam(port, starboard, age = 0) {
+    grid.update([[0, 0, 0, 0, 0.5, 6, port, starboard]], age);
+    let sides = [0, 0];
+    for (let i = 0; i < resolution * resolution; i++) {
+      const x = grid.origin.x + ((i % resolution) + 0.5) * spacing;
+      sides[+(x > 0)] += grid.data[i * 4 + 1];
+    }
+    return sides;
+  }
+  const left = foam(36, 0),
+    right = foam(0, 36);
+  assert.ok(left[0] > 0 && left[0] > left[1] * 5);
+  assert.ok(right[1] > 0 && right[1] > right[0] * 5);
+  assert.ok(foam(36, -19).every((x) => x > 0));
+  assert.deepEqual(foam(36, 36, 0.5), [0, 0]);
+  assert.equal(grid.update([[0, 0, 0, 0, 0, 6, 0, 0]], 0), false);
+});
+test("A coasting hull leaves moving arcs in the original water, without motor foam", () => {
+  const field = wakeField(1.1, 0.48);
+  const record = [];
+  const writer = {
+    ring: (...p) => record.push(p),
+    wash: (_x, _z, _r, foam) => assert.equal(foam, 0),
+  };
+  const tick = [0, 0, Math.PI / 2, 1.7, 0, 6, 0, 0];
+  field.update([tick], 0.35, { east: 0, north: 0 }, undefined, writer);
+  assert.equal(record.length, 2);
+  assert.notEqual(record[0][2], record[1][2]);
+  const centre = field.origin.x + spacing * (record[0][0] + 0.5);
+  field.update(
+    [[0.1, 0.1, 0, 0, 0, 7, 0, 0], tick],
+    0.35,
+    { east: 0.6, north: 0 },
+    undefined,
+    writer,
+  );
+  assert.ok(record[2][2] > record[0][2]);
+  assert.ok(
+    Math.abs(
+      field.origin.x +
+        spacing * (record[2][0] + 0.5) -
+        centre -
+        0.6 * (0.35 + 1 / trackHz),
+    ) < 1e-6,
+  );
+  field.update([tick], 0.35, { east: 0.52, north: 0.16 }, undefined, writer);
+  assert.deepEqual(record[4].slice(2), record[0].slice(2));
+  assert.deepEqual(record[5].slice(2), record[1].slice(2));
+  const boat = createBoat(g, roads, shape, "hydro");
+  boat.launch(-55, 183);
+  boat.advance(trackSeconds, 1, 0.65, true);
+  assert.ok(boat.track.some((p) => p[7] > p[6]));
+});
+
+test("A hard differential turn retains a longer jet than a straight pass at the same hull speed", () => {
+  const grid = wakeField(1.1, 0.48);
+  const at = (left, right) => {
+    let white = 0;
+    const writer = {
+      ring: () => {},
+      wash: (_x, _z, _r, foam) => {
+        white += foam;
+      },
+    };
+    grid.update(
+      [[0, 0, 0, 2.4, 1, 6, left, right]],
+      0.34,
+      undefined,
+      undefined,
+      writer,
+    );
+    return white;
+  };
+  assert.equal(at(36, 36), 0);
+  assert.ok(at(36, 0) > 0);
+  assert.ok(at(0, 36) > 0);
+});

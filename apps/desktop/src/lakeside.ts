@@ -238,7 +238,9 @@ export function lakeside(
     clusters.push({ patch, sphere: grass.mesh.boundingSphere! });
   }
   // Rail posts and light coping on secondary spans follow the walking surface.
-  const spans = roads.bridges.filter((s) => s.id !== g.site!.bridge.id);
+  const spans = roads.bridges.filter(
+    (s) => s.id !== g.site!.bridge.id && !roads.library?.managed(s.id),
+  );
   const rails = batch(scene, new T.BoxGeometry(), spans.length * 5);
   for (const { a, b, width } of spans) {
     const yaw = Math.atan2(b[0] - a[0], b[1] - a[1]),

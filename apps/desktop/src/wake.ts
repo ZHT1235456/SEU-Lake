@@ -57,16 +57,18 @@ export function boatVisuals(
       vec3 grain=texture2D(bubbles,worldPosition.xz*.033+vec2(-.006,.004)*time).xyz-.5;
       vec3 flecks=texture2D(bubbles,worldPosition.xz*.161+vec2(.023,-.016)*time).xyz-.5;
       vec3 fines=texture2D(bubbles,worldPosition.zx*.46-vec2(.08,.16)*time).xyz-.5;
-      vec2 u=wakeUV+(.043*grain.xy+.016*flecks.xy+.006*fines.xy)*wakePatch.z;
+      vec2 eddy=texture2D(bubbles,worldPosition.zx*.011+vec2(.0011,-.002)*time).xy-.5;
+      vec2 u=wakeUV+(.118*eddy+.047*grain.xy+.015*flecks.xy+.004*fines.xy)*wakePatch.z;
       vec2 del=vec2(1./${resolution}.,0.);
       vec3 trace=texture2D(wakeMap,u).rgb;
       ripple=vec2(texture2D(wakeMap,u-del.xy).r-texture2D(wakeMap,u+del.xy).r,
                   texture2D(wakeMap,u-del.yx).r-texture2D(wakeMap,u+del.yx).r);
-      ripple*=max(.05,.95+1.35*grain.z+.69*flecks.y+.36*fines.z);
+      ripple*=max(.05,1.+1.03*grain.z+.66*flecks.y+.28*fines.z+.42*eddy.x);
       float spray=.92+flecks.x*1.35+fines.y*2.25+grain.x*.76;
-      foam=smoothstep(.056,.94,trace.g*spray);
+      foam=smoothstep(.055,.79,trace.g*spray);
       slick=trace.b;
-      surfaceNormal.xz=surfaceNormal.xz*(1.-.73*slick)+.145*ripple+.48*trace.g*fines.xy;
+      ripple+=slick*(.15*flecks.xy+.057*grain.xy+.065*fines.xy);
+      surfaceNormal.xz=surfaceNormal.xz*(1.-.73*slick)+.184*ripple+.40*trace.g*fines.xy;
       surfaceNormal=normalize(surfaceNormal);
     }
     ${light}`,
@@ -75,11 +77,11 @@ export function boatVisuals(
         /gl_FragColor\s*=/,
         `
     if(wakePatch.w>.5){
-      float slope=dot(ripple,eyeDirection.xz)+.27*dot(ripple,vec2(.6,-.8));
+      float slope=dot(ripple,eyeDirection.xz)+.45*dot(ripple,vec2(.6,-.8));
       float illum=.025+.975*clamp(sunDirection.y*6.,0.,1.);
-      outgoingLight*=1.-.20*slick-.35*clamp(slope,0.,1.);
-      outgoingLight+=vec3(.55,.68,.75)*illum*(.12*max(0.,-slope)+.011*length(ripple));
-      outgoingLight=mix(outgoingLight,vec3(.78,.85,.85)*illum,.84*foam);
+      outgoingLight*=1.-.165*slick-.6*clamp(slope,0.,1.);
+      outgoingLight+=vec3(.55,.68,.75)*illum*(.22*max(0.,-slope)+.04*length(ripple));
+      outgoingLight=mix(outgoingLight,vec3(.78,.85,.85)*illum,.66*foam);
     }
     ${output}`,
       );
@@ -104,17 +106,17 @@ export function boatVisuals(
       "YXZ",
     );
 
-    if (fleet && renderer) pass ??= wakePass(renderer);
+    if (renderer && (fleet || b.exists)) pass ??= wakePass(renderer);
     patch.w = (
       fleet
         ? field.update([], fleet.age, undefined, fleet.tracks, pass)
-        : field.update(boat.track, boat.trackAge, boat.current)
+        : field.update(boat.track, boat.trackAge, boat.current, undefined, pass)
     )
       ? 1
       : 0;
     if (patch.w) {
       patch.set(field.origin.x, field.origin.z, patch.z, 1);
-      if (fleet && pass) shader.uniforms.wakeMap.value = pass.render();
+      if (pass) shader.uniforms.wakeMap.value = pass.render();
       else {
         shader.uniforms.wakeMap.value = map;
         map.needsUpdate = true;

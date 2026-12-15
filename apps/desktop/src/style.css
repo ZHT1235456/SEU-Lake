@@ -98,6 +98,40 @@ aside,
   font-size: 16px;
   letter-spacing: 2.2px;
 }
+.brand:has(#places) span,
+.monitoring #places {
+  display: none;
+}
+.monitoring .brand:has(#places) span {
+  display: inline;
+}
+#places {
+  pointer-events: auto;
+  color: #30482b;
+  border: 0;
+  border-left: 1px solid #485c4f42;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  height: 27px;
+  margin: 0 -5px 0 12px;
+  padding: 0 3px 0 10px;
+  cursor: pointer;
+}
+@media (max-width: 1140px) {
+  .brand:has(#places) strong,
+  .monitoring .brand:has(#places) span {
+    display: none;
+  }
+  .monitoring .brand:has(#places) strong {
+    display: block;
+  }
+  #places {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
 .brand span {
   margin-left: 14px;
   padding-left: 14px;

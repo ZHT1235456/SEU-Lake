@@ -38,6 +38,18 @@
       "scope": "cosmetic vegetation, shore gravel and secondary rails",
       "accuracy": "procedural extrapolation without field confirmation",
       "structuralChange": false
+    },
+    {
+      "date": "2026-12-15",
+      "type": "reconstruction_revision",
+      "id": "library-m20.1",
+      "base": "2026.12-m1",
+      "source": "assets/source/osm.json",
+      "geometry": "tools/build-world/library.py",
+      "scope": "library channel, crescent pool, bridge decks and forecourt",
+      "use": "OSM under ODbL 1.0, local visual references for internal study",
+      "accuracy": "inferred widths, elevations and obstacles, no field control",
+      "structuralChange": true
     }
   ],
   "transient": {

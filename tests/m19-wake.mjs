@@ -23,7 +23,9 @@ try {
     assert.ok(r.relative.every((x) => x < 0.035));
   }
   await writeFile(
-    "docs/evidence/m19-wake.json",
+    process.argv.includes("--m20")
+      ? "docs/evidence/m20-wake.json"
+      : "docs/evidence/m19-wake.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 } finally {

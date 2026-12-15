@@ -26,6 +26,8 @@ window.compare = () => {
           Math.hypot(s.u, s.v),
           propEffort(s),
           k / (60 / trackHz),
+          s.port,
+          s.starboard,
         ]);
         if (lines[i].length > trackHz * trackSeconds) lines[i].pop();
       });

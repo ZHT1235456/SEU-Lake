@@ -1,0 +1,65 @@
+{
+  "frame": 192,
+  "seconds": 8,
+  "source": "M20 synthetic 1280x720, same pose and throttle",
+  "boxXYWH": [
+    420,
+    300,
+    232,
+    132
+  ],
+  "sternX": 655,
+  "projectedHullWidthAlongX": 114,
+  "initial": [
+    {
+      "threshold": 140,
+      "pixels": 1531,
+      "x02": 567,
+      "lengthRatio": 0.772
+    },
+    {
+      "threshold": 155,
+      "pixels": 1197,
+      "x02": 570,
+      "lengthRatio": 0.746
+    },
+    {
+      "threshold": 170,
+      "pixels": 888,
+      "x02": 577,
+      "lengthRatio": 0.684
+    },
+    {
+      "threshold": 185,
+      "pixels": 590,
+      "x02": 579,
+      "lengthRatio": 0.667
+    }
+  ],
+  "tuned": [
+    {
+      "threshold": 140,
+      "pixels": 776,
+      "x02": 602,
+      "lengthRatio": 0.465
+    },
+    {
+      "threshold": 155,
+      "pixels": 601,
+      "x02": 603,
+      "lengthRatio": 0.456
+    },
+    {
+      "threshold": 170,
+      "pixels": 414,
+      "x02": 604,
+      "lengthRatio": 0.447
+    },
+    {
+      "threshold": 185,
+      "pixels": 261,
+      "x02": 607,
+      "lengthRatio": 0.421
+    }
+  ]
+}

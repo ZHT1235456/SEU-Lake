@@ -3,9 +3,15 @@ import { chromium } from "playwright-core";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { bundle, hash } from "../m9/bundle.mjs";
 import assert from "node:assert/strict";
-const current = process.argv.includes("--m19");
-const output = current ? "out/m19/" : "out/m18/";
-const wakeDir = current ? output + "wake/" : "out/m17/wake/";
+const m20 = process.argv.includes("--m20");
+const current = m20 || process.argv.includes("--m19");
+const output = m20 ? "out/m20/" : current ? "out/m19/" : "out/m18/";
+const pool = process.argv.includes("--pool");
+const wakeDir = pool
+  ? output + "pool/"
+  : current
+    ? output + "wake/"
+    : "out/m17/wake/";
 const base = "out/m16/",
   json = async (name) => JSON.parse(await readFile(name));
 const html = (await readFile("apps/desktop/index.html", "utf8"))
@@ -104,6 +110,7 @@ try {
       textures,
       boat,
       wake,
+      pool,
       samples,
       survey,
       facade: process.argv.includes("--facade"),
@@ -152,9 +159,10 @@ try {
       continue;
     }
     if (wake) {
-      assert.equal(frames.length, samples ? 10 : 336);
+      const offset = pool ? 120 : 0;
+      assert.equal(frames.length, samples ? (pool ? 14 : 10) : 336 + offset);
       assert.equal(frames[0].active, 0);
-      assert.ok(frames.find((f) => f.frame === 72).active);
+      assert.ok(frames.find((f) => f.frame === 72 + offset).active);
       assert.equal(frames.at(-1).active, 0);
       await writeFile(
         wakeDir + "trial.json",
@@ -163,7 +171,7 @@ try {
       console.log(
         "wake",
         frames.length,
-        frames.find((f) => f.frame === 129),
+        frames.find((f) => f.frame === 129 + offset),
       );
       await page.close();
       continue;
