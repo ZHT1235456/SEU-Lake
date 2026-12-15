@@ -1,0 +1,228 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "source": "2026-12-15 08:03:11 / 03:04.54",
+  "measuredEdges": [
+    "left",
+    "right",
+    "top"
+  ],
+  "letters": [
+    {
+      "glyph": "以",
+      "reference": [
+        596,
+        624,
+        103
+      ],
+      "rendered": [
+        598,
+        625,
+        103
+      ],
+      "errorPx": 2
+    },
+    {
+      "glyph": "科",
+      "reference": [
+        636,
+        666,
+        92
+      ],
+      "rendered": [
+        636,
+        666,
+        92
+      ],
+      "errorPx": 0
+    },
+    {
+      "glyph": "学",
+      "reference": [
+        678,
+        703,
+        90
+      ],
+      "rendered": [
+        677,
+        703,
+        89
+      ],
+      "errorPx": 1
+    },
+    {
+      "glyph": "名",
+      "reference": [
+        712,
+        740,
+        89
+      ],
+      "rendered": [
+        712,
+        741,
+        88
+      ],
+      "errorPx": 1
+    },
+    {
+      "glyph": "世",
+      "reference": [
+        748,
+        782,
+        90
+      ],
+      "rendered": [
+        750,
+        782,
+        89
+      ],
+      "errorPx": 2
+    },
+    {
+      "glyph": "以",
+      "reference": [
+        883,
+        923,
+        82
+      ],
+      "rendered": [
+        883,
+        923,
+        82
+      ],
+      "errorPx": 0
+    },
+    {
+      "glyph": "人",
+      "reference": [
+        941,
+        987,
+        85
+      ],
+      "rendered": [
+        942,
+        986,
+        85
+      ],
+      "errorPx": 1
+    },
+    {
+      "glyph": "才",
+      "reference": [
+        996,
+        1042,
+        72
+      ],
+      "rendered": [
+        997,
+        1041,
+        71
+      ],
+      "errorPx": 1
+    },
+    {
+      "glyph": "报",
+      "reference": [
+        1060,
+        1107,
+        71
+      ],
+      "rendered": [
+        1060,
+        1107,
+        69
+      ],
+      "errorPx": 2
+    },
+    {
+      "glyph": "国",
+      "reference": [
+        1130,
+        1170,
+        63
+      ],
+      "rendered": [
+        1130,
+        1172,
+        61
+      ],
+      "errorPx": 2
+    }
+  ],
+  "blue": 45348,
+  "stiles": [
+    [
+      475.5,
+      475.5,
+      475.5,
+      475.5,
+      475.5,
+      475.5,
+      475.5
+    ],
+    [
+      640.5,
+      640.5,
+      640.5,
+      640.5,
+      640.5,
+      640.5,
+      640.5
+    ],
+    [
+      805.5,
+      805.5,
+      805.5,
+      805.5,
+      805.5,
+      805.5,
+      805.5
+    ]
+  ],
+  "views": [
+    {
+      "key": "inscription-reference",
+      "gl": 0,
+      "draws": 272,
+      "triangles": 5006544
+    },
+    {
+      "key": "inscription",
+      "gl": 0,
+      "draws": 92,
+      "triangles": 2710424
+    },
+    {
+      "key": "inscription-side",
+      "gl": 0,
+      "draws": 62,
+      "triangles": 2029422
+    },
+    {
+      "key": "bicycles",
+      "gl": 0,
+      "draws": 63,
+      "triangles": 2053968
+    },
+    {
+      "key": "entrance",
+      "gl": 0,
+      "draws": 135,
+      "triangles": 3883444
+    },
+    {
+      "key": "entrance-side",
+      "gl": 0,
+      "draws": 101,
+      "triangles": 3563024
+    },
+    {
+      "key": "entrance-night",
+      "gl": 0,
+      "draws": 138,
+      "triangles": 3980570
+    }
+  ]
+}

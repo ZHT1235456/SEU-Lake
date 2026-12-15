@@ -5,7 +5,13 @@ import { ground, boundary } from "../packages/geo/index.ts";
 import { westLayout } from "../packages/geo/west.ts";
 import { paths } from "../packages/geo/paths.ts";
 import { createBoat, trackHz, trackSeconds } from "../packages/geo/motion.ts";
-import { place, local, poolId, galleryTop } from "../packages/geo/library.ts";
+import {
+  place,
+  local,
+  poolId,
+  galleryTop,
+  mottoBase,
+} from "../packages/geo/library.ts";
 import { wakeField, resolution, spacing } from "../packages/geo/wake.ts";
 import map from "../scenes/seu-lake/map.json" with { type: "json" };
 const g = ground(
@@ -71,6 +77,15 @@ test("All 14 bridge centre lines and their approaches can be walked without step
       const y = roads.step(...a, h, x, z);
       assert.notEqual(y, null, id + " apron " + j);
       assert.equal(roads.step(x, z, y, ...a), h, id + " reverse " + j);
+    }
+  }
+});
+test("The full width of the letter plinth is solid with walkable space on both sides", () => {
+  const { width, depth, v } = mottoBase;
+  for (const side of [-1, 1]) {
+    for (const u of [-width / 2, 0, width / 2]) {
+      assert.equal(roads.walk(...place(u, v + (side * depth) / 2)), null);
+      assert.ok(roads.walk(...place(u, v + side * (depth / 2 + 0.4))) !== null);
     }
   }
 });

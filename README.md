@@ -33,6 +33,8 @@
 
 ![图书馆正立面、前广场、弧形石阶和月牙湾倒影](docs/screenshots/library.jpg)
 
+月牙湾的「以科学名世　以人才报国」按步行视频手绘成[矢量轮廓](apps/desktop/src/motto.svg)。Three.js 把十个字一起挤出成有厚度的实体，保留每个字的起落、镂空和细支脚。可查看[题字近景](docs/screenshots/inscription.jpg)、[蓝色单车](docs/screenshots/bicycles.jpg)和[湖滨餐厅一楼入口](docs/screenshots/entrance.jpg)。[画面对照记录](docs/M20.md#题字单车与餐厅入口)说明了校正方法和精度范围。
+
 | 九曲桥及西立面 | 月牙湾长池与石阶 |
 | :---: | :---: |
 | ![九曲桥折角、曲线铺装和玻璃栏板](docs/screenshots/jiuqu.jpg) | ![南岸石质步道、跨池石板和绿篱](docs/screenshots/causeway.jpg) |

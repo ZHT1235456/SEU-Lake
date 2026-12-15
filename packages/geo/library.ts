@@ -16,6 +16,8 @@ export const local = (x: number, z: number) => [
 export const libraryId = "300030310",
   poolId = "332132208",
   walkId = "630436309";
+// Local footprint in metres. Use the same plinth for walking and rendering.
+export const mottoBase = { v: 10.36, width: 19.38, depth: 0.64, height: 0.39 };
 export const hedges = [22, 42, 59, 77, 95, 112, 131, 151, 172];
 export const terraceTop = 1.26,
   copingTop = 0.59,
@@ -282,7 +284,11 @@ export function libraryPlan(g: Ground) {
       return true;
     if (z < 565) return false;
     const [u, v] = local(x, z);
-    if (Math.abs(u) < 9.86 && Math.abs(v - 10.36) < 0.52) return true;
+    if (
+      Math.abs(u) < mottoBase.width / 2 + 0.17 &&
+      Math.abs(v - mottoBase.v) < mottoBase.depth / 2 + 0.2
+    )
+      return true;
     return (
       Math.abs(v + 2.56) < 2.76 &&
       hedges.some((at) => Math.abs(Math.abs(u) - at) < 2.4)

@@ -13,6 +13,7 @@ import {
 } from "../../../packages/geo/library";
 import { batch } from "./land";
 import { structure, type Stone } from "./masonry";
+import { inscription } from "./inscription";
 import { riparian } from "./creek";
 
 type Plan = NonNullable<Paths["library"]>;
@@ -174,96 +175,167 @@ function hall(k: Stone) {
 
 // Rows of shared bikes are visible on the 04:08 landing. The counts and
 // spacing are illustrative. Tubes and wheels are instanced across the plaza.
-function bicycles(parent: T.Group, k: Stone) {
-  const wheels = batch(parent, new T.TorusGeometry(0.306, 0.025, 5, 16), 160);
-  const { box, r } = k;
-  for (const u of [-96, -64, -42, -22, 23, 48, 71, 92]) {
+function bicycles(parent: T.Group, { r, pole, round }: Stone) {
+  // Bike enamel must not inherit stone joints or the night window shader.
+  const rows = [-96, -64, -42, -22, 23, 48, 71, 92];
+  const limit = rows.length * 5;
+  const wheels = batch(
+    parent,
+    new T.TorusGeometry(0.306, 0.023, 6, 28),
+    4 * limit,
+  );
+  const parts = batch(parent, new T.BoxGeometry(), 66 * limit);
+  // Short contact shadows still read on the paving under the overcast sky.
+  const mask = document.createElement("canvas");
+  mask.width = mask.height = 64;
+  const ctx = mask.getContext("2d")!;
+  const falloff = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  falloff.addColorStop(0, "rgba(0,0,0,.52)");
+  falloff.addColorStop(0.4, "rgba(0,0,0,.22)");
+  falloff.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = falloff;
+  ctx.fillRect(0, 0, 64, 64);
+  const shade = batch(
+    parent,
+    new T.PlaneGeometry(1, 1),
+    3 * limit,
+    new T.MeshLambertMaterial({
+      map: new T.CanvasTexture(mask),
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  const rubber = 0x24262b,
+    metal = 0x38404d;
+  for (const u of rows) {
     const n = 2 + Math.floor(4 * r());
     for (let i = 0; i < n; i++) {
       const angle = bearing + 0.73 + r() * 0.81,
         co = Math.cos(angle),
         si = Math.sin(angle);
       const [x, z] = place(u + i * 0.88, -33.1 + r() * 0.65);
-      const body = r() > 0.22 ? 0x37b6c9 : 0x79cfe1;
-      const tube = (
+      const blue = r() > 0.22 ? 0x1187fc : 0x249aff;
+      const at = (a: number, h: number, d = 0): [number, number, number] => [
+        x + co * a + si * d,
+        terraceTop + h,
+        z - si * a + co * d,
+      ];
+      const bar = (
+        a: number,
+        h: number,
+        d: number,
+        w: number,
+        t: number,
+        l: number,
+        color = blue,
+      ) => parts.put(...at(a, h, d), w, t, l, color, angle);
+      function tube(
         a: number,
         h: number,
         b: number,
         H: number,
         size: number,
         color: number,
-      ) => {
-        const t = (a + b) / 2;
-        box(
-          x + co * t,
-          terraceTop + (h + H) / 2,
-          z - si * t,
-          Math.hypot(b - a, H - h),
+        d = 0,
+      ) {
+        pole(
+          ...at((a + b) / 2, (h + H) / 2, d),
           size,
+          Math.hypot(b - a, H - h),
           size,
           color,
           angle,
           0,
-          Math.atan2(H - h, b - a),
+          Math.atan2(H - h, b - a) - Math.PI / 2,
         );
-      };
+      }
+      shade.put(...at(0, 0.005), 2.12, 0.79, 1, 0xffffff, angle, -Math.PI / 2);
       for (const a of [-0.525, 0.525]) {
-        wheels.put(
-          x + co * a,
-          terraceTop + 0.337,
-          z - si * a,
+        shade.put(
+          ...at(a, 0.006),
+          0.57,
+          0.18,
           1,
-          1,
-          1,
-          0x282e33,
+          0xffffff,
           angle,
+          -Math.PI / 2,
         );
-        for (let j = 0; j < 4; j++) {
-          const s = 0.298 * Math.sin(0.785 * j),
-            q = 0.298 * Math.cos(0.785 * j);
-          tube(a - s, 0.337 - q, a + s, 0.337 + q, 0.009, 0x969ea0);
+        const centre = at(a, 0.329);
+        wheels.put(...centre, 1, 1, 1, rubber, angle);
+        wheels.put(...centre, 0.889, 0.889, 0.91, blue, angle);
+        pole(...centre, 0.085, 0.139, 0.085, metal, angle, Math.PI / 2);
+        for (let j = 0; j < 10; j++) {
+          parts.put(
+            ...centre,
+            0.54,
+            0.005,
+            0.005,
+            0x9ba7b5,
+            angle,
+            0,
+            (j * Math.PI) / 10,
+          );
         }
       }
-      tube(-0.53, 0.34, -0.18, 0.76, 0.048, body);
-      tube(-0.53, 0.34, 0, 0.26, 0.064, body);
-      tube(0, 0.26, -0.2, 0.92, 0.05, 0x343d40);
-      tube(0, 0.26, 0.45, 0.71, 0.118, body);
-      tube(0.53, 0.34, 0.39, 1.04, 0.049, 0x344346);
-      box(
-        x - 0.22 * co,
-        terraceTop + 0.916,
-        z + 0.22 * si,
-        0.26,
-        0.068,
-        0.173,
-        0x25262b,
-        angle,
-      );
-      box(
-        x + 0.56 * co,
-        terraceTop + 0.844,
-        z - 0.56 * si,
-        0.31,
-        0.238,
-        0.367,
-        body,
-        angle,
-      );
-      box(
-        x + 0.4 * co,
-        terraceTop + 1.07,
-        z - 0.4 * si,
-        0.04,
-        0.038,
-        0.58,
-        0x3c4549,
-        angle,
-      );
+      for (const side of [-1, 1]) {
+        tube(-0.525, 0.329, -0.155, 0.762, 0.028, blue, side * 0.056);
+        tube(-0.525, 0.329, 0, 0.267, 0.035, blue, side * 0.056);
+        tube(0.525, 0.329, 0.442, 0.713, 0.044, blue, side * 0.055);
+        bar(0.393, 1.063, 0.22 * side, 0.045, 0.043, 0.14, rubber);
+        // The basket has an open top, a dark floor and wire side panels.
+        bar(0.597, 0.955, side * 0.18, 0.31, 0.018, 0.018);
+        bar(0.597, 0.839, side * 0.18, 0.31, 0.009, 0.009);
+        bar(0.597 + side * 0.15, 0.955, 0, 0.018, 0.018, 0.373);
+        bar(0.597 + side * 0.15, 0.839, 0, 0.009, 0.008, 0.36);
+        for (let j = -3; j <= 3; j++)
+          bar(0.597 + 0.05 * j, 0.845, side * 0.18, 0.009, 0.215, 0.009);
+        for (let j = -2; j <= 2; j++)
+          bar(0.597 + side * 0.15, 0.845, j * 0.06, 0.009, 0.215, 0.009);
+        tube(
+          -0.01,
+          0.27,
+          side * 0.079,
+          0.268 + side * 0.124,
+          0.019,
+          metal,
+          side * 0.103,
+        );
+        bar(
+          side * 0.079,
+          0.268 + side * 0.124,
+          side * 0.142,
+          0.091,
+          0.027,
+          0.095,
+          rubber,
+        );
+      }
+      bar(-0.155, 0.762, 0, 0.049, 0.046, 0.139);
+      bar(0.442, 0.713, 0, 0.054, 0.059, 0.146);
+      bar(0.597, 0.733, 0, 0.31, 0.023, 0.375, 0x175baf);
+      bar(0.433, 0.842, 0, 0.067, 0.092, 0.114, metal);
+      tube(-0.315, 0.295, -0.407, 0.012, 0.019, metal, 0.105);
+      bar(-0.405, 0.012, 0.106, 0.042, 0.023, 0.16, metal);
+      bar(0.397, 1.063, 0, 0.032, 0.031, 0.4, metal);
+      bar(-0.267, 0.304, 0.069, 0.533, 0.057, 0.036, 0x235a9a);
+      tube(0, 0.269, -0.155, 0.764, 0.069, blue);
+      tube(-0.146, 0.746, -0.185, 0.904, 0.036, metal);
+      tube(-0.01, 0.274, 0.172, 0.38, 0.088, blue);
+      tube(0.164, 0.374, 0.44, 0.735, 0.088, blue);
+      tube(0.452, 0.681, 0.395, 1.07, 0.046, metal);
+      tube(0.457, 0.654, 0.421, 0.866, 0.074, blue);
+      pole(...at(0, 0.269), 0.177, 0.175, 0.177, blue, angle, Math.PI / 2);
+      round(...at(-0.21, 0.906), 0.131, 0.055, 0.119, rubber, angle);
+      round(...at(-0.117, 0.916), 0.096, 0.039, 0.047, rubber, angle);
     }
+  }
+  for (const { mesh } of [wheels, parts, shade]) {
+    if (mesh.count > mesh.instanceMatrix.count) throw Error("单车批次容量不足");
+    mesh.computeBoundingSphere();
   }
 }
 function plaza(k: Stone, plan: Plan) {
-  const { blocks: B, flower, legend, slab, quad, r } = k;
+  const { blocks: B, flower, slab, quad, r } = k;
   // Upper plaza ends at the north end of the curved apron. The south walk
   // is narrow with a raised coping. No proxy road spans the water.
   const { north, south } = plan;
@@ -406,37 +478,6 @@ function plaza(k: Stone, plan: Plan) {
         flower(u, 2.3, -48, 2.1, 1.1, 2.1, 0x5f692c);
     }
   }
-  B(0, 1.56, 10.36, 19.38, 0.61, 0.64, 0xad2333);
-  for (let i = -5; i <= 5; i++)
-    B(1.82 * i, 2.22, 10.31, 0.052, 1.59, 0.1, 0x942732);
-  legend(0, 10.4, 2.83, 19.38, 2.43, (ctx) => {
-    ctx.fillStyle = "#ab1e31";
-    ctx.textAlign = "center";
-    ctx.font = "bold 148px STKaiti, KaiTi, serif";
-    [..."以科学名世以人才报国"].forEach((ch, i) =>
-      ctx.fillText(ch, 90 + 183 * i + (i >= 5 ? 220 : 0), 188),
-    );
-    ctx.beginPath();
-    ctx.arc(1024, 124, 112, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = "#fff3df";
-    ctx.lineWidth = 5;
-    for (const radius of [103, 75]) {
-      ctx.beginPath();
-      ctx.arc(1024, 124, radius, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#fff3df";
-    ctx.font = "bold 30px serif";
-    ctx.fillText("1902", 1024, 179);
-    ctx.font = "bold 31px STKaiti, KaiTi, serif";
-    ctx.fillText("东南大学", 1024, 112);
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(965, 132);
-    ctx.lineTo(1083, 132);
-    ctx.stroke();
-  });
 }
 
 function crossing(k: Stone, plan: Plan) {
@@ -606,6 +647,7 @@ export function campusWaters(
     south = structure(core, night, 3412, 5600);
   hall(south);
   plaza(south, plan);
+  inscription(core, south);
   bicycles(core, south);
   south.finish();
   const decks = group(scene, "九曲桥 · 环馆水系"),

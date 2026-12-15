@@ -1,4 +1,5 @@
 import * as T from "three";
+import { shopEntrance } from "./entrance";
 import { batch } from "./land";
 import type { Ground } from "../../../packages/geo";
 import type { Paths } from "../../../packages/geo/paths";
@@ -50,6 +51,7 @@ export function arcade(
     z1: number,
     light = 0.34,
     turn = false,
+    geometry = new T.PlaneGeometry(z1 - z0, b - a),
   ) {
     const material = new T.MeshLambertMaterial({
       map: tex[key],
@@ -59,7 +61,7 @@ export function arcade(
     material.emissive.setScalar(light);
     material.userData.light = light;
     backlit.push(material);
-    const face = new T.Mesh(new T.PlaneGeometry(z1 - z0, b - a), material);
+    const face = new T.Mesh(geometry, material);
     face.name = "Hall · " + key;
     if (turn) face.position.set((z0 + z1) / 2, (a + b) / 2, X);
     else {
@@ -140,42 +142,101 @@ export function arcade(
     );
   slab(pierX, rear, north, south, soffit, soffit - base + 0.15, 0x23262b);
   const glassBottom = base + 0.11;
-  // Lower shop. A small fragment of the video at 01:38 covers one bay.
+  const join = (north + south) / 2 - 1.8;
+  const head = soffit - 0.18,
+    height = head - glassBottom;
+  const { pane, posts, jambs, pairs } = shopEntrance(join, south, height);
   wall(
     "kiosk",
     pierX - 0.032,
     glassBottom,
-    soffit - 0.18,
-    (north + south) / 2 - 1.8,
+    head,
+    join,
     south,
     0.38,
+    false,
+    pane,
   );
-  const join = (north + south) / 2 - 1.8;
+  const midpoint = (glassBottom + head) / 2;
+  const post = (z: number, w: number, color: number) =>
+    box(pierX - 0.076, midpoint, z, 0.084, height, w, color);
   for (let i = 0; i < 4; i++) {
     const a = T.MathUtils.lerp(north, join, i / 4),
       b = T.MathUtils.lerp(north, join, (i + 1) / 4);
-    wall("reflect", pierX - 0.036, glassBottom, soffit - 0.18, a, b, 0.21);
+    wall("reflect", pierX - 0.036, glassBottom, head, a, b, 0.21);
+    post(a, 0.071, iron);
+    post(T.MathUtils.lerp(a, b, 0.45), 0.077, iron);
   }
-  for (let i = 0; i <= 22; i++)
-    box(
-      pierX - 0.091,
-      (base + soffit) * 0.5,
-      north + ((south - north) * i) / 22,
-      0.105,
-      soffit - base,
-      0.051,
-      iron,
-    );
-  for (const h of [glassBottom, soffit - 0.16, base + 1.5])
-    box(
-      pierX - 0.105,
-      h,
-      (north + south) * 0.5,
-      0.085,
-      0.078,
-      south - north,
-      iron,
-    );
+  for (const z of posts) {
+    if (pairs.includes(z)) continue;
+    const door = jambs.includes(z);
+    post(z, door ? 0.077 : 0.096, iron);
+    if (door)
+      for (const side of [-1, 1]) {
+        if ((z === jambs[0] && side < 0) || (z === jambs[2] && side > 0))
+          continue;
+        post(z + side * 0.087, 0.095, 0xaaaeb3);
+      }
+  }
+  const transom = (
+    z0: number,
+    z1: number,
+    y: number,
+    h: number,
+    color: number,
+  ) => box(pierX - 0.081, y, (z0 + z1) / 2, 0.091, h, z1 - z0, color);
+  transom(north, south, head + 0.012, 0.085, iron);
+  for (const [a, b] of [
+    [north, jambs[0]],
+    [jambs[2], south],
+  ]) {
+    transom(a, b, glassBottom, 0.068, iron);
+    transom(a, b, head - height * 0.45, 0.048, graphite);
+  }
+  // The two pairs of silver doors have their own sill and narrow pull handles.
+  transom(jambs[0], jambs[2], glassBottom - 0.035, 0.064, 0x787a80);
+  const handles = batch(
+    group,
+    new T.CylinderGeometry(0.5, 0.5, 1, 12),
+    4,
+    new T.MeshLambertMaterial({ emissive: 0x343334 }),
+  );
+  for (const [i, z] of pairs.entries()) {
+    post(z, 0.022, graphite);
+    for (const side of [-1, 1]) {
+      const a = z + side * 0.069;
+      post(a, 0.111, 0xa9aab0);
+      const pullY = head - height * 0.44;
+      handles.put(
+        pierX - 0.199,
+        pullY,
+        a,
+        0.039,
+        height * 0.438,
+        0.039,
+        0xe5e6e6,
+      );
+      for (const t of [-1, 1])
+        box(
+          pierX - 0.155,
+          pullY + t * height * 0.183,
+          a,
+          0.089,
+          0.03,
+          0.031,
+          ash,
+        );
+      const edge = jambs[i + (side > 0 ? 1 : 0)];
+      for (const y of [glassBottom + 0.045, head - 0.048])
+        transom(
+          Math.min(z, edge) + 0.013,
+          Math.max(z, edge) - 0.013,
+          y,
+          0.097,
+          0xa7aaae,
+        );
+    }
+  }
   for (const z of [north - 0.12, south + 0.1]) {
     box(
       (pierX + rear) * 0.5,

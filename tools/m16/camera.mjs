@@ -31,8 +31,8 @@ const boat = {
 const textures = {};
 for (const [name, file] of atlas())
   textures[name] = await uri(file, "image/jpeg");
-const shots = (await json("packages/geo/terrace-fit.json")).views;
-shots.push(
+const standard = (await json("packages/geo/terrace-fit.json")).views;
+standard.push(
   {
     key: "close",
     eye: [-25.3, 5.27, 162.4],
@@ -63,6 +63,10 @@ shots.push(
   },
   { key: "landing", eye: [7.84, 7.74, 145.75], angles: [154, -7, 0], vfov: 54 },
 );
+const detail = process.argv.includes("--details")
+  ? await import("../m20/detail-views.mjs")
+  : null;
+const shots = detail?.details ?? standard;
 if (process.argv.includes("--review"))
   shots.push(...(await json("docs/evidence/m16-final.json")).views);
 const survey = process.argv.includes("--flight");
@@ -176,16 +180,21 @@ try {
       await page.close();
       continue;
     }
+    const folder = detail ? "out/m20/details/" : base;
+    if (detail) {
+      await mkdir(folder, { recursive: true });
+      if (!select.length) await detail.verifyDetails(page, frames);
+    }
     for (const f of frames) {
       assert.equal(f.gl, 0);
-      const file = base + variant + "-" + f.key + ".jpg",
+      const file = folder + variant + "-" + f.key + ".jpg",
         b = Buffer.from(f.image.split(",")[1], "base64");
       await writeFile(file, b);
       delete f.image;
       f.sha = hash(b);
     }
     await writeFile(
-      base + variant + "-frames.json",
+      folder + variant + "-frames.json",
       JSON.stringify(frames, null, 2) + "\n",
     );
     console.log(variant, frames.length, frames[0].draws, frames[0].triangles);
