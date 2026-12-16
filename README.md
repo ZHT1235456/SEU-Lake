@@ -243,5 +243,6 @@ SEU-Lake/
 ## 7. 许可与数据声明
 
 - **底图数据**：湖区与校园基础轮廓来源 © OpenStreetMap contributors，遵循 [ODbL 1.0](https://www.openstreetmap.org/copyright)。
-- **隐私与素材说明**：原始现场实拍照片、视频母带及未授权测试日志均通过 `.gitignore` 严格隔离于本机，不随公开仓库分发；仓库内仅包含脱敏后的代码、开源地理处理脚本、程序渲染截图与技术文档。
+- **Blender 模型**　[四旋翼 SEU-410](assets/05-无人机模型/Blender/SEU-410.blend) 和 [通用艇 usv-m11.2](assets/04-艇体模型/Blender/通用艇_usv-m11.2.blend) 均可用 Blender 5.1 打开。来源和使用范围见[资源台账](docs/ASSETS.md)。
+- **隐私与素材说明**　原始现场实拍照片、视频母带及未授权测试日志只保存在本机，不随公开仓库分发。
 - **更多资料**：[工作流与回退指南](docs/WORKFLOW.md) · [内部验收记录](docs/ACCEPTANCE.md) · [图书馆水系与尾流 M20](docs/M20.md) · [当前开发交接](docs/STATUS.md)

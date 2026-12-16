@@ -24,5 +24,6 @@
   "USV_untextured.glb": "04-艇体模型/Meshy/无人艇_无纹理_原始.glb",
   "USV_untextured.opt.glb": "04-艇体模型/Meshy/无人艇_无纹理_轻量.glb",
   "workbench/usv-m11.1/boat.blend": "04-艇体模型/Blender/通用艇_usv-m11.1.blend",
-  "workbench/usv-m11.2/boat.blend": "04-艇体模型/Blender/通用艇_usv-m11.2.blend"
+  "workbench/usv-m11.2/boat.blend": "04-艇体模型/Blender/通用艇_usv-m11.2.blend",
+  "out/drone/SEU-410.blend": "05-无人机模型/Blender/SEU-410.blend"
 }
