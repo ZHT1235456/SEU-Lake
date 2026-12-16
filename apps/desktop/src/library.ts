@@ -9,10 +9,11 @@ import {
   lateral,
   slopes,
   bankLevel,
-  terraceTop,
 } from "../../../packages/geo/library";
+import {bicycles} from "./bicycles";
 import { batch } from "./land";
 import { structure, type Stone } from "./masonry";
+import { shortGrass } from "./lawn";
 import { crescent } from "./crescent";
 import { inscription } from "./inscription";
 import { northGardens } from "./north-gardens";
@@ -27,7 +28,15 @@ const porcelain = 0xd2cfc5,
 
 // The frontal bay spacing, paired piers, side towers and entrance canopy
 // follow 04:04–04:12. Room layouts and the rear elevation are not surveyed.
-function hall(k: Stone) {
+function hall(k: Stone, parent: T.Group) {
+  // Projected ceiling lights behind the south windows. One instanced layer
+  // avoids a light source per reading room and keeps the reflection pass cheap.
+  const lights = batch(
+    parent,
+    new T.BoxGeometry(),
+    15 * 5 * 2 * 3,
+    new T.MeshLambertMaterial({ emissive: 0xfff2cc, emissiveIntensity: 0.84 }),
+  );
   const { blocks: B, r, legend } = k;
   const glass = () =>
     [0x405059, 0x394956, 0x50616b, 0x34424c][Math.floor(r() * 4)];
@@ -43,6 +52,14 @@ function hall(k: Stone) {
       B(x, 17.21, z, 9.1, 32.78, 9.5, 0xbcb9b2);
       B(x, 18.1, z + 4.81 * end, 1.15, 29.2, 0.22, 0x445867);
       B(x + sign * 4.61, 18.1, z, 0.18, 29.2, 1.3, 0x415666);
+      if (end === 1) {
+        for (let n = 1; n <= 21; n++) {
+          B(x, 1.34 + n * 1.42, z + 4.77, 9.08, 0.043, 0.05, 0x827e79);
+          B(x, 1.34 + n * 1.42, z + 4.94, 1.14, 0.076, 0.055, 0x27313a);
+        }
+        for (const side of [-1, 1])
+          B(x + side * 0.65, 18.1, z + 4.84, 0.13, 29.2, 0.2, 0x666566);
+      }
       B(x, 32.65, z, 12.5, 0.68, 12.25, 0x65615b);
       B(x, 33.12, z, 13.25, 0.36, 12.8, porcelain);
       B(x, 33.86, z, 10.4, 1.25, 10.25, 0xbab8b5);
@@ -130,11 +147,59 @@ function hall(k: Stone) {
     F(1.95, 30.69, 0.9, 114.3, 0.29, 0.65, stone);
     for (let i = -46; i <= 46; i++)
       F(1.95 + i * 1.226, 29.77, 0.95, 0.205, 1.63, 0.48, porcelain);
+    // Recessed soffit, drip edge and repeated brackets visible from the pool.
+    if (end === 1) {
+      F(1.95, 27.24, 2.94, 114.4, 0.55, 0.21, 0x443f3a);
+      F(1.95, 28.23, 2.98, 114.65, 0.18, 0.62, 0xb9b3a6);
+      for (let n = -46; n <= 46; n++)
+        F(1.95 + n * 1.226, 27.8, 3.04, 0.24, 0.57, 0.64, 0x958d80);
+    }
     for (let i = -7; i <= 7; i++) {
       const x = i * 7.32 + 1.55;
-      F(x, 16.25, 0.6, 7.09, 21.2, 0.47, glass());
+      const tint = glass();
+      F(x, 16.25, 0.6, 7.09, 21.2, 0.47, end === 1 ? 0x405461 : tint);
+      // 04:08: darker ground glazing, stone spandrels and a shadow line
+      // beneath each sill. Individual blinds are illustrative.
+      if (end === 1) {
+        F(x, 7.07, 0.86, 6.84, 2.82, 0.04, 0x233941);
+        F(x, 26.41, 0.93, 6.98, 1.14, 0.25, 0x58544f);
+        for (let level = 0; level < 5; level++) {
+          const y = 8.94 + level * 3.54;
+          F(x, y, 1.04, 6.96, 0.89, 0.28, 0x928e87);
+          F(x, y - 0.51, 1.05, 6.96, 0.13, 0.23, 0x373734);
+          F(x, y + 0.48, 1.12, 6.98, 0.1, 0.34, 0xbcb7aa);
+          for (const side of [-1, 1]) {
+            const a = x + side * 1.68;
+            if (
+              (i + 7 + level * 3 + side) % 4 !== 0 &&
+              (i * level + side) % 3 !== 0 &&
+              (Math.abs(i) > 1 || level > 1)
+            ) {
+              for (let row = 0; row < 3; row++) {
+                const [east, south] = place(
+                  x + side * (1.42 + row * 0.025),
+                  front + 0.919,
+                );
+                lights.put(
+                  east,
+                  y + 2.52 - row * 0.26,
+                  south,
+                  0.49 - row * 0.055,
+                  0.092,
+                  0.022,
+                  0xfff7cf,
+                  bearing,
+                );
+              }
+            }
+            F(a, y + 1.78, 0.92, 0.08, 2.61, 0.13, 0x292f31);
+            if ((i + 7 + level * 3 + side) % 4 === 0)
+              F(a, y + 2.71, 0.87, 1.18, 0.62, 0.05, 0x787973);
+          }
+        }
+      }
       for (let j = 0; j < 5; j++) {
-        const y = 8 + j * 4.04;
+        const y = end === 1 ? 8.94 + j * 3.54 : 8 + j * 4.04;
         F(x, y, 0.91, 6.92, 0.135, 0.24, 0x272d30);
         F(x, y + 1.26, 0.904, 6.92, 0.057, 0.22, 0x798589);
         for (const dx of [-1, 1]) {
@@ -145,6 +210,15 @@ function hall(k: Stone) {
       }
       if (Math.abs(i) > 1) F(x, 18.8, 1.01, 2.27, 15.5, 0.55, 0xbab7b0);
       const high = Math.abs(x - 3.66) < 8;
+      if (end === 1) {
+        const base = high ? 14.45 : 5.75;
+        F(x - 3.66, (base + 27.2) / 2, 1.3, 0.55, 27.2 - base, 0.43, 0x494542);
+        for (const side of [-1, 1]) {
+          const a = x - 3.66 + side * 0.83;
+          F(a, 26.76, 1.86, 1.48, 0.46, 2.42, 0x928c82);
+          F(a, base + 0.31, 1.85, 1.42, 0.62, 2.37, 0xaba69c);
+        }
+      }
       for (const dx of [-1, 1])
         F(
           x - 3.66 + 0.83 * dx,
@@ -162,180 +236,41 @@ function hall(k: Stone) {
     F(0, 10.42, 2.06, 16.65, 9.77, 1.24, 0x27353b);
     for (let i = -4; i <= 4; i++)
       F(i * 1.71, 9.69, 2.8, 0.134, 8.11, 0.135, 0x70706c);
+    if (end === 1) {
+      // Door frames sit behind the forward sign plane and canopy.
+      F(0, 10.07, 2.86, 13.9, 0.18, 0.17, 0x85817a);
+      F(0, 9.76, 2.88, 13.9, 0.42, 0.18, 0x282d2c);
+      for (let n = -3; n <= 3; n++) {
+        const u = n * 1.71;
+        F(u, 7.58, 2.85, 1.55, 3.64, 0.12, 0x344745);
+        F(u, 6.03, 2.95, 1.52, 0.33, 0.09, 0x757573);
+        for (const side of [-1, 1]) {
+          F(u + side * 0.79, 7.58, 2.96, 0.075, 3.88, 0.12, 0x888680);
+          F(u + side * 0.59, 7.3, 3.05, 0.045, 0.86, 0.07, 0xd8c9a7);
+        }
+      }
+      F(0, 14.89, 9.61, 22.25, 0.17, 0.18, 0x847e73);
+      F(0, 15.77, 4.77, 22.47, 0.12, 9.89, porcelain);
+      for (let n = -5; n <= 5; n++)
+        F(n * 1.95, 14.14, 6.24, 0.13, 0.15, 6.48, 0x383632);
+    }
     F(0, 12.98, 2.93, 14.6, 2.31, 0.33, 0x252628);
     F(0, 14.54, 4.86, 22.1, 0.66, 9.43, 0x515153);
     F(0, 15.27, 4.77, 22.21, 1, 9.63, 0xc5c1ba);
     for (const i of [-1, 1]) F(i * 8.23, 9.95, 7.38, 1.45, 9, 1.57, porcelain);
   }
   legend(0, -96.38, 13.01, 11.24, 1.45, (ctx) => {
-    ctx.fillStyle = "#e2bf81";
+    const gold = ctx.createLinearGradient(0, 36, 0, 218);
+    gold.addColorStop(0, "#f6d99a");
+    gold.addColorStop(0.55, "#ffedbc");
+    gold.addColorStop(1, "#bc8c46");
+    ctx.fillStyle = gold;
     ctx.textAlign = "center";
     ctx.font = "bold 200px STKaiti, KaiTi, serif";
     [..."李文正图书馆"].forEach((v, i) => ctx.fillText(v, 224 + i * 320, 203));
   });
 }
 
-// Rows of shared bikes are visible on the 04:08 landing. The counts and
-// spacing are illustrative. Tubes and wheels are instanced across the plaza.
-function bicycles(parent: T.Group, { r, pole, round }: Stone) {
-  // Bike enamel must not inherit stone joints or the night window shader.
-  const rows = [-96, -64, -42, -22, 23, 48, 71, 92];
-  const limit = rows.length * 5;
-  const wheels = batch(
-    parent,
-    new T.TorusGeometry(0.306, 0.023, 6, 28),
-    4 * limit,
-  );
-  const parts = batch(parent, new T.BoxGeometry(), 66 * limit);
-  // Short contact shadows still read on the paving under the overcast sky.
-  const mask = document.createElement("canvas");
-  mask.width = mask.height = 64;
-  const ctx = mask.getContext("2d")!;
-  const falloff = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  falloff.addColorStop(0, "rgba(0,0,0,.52)");
-  falloff.addColorStop(0.4, "rgba(0,0,0,.22)");
-  falloff.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = falloff;
-  ctx.fillRect(0, 0, 64, 64);
-  const shade = batch(
-    parent,
-    new T.PlaneGeometry(1, 1),
-    3 * limit,
-    new T.MeshLambertMaterial({
-      map: new T.CanvasTexture(mask),
-      transparent: true,
-      depthWrite: false,
-    }),
-  );
-  const rubber = 0x24262b,
-    metal = 0x38404d;
-  for (const u of rows) {
-    const n = 2 + Math.floor(4 * r());
-    for (let i = 0; i < n; i++) {
-      const angle = bearing + 0.73 + r() * 0.81,
-        co = Math.cos(angle),
-        si = Math.sin(angle);
-      const [x, z] = place(u + i * 0.88, -33.1 + r() * 0.65);
-      const blue = r() > 0.22 ? 0x1187fc : 0x249aff;
-      const at = (a: number, h: number, d = 0): [number, number, number] => [
-        x + co * a + si * d,
-        terraceTop + h,
-        z - si * a + co * d,
-      ];
-      const bar = (
-        a: number,
-        h: number,
-        d: number,
-        w: number,
-        t: number,
-        l: number,
-        color = blue,
-      ) => parts.put(...at(a, h, d), w, t, l, color, angle);
-      function tube(
-        a: number,
-        h: number,
-        b: number,
-        H: number,
-        size: number,
-        color: number,
-        d = 0,
-      ) {
-        pole(
-          ...at((a + b) / 2, (h + H) / 2, d),
-          size,
-          Math.hypot(b - a, H - h),
-          size,
-          color,
-          angle,
-          0,
-          Math.atan2(H - h, b - a) - Math.PI / 2,
-        );
-      }
-      shade.put(...at(0, 0.005), 2.12, 0.79, 1, 0xffffff, angle, -Math.PI / 2);
-      for (const a of [-0.525, 0.525]) {
-        shade.put(
-          ...at(a, 0.006),
-          0.57,
-          0.18,
-          1,
-          0xffffff,
-          angle,
-          -Math.PI / 2,
-        );
-        const centre = at(a, 0.329);
-        wheels.put(...centre, 1, 1, 1, rubber, angle);
-        wheels.put(...centre, 0.889, 0.889, 0.91, blue, angle);
-        pole(...centre, 0.085, 0.139, 0.085, metal, angle, Math.PI / 2);
-        for (let j = 0; j < 10; j++) {
-          parts.put(
-            ...centre,
-            0.54,
-            0.005,
-            0.005,
-            0x9ba7b5,
-            angle,
-            0,
-            (j * Math.PI) / 10,
-          );
-        }
-      }
-      for (const side of [-1, 1]) {
-        tube(-0.525, 0.329, -0.155, 0.762, 0.028, blue, side * 0.056);
-        tube(-0.525, 0.329, 0, 0.267, 0.035, blue, side * 0.056);
-        tube(0.525, 0.329, 0.442, 0.713, 0.044, blue, side * 0.055);
-        bar(0.393, 1.063, 0.22 * side, 0.045, 0.043, 0.14, rubber);
-        // The basket has an open top, a dark floor and wire side panels.
-        bar(0.597, 0.955, side * 0.18, 0.31, 0.018, 0.018);
-        bar(0.597, 0.839, side * 0.18, 0.31, 0.009, 0.009);
-        bar(0.597 + side * 0.15, 0.955, 0, 0.018, 0.018, 0.373);
-        bar(0.597 + side * 0.15, 0.839, 0, 0.009, 0.008, 0.36);
-        for (let j = -3; j <= 3; j++)
-          bar(0.597 + 0.05 * j, 0.845, side * 0.18, 0.009, 0.215, 0.009);
-        for (let j = -2; j <= 2; j++)
-          bar(0.597 + side * 0.15, 0.845, j * 0.06, 0.009, 0.215, 0.009);
-        tube(
-          -0.01,
-          0.27,
-          side * 0.079,
-          0.268 + side * 0.124,
-          0.019,
-          metal,
-          side * 0.103,
-        );
-        bar(
-          side * 0.079,
-          0.268 + side * 0.124,
-          side * 0.142,
-          0.091,
-          0.027,
-          0.095,
-          rubber,
-        );
-      }
-      bar(-0.155, 0.762, 0, 0.049, 0.046, 0.139);
-      bar(0.442, 0.713, 0, 0.054, 0.059, 0.146);
-      bar(0.597, 0.733, 0, 0.31, 0.023, 0.375, 0x175baf);
-      bar(0.433, 0.842, 0, 0.067, 0.092, 0.114, metal);
-      tube(-0.315, 0.295, -0.407, 0.012, 0.019, metal, 0.105);
-      bar(-0.405, 0.012, 0.106, 0.042, 0.023, 0.16, metal);
-      bar(0.397, 1.063, 0, 0.032, 0.031, 0.4, metal);
-      bar(-0.267, 0.304, 0.069, 0.533, 0.057, 0.036, 0x235a9a);
-      tube(0, 0.269, -0.155, 0.764, 0.069, blue);
-      tube(-0.146, 0.746, -0.185, 0.904, 0.036, metal);
-      tube(-0.01, 0.274, 0.172, 0.38, 0.088, blue);
-      tube(0.164, 0.374, 0.44, 0.735, 0.088, blue);
-      tube(0.452, 0.681, 0.395, 1.07, 0.046, metal);
-      tube(0.457, 0.654, 0.421, 0.866, 0.074, blue);
-      pole(...at(0, 0.269), 0.177, 0.175, 0.177, blue, angle, Math.PI / 2);
-      round(...at(-0.21, 0.906), 0.131, 0.055, 0.119, rubber, angle);
-      round(...at(-0.117, 0.916), 0.096, 0.039, 0.047, rubber, angle);
-    }
-  }
-  for (const { mesh } of [wheels, parts, shade]) {
-    if (mesh.count > mesh.instanceMatrix.count) throw Error("单车批次容量不足");
-    mesh.computeBoundingSphere();
-  }
-}
 function plaza(k: Stone, plan: Plan) {
   const { blocks: B } = k;
   // Upper plaza ends at the north end of the curved apron. The south walk
@@ -552,8 +487,8 @@ export function campusWaters(
 ) {
   const plan = paths.library!;
   const core = group(scene, "李文正图书馆 · 月牙湾"),
-    south = structure(core, night, 3412, 5600);
-  hall(south);
+    south = structure(core, night, 3412, 6500);
+  hall(south, core);
   plaza(south, plan);
   crescent(core, plan);
   inscription(core, south);
@@ -569,10 +504,12 @@ export function campusWaters(
     garden = structure(grove, night, 135, 1300);
   const season = riparian(grove, g, paths, garden);
   garden.finish();
+  const grass = shortGrass(grove, g, paths);
   return {
     season,
-    update(camera: T.Camera) {
+    update(camera: T.Camera, wind: number) {
       const p = camera.position;
+      grass(p, wind);
       core.visible = Math.hypot(p.x - 377, p.z - 542) < 575 || p.y > 96;
       decks.visible = Math.hypot(p.x - 337, p.z - 474) < 548 || p.y > 96;
       grove.visible = Math.hypot(p.x - 355, p.z - 490) < 484 || p.y > 96;

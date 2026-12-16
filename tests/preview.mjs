@@ -144,6 +144,7 @@ try {
     await mode(0);
     await shot("walk");
     await page.locator("#launch").click();
+    await page.locator("#follow").click();
     await page.waitForTimeout(1300);
     await page.keyboard.down("w");
     await page.waitForTimeout(1400);
@@ -170,11 +171,8 @@ try {
     await shot("aboard");
     await mode(1);
     await mode(2);
-    await mode(3);
-    await page.selectOption("#film", "2");
-    await page.waitForTimeout(1300);
-    await shot("orbit");
-    await mode(4);
+    await page.click("#follow");
+    await page.waitForTimeout(1200);
     await shot("back");
   }
   if (process.argv.includes("--editor")) {
@@ -223,6 +221,7 @@ try {
       ["winter", "2026-01-11", 510, 2],
       ["rain", "2026-06-11", 1260, 3],
       ["fog", "2026-07-11", 870, 4],
+      ["snow", "2026-12-16", 650, 5],
     ]) {
       await page.click("#climate");
       await page.fill("#date", date);

@@ -1,7 +1,6 @@
 import * as T from "three";
 import { boundary } from "../../../packages/geo";
 import { place } from "../../../packages/geo/library";
-import { route } from "./routes";
 import { nearest, createBoat } from "../../../packages/geo/motion";
 import { boatVisuals } from "./wake";
 import type { makeWorld } from "./scene";
@@ -155,6 +154,18 @@ export function explore(
           to: [364, 0, 489],
           fov: 57,
         },
+        {
+          name: "大草坪 · 望图书馆",
+          p: forecourt(-14, 1.04, 91),
+          to: forecourt(-13.3, 0.57, 85),
+          fov: 48,
+        },
+        {
+          name: "图书馆 · 停车区",
+          p: forecourt(23.1, 2.39, -29.85),
+          to: forecourt(23.61, 1.84, -32.8),
+          fov: 36,
+        },
       ].map((v) => {
         const dx = v.p[0] - v.to[0],
           dz = v.p[2] - v.to[2];
@@ -181,7 +192,7 @@ export function explore(
     };
     document.querySelector(".brand")!.append(chooser);
   }
-  const modes = ["步行", "飞行", "俯视", "电影", "驾驶"];
+  const modes = ["步行", "飞行", "俯视", "跟随"];
   let mode = 1,
     selected = 0,
     pitch = presets[0].pitch,
@@ -191,8 +202,6 @@ export function explore(
     oldFov = fov,
     span = 900,
     since = -2000,
-    film = 0,
-    movieTime = 0,
     first = false,
     offset = 0;
   const pos = new T.Vector3(...presets[0].p),
@@ -212,7 +221,7 @@ export function explore(
   function focus() {
     if (mode === 2) return new T.Vector3(pos.x, 0, pos.z);
     camera.getWorldDirection(dir);
-    if (shape && mode === 4 && b.exists && !first)
+    if (shape && mode === 3 && b.exists && !first)
       return new T.Vector3(b.x, launch.position.y + 0.16, b.z);
     if (shape && camera.position.y < 65) {
       const p = camera.position.clone();
@@ -272,7 +281,7 @@ export function explore(
     node.className = v.left ? "west" : "east";
     if (j === 4) node.className = "vessel";
     node.onclick = () => {
-      if (j === 4) switchTo(4);
+      if (j === 4) switchTo(3);
       else if (roads.library && (j === 5 || j === 6 || j === 3))
         select(libraryIndex + (j === 3 ? 2 : j === 5 ? 6 : 0));
       else {
@@ -307,7 +316,19 @@ export function explore(
     ruler.style.width = m * pixels + "px";
     ruler.textContent = "↑ 北　" + m + " m";
   }
+  let placing = false;
+  let saved = { mode, pos: pos.clone(), pitch, yaw, roll, fov, span };
+  function cancelPlacement() {
+    placing = false;
+    canvas.style.cursor = "";
+  }
+  function restore() {
+    pos.copy(saved.pos);
+    ({ pitch, yaw, roll, fov, span } = saved);
+    begin(saved.mode);
+  }
   function begin(i: number, name = modes[i]) {
+    cancelPlacement();
     overlay.hidden = true;
     clear();
     since = time();
@@ -317,8 +338,7 @@ export function explore(
     mode = i;
     retain = false;
     el("view").textContent = name;
-    el("film").hidden = i !== 3;
-    el("drive").hidden = i !== 4;
+    el("basin").hidden = i !== 2;
     document
       .querySelectorAll("[data-mode]")
       .forEach((btn, j) => btn.setAttribute("aria-pressed", String(i === j)));
@@ -342,23 +362,17 @@ export function explore(
       roll = T.MathUtils.degToRad(projection.angles[2]);
       fov = projection.vfov;
     }
-    // Choose a local tracking shot when the user enters movie mode.
-    film =
-      i >= libraryIndex
-        ? [3, 3, 4, 4, 6, 5, 3][i - libraryIndex]
-        : i < 3
-          ? i
-          : 0;
-    (el("film") as HTMLSelectElement).value = String(film);
     span = 1000;
   }
   function switchTo(i: number, relaunch = false) {
+    if (i === 3 && mode !== 3)
+      saved = { mode, pos: pos.clone(), pitch, yaw, roll, fov, span };
     roll = 0;
     const target = focus(),
       prev = mode;
     const x = clamp(target.x, -570, 570),
       z = clamp(target.z, -470, 870);
-    if (i === 4) {
+    if (i === 3) {
       if (shape) fov = 56;
       if (
         !b.exists &&
@@ -376,7 +390,7 @@ export function explore(
       pitch = first ? -0.065 : shape ? -0.203 : -0.23;
       if (
         shape &&
-        prev !== 4 &&
+        prev !== 3 &&
         !relaunch &&
         Math.hypot(x - b.x, z - b.z) > 1.3
       ) {
@@ -433,7 +447,7 @@ export function explore(
         yaw = camera.rotation.y;
         pitch = camera.rotation.x;
       }
-    } else movieTime = 0;
+    }
     begin(i);
     if (shape && !relaunch && prev !== i) {
       anchor.copy(target);
@@ -443,26 +457,93 @@ export function explore(
   document
     .querySelectorAll<HTMLButtonElement>("[data-mode]")
     .forEach((btn, i) => (btn.onclick = () => switchTo(i)));
-  el("again").onclick = () => switchTo(4, true);
-  el("launch").onclick = () => {
-    const reason = boat.launch(pos.x, pos.z, true);
+  const basin = el("basin") as HTMLSelectElement;
+  function deploy(x: number, z: number) {
+    const reason = boat.launchAt(x, z);
     if (reason) {
-      el("launch").title = reason;
+      el("view").textContent = reason;
       return;
     }
-    switchTo(4);
-    if (shape) offset = 0;
+    cancelPlacement();
+    el("view").textContent = modes[mode];
+  }
+  basin.onchange = () => {
+    if (!basin.value) return;
+    const [x, z] = basin.value.split(",").map(Number);
+    basin.value = "";
+    basin.blur();
+    deploy(x, z);
   };
-  el("aboard").onclick = () => {
-    first = !first;
-    offset = 0;
-    pitch = first ? -0.065 : shape ? -0.203 : -0.23;
-    begin(4);
+  el("place-boat").onclick = () => {
+    if (placing) cancelPlacement();
+    else {
+      placing = true;
+      canvas.style.cursor = "crosshair";
+    }
   };
-  el("film").onchange = (e) => {
-    film = Number((e.target as HTMLSelectElement).value);
+  let downX = 0,
+    downY = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+  function pickWater(e: MouseEvent) {
+    if (
+      mode > 2 ||
+      (mode === 2 && overlay.hidden) ||
+      document.body.matches(".clean,.monitoring") ||
+      Math.hypot(e.clientX - downX, e.clientY - downY) > 4
+    )
+      return;
+    const rect = canvas.getBoundingClientRect(),
+      ray = new T.Raycaster();
+    ray.setFromCamera(
+      new T.Vector2(
+        (2 * (e.clientX - rect.left)) / rect.width - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      ),
+      mode === 2 ? ortho : camera,
+    );
+    const p = ray.ray.intersectPlane(
+      new T.Plane(new T.Vector3(0, 1, 0), -world.water.position.y),
+      new T.Vector3(),
+    );
+    if (p) deploy(p.x, p.z);
+    else el("view").textContent = "请选择水面";
+  }
+  canvas.addEventListener("click", (e) => {
+    if (placing) pickWater(e);
+  });
+  canvas.addEventListener("dblclick", (e) => {
+    if (mode === 2 && !placing) pickWater(e);
+  });
+  el("again").onclick = () => {
+    clear();
+    boat.reset();
+  };
+  el("retrieve").onclick = () => {
+    boat.retrieve();
+    clear();
+    if (mode === 3) restore();
+    first = false;
+  };
+  el("launch").onclick = () => {
+    const reason = boat.launch(pos.x, pos.z, true);
+    if (reason) el("launch").title = reason;
+  };
+  function viewBoat(onboard: boolean) {
+    if (mode === 3 && first === onboard) {
+      restore();
+      return;
+    }
+    first = onboard;
     switchTo(3);
-  };
+    offset = 0;
+    retain = false;
+    el("view").textContent = first ? "艇载" : "跟随";
+  }
+  el("follow").onclick = () => viewBoat(false);
+  el("aboard").onclick = () => viewBoat(true);
   window.addEventListener("keyup", (e) => keys.delete(e.code));
   window.addEventListener("keydown", (e) => {
     if (document.body.classList.contains("monitoring")) return;
@@ -476,6 +557,8 @@ export function explore(
     )
       return;
     if (e.code === "Escape") {
+      cancelPlacement();
+      if (mode === 3) restore();
       clear();
       el("info").hidden = true;
       return;
@@ -486,6 +569,7 @@ export function explore(
       if (e.code === "Space" && !e.altKey && !e.metaKey) e.preventDefault();
       if (e.ctrlKey && /^Key[WASDEQ]$/.test(e.code)) e.preventDefault();
     }
+    if (b.exists && e.code.startsWith("Arrow")) e.preventDefault();
     if (e.repeat || e.altKey || e.metaKey) return;
     keys.add(e.code);
     if (e.code === "KeyR") select(selected);
@@ -505,7 +589,7 @@ export function explore(
       );
     }
     if (e.code === "KeyI") el("stats").click();
-    if (e.code === "KeyV" && mode === 4) el("aboard").click();
+    if (e.code === "KeyV" && b.exists) viewBoat(mode === 3 ? !first : false);
     if (e.key === "0" && roads.east) select(9);
     if (/^[1-9]$/.test(e.key) && Number(e.key) <= presets.length)
       select(Number(e.key) - 1);
@@ -516,8 +600,7 @@ export function explore(
       pos.z -= (dy * span) / innerHeight;
       return;
     }
-    if (mode === 3) return;
-    if (mode === 4) offset -= dx * 0.003;
+    if (mode === 3) offset -= dx * 0.003;
     else yaw -= dx * 0.003;
     pitch = clamp(pitch - dy * 0.003, -1.53, 1.4);
   }
@@ -528,7 +611,12 @@ export function explore(
   function update(now: number, dt: number, wave: number) {
     const throttle = axis("KeyW", "KeyS"),
       turn = axis("KeyA", "KeyD");
-    boat.advance(dt, throttle, turn, mode === 4);
+    boat.advance(
+      dt,
+      axis("ArrowUp", "ArrowDown") || (mode === 3 ? throttle : 0),
+      axis("ArrowLeft", "ArrowRight") || (mode === 3 ? turn : 0),
+      true,
+    );
     updateBoat(now, wave);
     if (mode === 0 || mode === 1 || mode === 2) {
       const ds =
@@ -565,14 +653,6 @@ export function explore(
               );
       }
       goal.rotation.set(pitch, yaw, roll, "YXZ");
-    } else if (mode === 3) {
-      movieTime += dt;
-      const r = route(film, (movieTime % 60) / 60);
-      pos.copy(r.pos);
-      goal.position.copy(pos);
-      if (shape && retain)
-        r.target.lerp(anchor, 1 - T.MathUtils.smoothstep(movieTime, 0.95, 4.0));
-      goal.lookAt(pos.clone().multiplyScalar(2).sub(r.target));
     } else {
       yaw = b.yaw + offset;
       if (shape && first) {
@@ -651,17 +731,33 @@ export function explore(
         );
       pos.y = Math.max(pos.y, g.height(pos.x, pos.z) + (shape ? 0.13 : 0.45));
       goal.rotation.set(pitch, yaw, 0, "YXZ");
-      el("speed").textContent = boat.groundSpeed.toFixed(1) + " m/s";
     }
-    const nearby = mode === 0 && g.shoreAt(pos.x, pos.z).d <= 6;
-    el("launch").hidden = !nearby || (!shape && !!roads.deck(pos.x, pos.z));
+    el("drive").hidden = !b.exists;
+    el("speed").textContent =
+      "方向键控艇 · " +
+      boat.groundSpeed.toFixed(1) +
+      " m/s" +
+      (boat.contact ? " · " + boat.contact : "");
+    el("follow").textContent = mode === 3 && !first ? "返回" : "跟随";
+    el("aboard").textContent = mode === 3 && first ? "返回" : "艇载";
+    el("place-boat").hidden = b.exists || mode === 0;
+    el("place-boat").textContent = placing ? "单击水面放艇 · 点击取消" : "放艇";
+    const nearby = !b.exists && mode === 0 && g.shoreAt(pos.x, pos.z).d <= 6;
+    el("launch").hidden =
+      b.exists ||
+      mode !== 0 ||
+      (!shape && (!nearby || !!roads.deck(pos.x, pos.z)));
     if (shape && mode === 0) {
-      const reason = nearby ? boat.plan(pos.x, pos.z, true).reason : "";
-      el("launch").textContent = reason
-        ? reason.includes("挡住")
-          ? reason.split("挡住")[0] + "阻挡"
-          : "此处受阻"
-        : "此处虚拟放艇";
+      const reason = nearby
+        ? boat.plan(pos.x, pos.z, true).reason
+        : "请靠近岸边";
+      el("launch").textContent = !nearby
+        ? "放艇 · 请靠近岸边"
+        : reason
+          ? reason.includes("挡住")
+            ? reason.split("挡住")[0] + "阻挡"
+            : "此处受阻"
+          : "此处虚拟放艇";
       (el("launch") as HTMLButtonElement).disabled = !!reason;
       el("launch").title = reason;
     }

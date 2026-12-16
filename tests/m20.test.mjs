@@ -138,7 +138,7 @@ test("North plantings preserve tree ids across local regeneration and avoid brid
     );
   }
 });
-test("Northern movie clears the decks throughout the loop", () => {
+test("Northern benchmark route clears the decks throughout the loop", () => {
   for (let i = 0; i <= 360; i++) {
     const {
       pos: { x, y, z },
@@ -339,4 +339,95 @@ test("Grass profiles reach the adjoining plaza on both sides of the entrance", (
       assert.equal(top, 4.36);
       assert.equal(roads.step(...at(70), top, ...at(36)), terraceTop);
     }
+});
+
+test("Exact deployment across all three waters resets motion and rejects dry or clipped points atomically", () => {
+  const sim = createBoat(g, roads, shape, "hydro");
+  for (const [x, z] of [
+    [-40, 10],
+    [360, 620],
+    [-100, -450],
+  ]) {
+    assert.equal(sim.launchAt(x, z), "");
+    assert.deepEqual(
+      [sim.b.x, sim.b.z, sim.track.length, sim.groundSpeed],
+      [x, z, 0, 0],
+    );
+    assert.ok(sim.edge(x, z).margin >= shape.clearance);
+    sim.advance(1, 1, 0, true);
+    assert.ok(sim.track.length > 0);
+  }
+  const before = sim.state;
+  for (const p of [[-550, 850], [-100, -510], roads.piers[0]]) {
+    assert.ok(sim.launchAt(...p));
+    assert.deepEqual(sim.state, before);
+  }
+});
+test("Hydro stops at the northern terrain cut and can reverse away", () => {
+  const sim = createBoat(g, roads, shape, "hydro");
+  assert.equal(sim.launchAt(-100, -495), "");
+  sim.b.yaw = 0;
+  for (let i = 0; i < 480; i++) {
+    sim.advance(1 / 60, 1, 0, true);
+    assert.ok(sim.edge(sim.b.x, sim.b.z).margin >= 0);
+  }
+  assert.equal(sim.contact, "地图边界");
+  assert.ok(sim.groundSpeed < 0.01);
+  const z = sim.b.z;
+  sim.advance(4, -1, 0, true);
+  assert.ok(sim.b.z > z + 1);
+});
+
+test("Oblique hydro contact sheds normal speed and preserves sliding motion", () => {
+  const sim = createBoat(g, roads, shape, "hydro");
+  assert.equal(sim.launchAt(-100, -495), "");
+  sim.b.yaw = -Math.PI / 4;
+  let touched = false;
+  for (let i = 0; i < 600; i++) {
+    const before = sim.groundSpeed;
+    sim.advance(1 / 60, 1, 0, true);
+    assert.ok(sim.edge(sim.b.x, sim.b.z).margin >= 0);
+    if (sim.contact && !touched) {
+      assert.ok(sim.groundSpeed > 0 && sim.groundSpeed < before);
+      const x = sim.b.x;
+      sim.advance(0.5, 1, 0, true);
+      assert.ok(sim.b.x > x + 0.05);
+      touched = true;
+    }
+  }
+  assert.ok(touched);
+});
+test("Full throttle stays within each mapped basin", () => {
+  for (const [x, z] of [
+    [-40, 10],
+    [360, 620],
+    [-100, -450],
+  ]) {
+    const sim = createBoat(g, roads, shape, "hydro");
+    assert.equal(sim.launchAt(x, z), "");
+    let hit = "";
+    for (let i = 0; i < 7200 && !hit; i++) {
+      sim.advance(1 / 60, 1, 0, true);
+      assert.ok(sim.edge(sim.b.x, sim.b.z).margin >= 0);
+      hit = sim.contact;
+    }
+    assert.ok(hit);
+  }
+});
+
+test("Reset keeps pose, retrieval removes the hull and trail", () => {
+  const sim = createBoat(g, roads, shape, "hydro");
+  assert.equal(sim.launchAt(-40, 10), "");
+  sim.advance(2, 1, 0.5, true);
+  const { x, z, yaw } = sim.b;
+  sim.reset();
+  assert.deepEqual(sim.b, { x, z, yaw, exists: true, speed: 0, turn: 0 });
+  assert.equal(sim.groundSpeed, 0);
+  assert.equal(sim.track.length, 0);
+  sim.advance(1, 1, 0, true);
+  sim.retrieve();
+  sim.advance(1, 1, 0, true);
+  assert.equal(sim.b.exists, false);
+  assert.equal(sim.track.length, 0);
+  assert.equal(sim.state.port, 0);
 });

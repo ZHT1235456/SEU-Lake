@@ -80,7 +80,6 @@ header .controls,
 .switches,
 aside,
 #launch,
-#film,
 #drive button {
   background: var(--glass);
   backdrop-filter: var(--frost);
@@ -500,4 +499,36 @@ header button {
   cursor: default;
   background: var(--sheet);
   color: var(--dim);
+}
+
+#tools[hidden] + #boat-tools, .clean #boat-tools, .monitoring #boat-tools {display:none}
+#boat-tools {
+  z-index: 2;
+  position: fixed;
+  bottom: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#boat-tools button {
+  cursor: pointer;
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--seu-ink);
+  border: 1px solid var(--edge);
+  font: inherit;
+}
+#boat-tools button:hover {
+  background: white;
+}
+#drive {
+  padding: 5px 5px 5px 14px;
+  border-radius: 14px;
+  background: #112f39dc;
+  color: white;
+}
+#speed {
+  font-size: 13px;
 }

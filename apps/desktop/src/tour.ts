@@ -56,7 +56,7 @@ export async function tour(
         ) < 15,
       "west bank landing",
     );
-  await step(4, 1, 10, 17);
+  await step(3, 1, 10, 17);
   const x = b.x,
     z = b.z,
     time = el("stamp").textContent;
@@ -68,17 +68,17 @@ export async function tour(
     "paused time driving",
   );
   el("aboard").click();
-  await step(4, 3, 7, 21);
+  await step(3, 3, 7, 21);
   el("aboard").click();
   await step(1, 4, 1, 9);
   await step(2, 2, 6, 12);
-  await step(3, 0, 7, 12);
+  await step(1, 0, 7, 12);
   await sleep(1900);
   check(b.exists && b.speed === 0, "coast");
   const last = [b.x, b.z];
   nav.select(3);
   await sleep(1250);
-  await step(4, 0, 4, 12);
+  await step(3, 0, 4, 12);
   check(b.x === last[0] && b.z === last[1], "return");
   el("edit").click();
   el("westTree").click();

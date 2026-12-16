@@ -17,6 +17,7 @@
 \usepackage[colorlinks=true,linkcolor=seublue,urlcolor=seublue,citecolor=seugreen]{hyperref}
 
 % 色彩主题（东南大学绿 + 工程深蓝）
+\definecolor{headinggreen}{HTML}{104F3B}
 \definecolor{seugreen}{HTML}{2E6B3E}
 \definecolor{seublue}{HTML}{1B4F72}
 \definecolor{seulight}{HTML}{EDF5EF}
@@ -33,16 +34,16 @@
 \definecolor{textgray}{HTML}{4A5568}
 
 % 标题格式
-\titleformat{\section}{\large\bfseries\color{seugreen}}{\thesection}{0.6em}{}[\vspace{-0.4em}\color{seugreen!45}\titlerule]
-\titleformat{\subsection}{\normalsize\bfseries\color{seublue}}{\thesubsection}{0.5em}{}
+\titleformat{\section}{\large\bfseries\color{headinggreen}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{headinggreen}}{\thesubsection}{0.5em}{}
 \titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
 \titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
 
 % 页眉页脚
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{textgray} 基于实拍视频的东南大学湖面数字孪生系统}
-\fancyhead[R]{\footnotesize\color{textgray} SEU Lake · V0.1 (M19)}
+\fancyhead[L]{\footnotesize\color{textgray} 基于实拍视频的东南大学湖面数字孪生系统(第二期)}
+\fancyhead[R]{\footnotesize\color{textgray} SEU Lake · V0.1 (M20)}
 \fancyfoot[C]{\footnotesize\color{textgray} 第 \thepage\ 页}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{seugreen!40}\leaders\hrule height \headrulewidth\hfill}}
@@ -60,13 +61,25 @@
 
 \graphicspath{{screenshots/}}
 
+% 章标题与首段至少预留五行，页内空间充足时连续排版。
+\newcommand{\sectionspace}{%
+  \par
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<5\baselineskip
+    \newpage
+  \fi
+}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.72}
+
 \begin{document}
 
 % ==================== 标题区 ====================
 \begin{center}
-  {\LARGE\bfseries\color{seugreen} 基于实拍视频的东南大学湖面数字孪生系统}\\[0.55em]
+  {\LARGE\bfseries\color{seugreen} 基于实拍视频的东南大学湖面数字孪生系统(第二期)}\\[0.55em]
   {\normalsize\bfseries 朱华天，GPT-6.3 Astra}\\[0.25em]
-  {\small\color{textgray} 2026年12月14日}\\[0.25em]
+  {\small\color{textgray} 2026年12月15日}\\[0.25em]
   {\small\textbf{GitHub 仓库：}\href{https://github.com/ZHT1235456/SEU-Lake}{\texttt{https://github.com/ZHT1235456/SEU-Lake}}}
 \end{center}
 
@@ -74,18 +87,18 @@
 \noindent\fcolorbox{seugreen!35}{seulight}{%
 \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
 \small
-\textbf{\color{seugreen}摘要：}面向无人水面艇（USV）算法验证与湖区态势可视化需求，本文设计并实现了一套基于东南大学九龙湖实拍视频的桌面端水面数字孪生系统（SEU Lake）。系统以 OpenStreetMap 岸线轮廓和环湖实拍视频为输入，在局部切平面米制坐标系下构建 168 分区无缝约束三角化地形，使三维视觉场景、步行路径、岸边障碍、船体碰撞包络与正交俯视地图严格共享同一地理基准；结合相机重投影拟合复原西岸草坡、三拱桥及临湖玻璃幕墙建筑。在仿真与渲染层面，集成简化 Fossen 三自由度差速水动力模型（60\,Hz RK4 积分）、五艇编队平滑变队上位机、抗闪烁建筑着色与 15\,Hz 采样 GPU 短弧扩散尾流场，并通过 Tauri~2 与 WebView2 封装为单文件离线桌面程序。实机测试表明，在 1920$\times$1080 分辨率下系统常规路线稳定 30\,FPS，五艇编队 60\,s 均值达 29.94\,FPS，为后续接入实艇遥测与参数辨识提供了高保真试验底座。\\[0.25em]
+\textbf{\color{seugreen}摘要：}面向无人水面艇（USV）算法验证与湖区态势可视化需求，本文设计并实现了一套基于东南大学九龙湖实拍视频的桌面端水面数字孪生系统（SEU Lake）。系统以 OpenStreetMap 岸线轮廓和环湖实拍视频为输入，在局部切平面米制坐标系下构建 168 分区无缝约束三角化地形，使三维视觉场景、步行路径、岸边障碍、船体碰撞包络与正交俯视地图严格共享同一地理基准；结合相机重投影拟合复原西岸草坡、三拱桥及临湖玻璃幕墙建筑。第二期在此基础上完成了李文正图书馆周边各水域的三维建模，将月牙湾、东侧水道及北溪纳入统一的湖区场景。在仿真与渲染层面，集成简化 Fossen 三自由度差速水动力模型（60\,Hz RK4 积分）、五艇编队平滑变队上位机、抗闪烁建筑着色与 基于双桨推力与历史航迹的 GPU 尾流场，并通过 Tauri~2 与 WebView2 封装为单文件离线桌面程序。上一版（M19）实机测试表明，在 1920$\times$1080 分辨率下系统常规路线稳定 30\,FPS，五艇编队 60\,s 均值达 29.94\,FPS，为后续接入实艇遥测与参数辨识提供了高保真试验底座。\\[0.25em]
 \textbf{\color{seugreen}关键词：}数字孪生；实景三维重建；无人水面艇；编队控制；水动力仿真
 \end{minipage}}
 
 \vspace{0.3em}
 
 % ==================== 1. 引言 ====================
-\section{引言与系统概述}
+\sectionspace\section{引言与系统概述}
 
-在无人水面艇（Unmanned Surface Vehicle, USV）的编队控制、路径规划与交互监控研发中，真实水域试验往往受限于气象条件、场地布设与设备安全风险，而传统纯抽象二维仿真又缺乏真实岸线遮挡、视觉参照与复杂水域环境反馈。针对东南大学九龙湖校区西北角校内实验水域，我们构建了轻量级、可离线运行的桌面端湖面数字孪生系统 \textbf{SEU Lake}（当前迭代至 M19 里程碑，对应 V0.1 内部试用版）。
+在无人水面艇（Unmanned Surface Vehicle, USV）的编队控制、路径规划与交互监控研发中，真实水域试验往往受限于气象条件、场地布设与设备安全风险，而传统纯抽象二维仿真又缺乏真实岸线遮挡、视觉参照与复杂水域环境反馈。针对东南大学九龙湖校区西北角校内实验水域，我们构建了轻量级、可离线运行的桌面端湖面数字孪生系统 \textbf{SEU Lake}（当前迭代至 M20 里程碑，对应 V0.1 内部试用版）。
 
-系统面向三大核心场景：（1）\textbf{实景水域漫游与交互}，支持西岸步行、岸边虚拟放艇、自由飞行、全湖正交俯视、四季天气切换及局部植被在线编辑；（2）\textbf{单艇差速操纵与载荷装配}，支持基于 Blender 分级艇模的舱盖开合检查、设备装配与三自由度水动力驾驶；（3）\textbf{五艇编队上位机仿真}，支持南湾至桥南 194\,m 航段内的楔形、横队、纵队动态平滑变队、双栏 10\,Hz 遥测监控、全程时间轴无扰回看与 CSV 数据导出。图~\ref{fig:overview} 展示了系统默认首屏与五艇上位机核心界面。
+系统面向三大核心场景：（1）\textbf{实景水域漫游与交互}，支持西岸步行、岸边与俯视选点虚拟放艇、自由飞行、全湖正交俯视、四季天气切换及局部植被在线编辑；（2）\textbf{单艇差速操纵与载荷装配}，支持基于 Blender 分级艇模的舱盖开合检查、设备装配与三自由度水动力驾驶；（3）\textbf{五艇编队上位机仿真}，支持南湾至桥南 194\,m 航段内的楔形、横队、纵队动态平滑变队、双栏 10\,Hz 遥测监控、全程时间轴无扰回看与 CSV 数据导出。图~\ref{fig:overview} 展示了系统默认首屏与五艇上位机核心界面。
 
 需要特别说明其工程边界：当前系统岸线与主要地标由开源地图轮廓及现场实拍视频约束重建，未实测的屋面、隐蔽立面与植被分布仍含推测成分；水动力系数与五艇航线均为待标定仿真假设，上位机仅展示本地仿真数据，尚未接入实艇通信，不得用于实际导航或测绘。
 
@@ -108,7 +121,7 @@
 \end{figure}
 
 % ==================== 2. 总体架构与彩色流程图 ====================
-\section{系统总体架构与技术流程}
+\sectionspace\section{系统总体架构与技术流程}
 
 为兼顾跨模块几何一致性、实时渲染帧率与单文件离线交付，系统采用五层松耦合架构，整体数据流与技术原理如图~\ref{fig:pipeline} 所示。离线管线负责地理三角化与实拍配准；运行时核心在 WebGL~2 渲染线程中耦合 60\,Hz 固定步长动力学求解与 GPU 尾流叠加；桌面壳层由 Tauri~2（Rust）托管 WebView2 并管理 SHA-256 校验的分块本地缓存。
 
@@ -150,7 +163,7 @@
 
 % Column 4: 实时渲染层
 \node[block=borderpurple, right=1.18cm of ctrl] (scene) {\textbf{Three.js / WebGL 2 场景}\\{\scriptsize 对数深度 / 实例化 / 抗闪烁幕墙}};
-\node[block=borderpurple, below=0.52cm of scene] (water) {\textbf{镜像水面与短弧尾流}\\{\scriptsize 15\,Hz 采样 / GPU 三通道叠加}};
+\node[block=borderpurple, below=0.52cm of scene] (water) {\textbf{镜像水面与双桨尾流}\\{\scriptsize 15\,Hz 采样 / GPU 三通道叠加}};
 \node[block=borderpurple, below=0.52cm of water] (env) {\textbf{独立环境时钟与天气}\\{\scriptsize 南京太阳角 / 四季雨雾}};
 
 % Column 5: 桌面交互与交付层
@@ -202,13 +215,13 @@
 \end{figure}
 
 % ==================== 3. 地理基准与实景复原 ====================
-\newpage
-\section{统一地理基准与实拍视频约束复原}
+
+\sectionspace\section{统一地理基准与实拍视频约束复原}
 
 \subsection{局部切平面米制坐标与无缝约束三角化}
 为消除渲染画面、俯视地图与物理碰撞之间的坐标漂移，地形生成器以 WGS84 经纬度为原始输入，在九龙湖参考原点 $(\lambda_0, \varphi_0) = (118.810^\circ\text{E},\, 31.894^\circ\text{N})$ 处建立局部切平面米制坐标系。在 Three.js 右手系中约定 $X$ 轴向东、$Y$ 轴竖直向上、$Z$ 轴向南，静止湖面高程 $Y = 0$；上位机监控与 CSV 数据采用工程习惯的东、北平面坐标 $(E, N) = (X, -Z)$。
 
-基于 Python 与 Shapely 对岸线、道路及建筑轮廓执行约束三角化，并保留毫米级整数拓扑以拼合相邻地块。全湖及岸外约 200\,m 范围共划分为 \textbf{168 个空间分区}，包含 \textbf{12,552 个地形三角形}与 \textbf{1,645 条内部分界边}，校验显示所有分界边 100\% 配对，相对源多边形面积舍入误差仅 $-0.05582\,\text{m}^2$。当局部岸线修正（例如西岸单点东移 2\,m）时，管线仅增量重建受影响的 4 个分区，其结果与全量重建逐字节一致。步行路径以不超过 10\,cm 步长检测落脚可行性，岸边虚拟放艇沿搬运路线每隔至多 9\,cm 核查栏杆、密苇带与花箱障碍并验证五圆盘船体净空。
+基于 Python 与 Shapely 对岸线、道路及建筑轮廓执行约束三角化，并保留毫米级整数拓扑以拼合相邻地块。全湖及岸外约 200\,m 范围共划分为 \textbf{168 个空间分区}，包含 \textbf{12,552 个地形三角形}与 \textbf{1,645 条内部分界边}，校验显示所有分界边 100\% 配对，相对源多边形面积舍入误差仅 $-0.05582\,\text{m}^2$。当局部岸线修正（例如西岸单点东移 2\,m）时，管线仅增量重建受影响的 4 个分区，其结果与全量重建逐字节一致。步行路径以不超过 10\,cm 步长检测落脚可行性，岸边与俯视选点虚拟放艇沿搬运路线每隔至多 9\,cm 核查栏杆、密苇带与花箱障碍并验证五圆盘船体净空。
 
 \subsection{基于环湖实拍视频的相机位姿拟合与局部精修}
 开源二维地图缺乏立面高度、桥孔形制与近岸植被细节。我们在不依赖专业无人机测绘的条件下，利用一段 19 分 59.62 秒的环湖步行实拍视频提取 60 幅全局概览帧与 232 幅西岸局部稀疏重建帧，确认主桥（两江北路桥）具备三处拱孔与两座中墩，并同步修正桥梁网格与水下桥墩碰撞体。
@@ -234,53 +247,119 @@
 
   \begin{subfigure}[b]{0.49\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{above.png}
+    \includegraphics[width=\textwidth]{basins.jpg}
     \caption{共享同一地理基准的全湖正交俯视图（北向上）}
     \label{fig:above}
   \end{subfigure}\hfill
   \begin{subfigure}[b]{0.49\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{boat.png}
-    \caption{单艇三自由度驾驶跟随视角与动态推进白沫}
+    \includegraphics[width=\textwidth]{m20-pool-192.jpg}
+    \caption{月牙湾直航时的双桨白沫与短弧波纹（$8.00\,\mathrm{s}$）}
     \label{fig:boat}
   \end{subfigure}
   \caption{实景复原细节、全湖正交俯视图与单艇驾驶画面。}
   \label{fig:scenes}
 \end{figure}
 
+
+\subsection{李文正图书馆周边水系建模与弧形岸线拟合}
+
+在上一版西北实验水域实景复原的基础上，本期完成了李文正图书馆周边全部水域的三维建模。图~\ref{fig:library} 给出了由主湖至月牙湾的整体空间布局及典型近岸场景。与西岸连续草坡不同，图书馆前广场一侧沿弧形岸线布设多级石阶，南岸步道则随水面边界转折，沿岸行进时近景铺装在画面中所占的比例变化较大。
+
+为此，选取环湖视频中 02:52 至 03:07 的五个机位，以图书馆题字底座、石阶外缘及水陆交界线为参照，联合拟合相机位姿与两段岸线圆弧，并利用 03:18 画面推算南岸铺装范围。拟合所得圆弧同时用于地形剖分、步行边界判定与岸带网格生成，沿广场一侧逐级构造七级临水石阶，在各桥头处断开石质压顶。
+
+对于九曲桥及东侧水道，沿桥面折线与两岸轮廓分别布设栏板、垂柳及种植浮床。北溪段则保留原有地图桥轴线，结合往返拍摄画面复原四座宽桥与三座窄桥。在正交俯视模式下，可分别在北侧水域、主湖及月牙湾选点放艇。系统以船体多圆包络检查岸线、桥墩及地形边界，选点受阻时保留原艇位。桥面高程、池沿断面及沿岸树位均为影像约束下的估计值。
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{library-aerial.jpg}
+    \caption{主湖、李文正图书馆与月牙湾的空间关系}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{hall-new.jpg}
+    \caption{南岸视角下的月牙湾弧形石阶与图书馆正立面}
+  \end{subfigure}\par\smallskip
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{jiuqu.jpg}
+    \caption{九曲桥折线桥面、铺装与玻璃栏板}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{creek.jpg}
+    \caption{东侧水道沿岸垂柳与水面种植浮床}
+  \end{subfigure}\par\smallskip
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{north.jpg}
+    \caption{北溪相邻石桥、桥间水面与两岸林带}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{hall-boat.jpg}
+    \caption{月牙湾南岸虚拟放艇与近岸水面}
+  \end{subfigure}
+  \caption{李文正图书馆周边水系三维复原与月牙湾虚拟放艇（系统实时渲染，地图数据来自 \copyright~OpenStreetMap contributors，ODbL~1.0）。}
+  \label{fig:library}
+\end{figure}
+
 % ==================== 4. 实时渲染与水面尾流 ====================
-\section{实时渲染、抗闪烁幕墙与短弧尾流场}
+\sectionspace\section{实时渲染、抗闪烁幕墙与双桨尾流场}
 
 \subsection{大视距深度稳定性与建筑抗闪烁着色}
 校园湖区同时存在近景厘米级草叶与数百米外教学楼立面。为消除远景共面深度争夺（Z-fighting），主渲染视口启用\textbf{对数深度缓冲}，并将重复树木、窗框与栏杆按材质批量实例化，近岸植被按相机距离动态裁剪。
 
 针对常规透视采样下高层建筑密排窗格在镜头微移时产生严重摩尔纹闪烁的问题，系统采取两项专用策略：（1）普通教学楼沿墙面切向布置柱间窗与窗台，在片元着色器中按像素覆盖范围对周期窗格进行\textbf{解析积分滤波}；（2）临湖玻璃幕墙将局部影像、逐窗反射明暗与立体细框分离，细框不透明度随屏幕投影宽度由 $2.6\,\text{px}$ 至 $0.45\,\text{px}$ 平滑淡出。经五个微移机位实测对比，临湖主楼中央样区的相邻帧亮度跳变像素占比由 $1.9391\%$ 显著降至 $0.0004\%$。
 
-\subsection{平面镜像水面、独立环境时钟与短弧扩散尾流}
-水面渲染通过与主相机关于 $Y=0$ 对称的镜像相机生成实时反射纹理，采样时结合风向与多级波纹法线做扰动偏移，并依据视距读取较粗的 Mipmap 层级抑制远景高频闪烁。太阳高度角与方位角依据 NOAA 近似公式按日期与南京（UTC+8）经纬度计算，环境时间倍率与船舶动力学积分时钟完全解耦，支持四季植被外观与晴、阴、雨、雾天气实时切换（图~\ref{fig:weather}）。
-
-传统固定 V 形贴图尾流在艇体转向、倒航或停船时缺乏真实感。我们复核四段实艇航行录像后，构建了\textbf{短弧扩散尾流场模型}：系统以 15\,Hz 采样每艘艇的位姿、对水速度与推进强度并保留最近 3.6\,s 历史；每隔 6 个采样点沿当时艇艉方向释放一簇间距渐变的短弧波纹。这些弧纹滞留于所经水面并随均匀流漂移，低速时向四周圆弧扩散，同时在 $30\,\text{m}\times 30\,\text{m}$（$600\times 600$ 像素）的三通道动态纹理中对\textbf{推进白沫、波纹高度（扰动反射法线）与暗色扰动带}分别独立衰减。单艇模式由 CPU 计算，五艇编队模式则迁移至 GPU 着色器批量叠加，实测 GPU 与 CPU 三通道最大相对差仅为 $1.134\%$，同时将五艇编队帧率由 25.48\,FPS 提升至 30.00\,FPS。
+\subsection{平面镜像水面、独立环境时钟}
+水面渲染通过与主相机关于 $Y=0$ 对称的镜像相机生成实时反射纹理，采样时结合风向与多级波纹法线做扰动偏移，并依据视距读取较粗的 Mipmap 层级抑制远景高频闪烁。太阳高度角与方位角依据 NOAA 近似公式按日期与南京（UTC+8）经纬度计算，环境时间倍率与船舶动力学积分时钟完全解耦，支持四季植被外观与晴、多云、阴、雨、雾、雪六种天气实时切换（图~\ref{fig:weather}）。图书馆南侧大草坪以 $4\,\mathrm{m}$ 为边长分格布设近景草叶，随观察位置更新相邻的 $5\times5$ 个地块。切换至雪景时隐藏近景草叶，湖面仍可进行单艇试航。
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[b]{0.49\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{spring.png}
-    \caption{春日晴空：高太阳高度角下的镜面反射与葱绿岸坡}
-    \label{fig:spring}
+    \includegraphics[width=\textwidth]{lawn-view.jpg}
+    \caption{阴天条件下的大草坪近景草叶与图书馆南立面}
+    \label{fig:lawn}
   \end{subfigure}\hfill
   \begin{subfigure}[b]{0.49\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{rain.png}
-    \caption{夜间降雨：低照度天空、雨丝粒子与水面微光倒影}
-    \label{fig:rain}
+    \includegraphics[width=\textwidth]{snow-lawn.jpg}
+    \caption{同一机位下的草坪积雪与远景能见度变化}
+    \label{fig:snow}
   \end{subfigure}
-  \caption{独立环境时钟驱动的多季节与气象渲染效果。}
+  \caption{图书馆大草坪在阴天与降雪条件下的渲染效果。}
   \label{fig:weather}
 \end{figure}
+\subsection{基于双桨推力与历史航迹的尾流场重建}
+
+在上一版短弧扩散模型的基础上，本期将左右桨的推进白沫与艇体排水形成的波纹分别建模。系统在 $60\,\mathrm{Hz}$ 动力学积分过程中以 $15\,\mathrm{Hz}$ 采样艇位、航向、对水速度及左右桨有符号推力，保留最近 $4\,\mathrm{s}$ 的航行历史。两侧白沫分别由艇艉对应桨位向后延伸，短弧波纹则自艇体经过时的不同位置向外扩散，并随均匀流平移。
+
+以月牙湾单艇试航为例，直航时两股白沫集中于艇艉附近（图~\ref{fig:boat}）。第 $8.10\,\mathrm{s}$ 开始差速转向后，单侧推流较为明显，转向前形成的弧纹仍沿原航迹分布。第 $11.00\,\mathrm{s}$ 松开油门后，艇体继续滑行，艉部白沫迅速消退，水面反射中仍可辨认出向外扩散的波纹（图~\ref{fig:wake}）。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{m20-pool-249.jpg}
+    \caption{差速转向时的单侧推流与弯曲航迹（$10.38\,\mathrm{s}$）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{m20-pool-277.jpg}
+    \caption{松油滑行时的残余波纹（$11.54\,\mathrm{s}$）}
+  \end{subfigure}
+  \caption{月牙湾单艇试航过程中推进白沫与排水波纹的演化（M20 仿真画面）。}
+  \label{fig:wake}
+\end{figure}
+
+单艇与五艇编队共用 GPU 批量叠加程序，在 $30\,\mathrm{m}\times30\,\mathrm{m}$ 的局部水面内采用 $960\times960$ 三通道纹理分别记录相对波高、气泡与扰动强度。以 CPU 离线计算结果为参照，三种队形下各通道的绝对差之和与对应 CPU 通道总量之比最大为 $1.490\%$。该指标用于检验两种实现的一致性，尾流尺度与衰减速率仍有待实艇同步观测数据标定。
+
+
 
 % ==================== 5. 动力学、编队与上位机 ====================
-\section{三自由度水动力模型与五艇编队上位机}
+\sectionspace\section{三自由度水动力模型与五艇编队上位机}
 
 \subsection{简化 Fossen 平面三自由度动力学}
 无人艇三维模型由 Blender~5.1 导出分级 glTF，艇壳标称长 1.10\,m（含突出件约 $1.16\,\text{m}\times 0.55\,\text{m}$），并由部件表提供 10 个具名装配层级与舱盖转轴。在船体坐标系（前向纵速 $u$、右舷横速 $v$、顺时针艏摇角速度 $r$）中，默认水平面求解器采用简化 Fossen 水面艇相对运动方程：
@@ -321,7 +400,7 @@
 \end{figure}
 
 % ==================== 6. 验证、性能与局限 ====================
-\section{系统验证、实机性能评估与工程局限}
+\sectionspace\section{系统验证、实机性能评估与工程局限}
 
 系统建立了覆盖几何拓扑、实景配准、数值仿真、前端 UI 与 WebView2 桌面端实机基准的自动化验证体系。表~\ref{tab:metrics} 汇总了 M19 版本在 Intel Arc 140V 核显、1920$\times$1080 全屏离线缓存条件下的关键量化结果。
 
@@ -331,6 +410,7 @@
   \label{tab:metrics}
   \small
   \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}llll@{}}
     \toprule
     \textbf{验证维度} & \textbf{核心指标} & \textbf{实测结果} & \textbf{说明与验证方式} \\
@@ -349,9 +429,9 @@
 \textbf{当前工程局限与后续工作：}（1）水动力质量、附加质量与阻尼系数目前为待标定假设，后续需在获准使用的时间同步直航、滑停与回转实艇数据上开展参数辨识，并留出独立航次验证预测误差；（2）五艇编队尚未建模艇间兴波载荷与任意动态避碰，且 60\,s 基准复测中仍存在 3 帧超过 50\,ms 的短时卡顿（最慢 83.1\,ms），需进一步剖析着色器编译与垃圾回收尖峰；（3）下一步将定义面向实艇的只读遥测接入协议（含时间戳、坐标系、单位与质量标记），实现离线实测回放与虚实同屏对照。
 
 % ==================== 7. 结语 ====================
-\section{结语}
+\sectionspace\section{结语}
 
-本文介绍的 SEU Lake 系统探索了一条低成本、工程化的高校湖面数字孪生构建路径：以开源地理轮廓奠定统一米制拓扑基准，借助普通实拍视频完成关键建筑与岸坡的三维视觉约束，并在轻量化桌面端闭环整合三自由度水动力仿真、GPU 短弧尾流与五艇编队上位机。整套代码、离线免安装程序及验证工具已开源发布至 GitHub，可供水面无人艇仿真教学与算法原型演示参考。
+本文介绍的 SEU Lake 系统探索了一条低成本、工程化的高校湖面数字孪生构建路径：以开源地理轮廓奠定统一米制拓扑基准，借助普通实拍视频完成关键建筑与岸坡的三维视觉约束，并在轻量化桌面端闭环整合三自由度水动力仿真、双桨尾流实时渲染与五艇编队上位机。整套代码、离线免安装程序及验证工具已开源发布至 GitHub，可供水面无人艇仿真教学与算法原型演示参考。
 
 % ==================== 参考文献 ====================
 \begin{thebibliography}{5}

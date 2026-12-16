@@ -7,9 +7,9 @@
 [![Release](https://img.shields.io/github/v/release/ZHT1235456/SEU-Lake?display_name=tag&style=flat-square&color=2e7d32)](https://github.com/ZHT1235456/SEU-Lake/releases)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square)](https://github.com/ZHT1235456/SEU-Lake/releases)
 [![Tech](https://img.shields.io/badge/Stack-Three.js%20%7C%20TypeScript%20%7C%20Tauri%202%20%7C%20Blender%205.1-1565c0?style=flat-square)](#技术架构与核心原理)
-[![Paper](https://img.shields.io/badge/技术报告-PDF%20(LaTeX)-b71c1c?style=flat-square)](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F.pdf)
+[![Paper](https://img.shields.io/badge/技术报告-PDF%20(LaTeX)-b71c1c?style=flat-square)](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F%28%E7%AC%AC%E4%BA%8C%E6%9C%9F%29.pdf)
 
-[下载免安装版 EXE (Release)](https://github.com/ZHT1235456/SEU-Lake/releases/latest) · [技术论文 (PDF)](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F.pdf) · [开发进度与验收记录](docs/STATUS.md) · [素材与数据台账](docs/ASSETS.md)
+[下载免安装版 EXE (Release)](https://github.com/ZHT1235456/SEU-Lake/releases/latest) · [第二期技术报告 (PDF)](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F%28%E7%AC%AC%E4%BA%8C%E6%9C%9F%29.pdf) · [开发进度与验收记录](docs/STATUS.md) · [素材与数据台账](docs/ASSETS.md)
 
 </div>
 
@@ -31,7 +31,15 @@
 
 在左上角选择「图书馆 · 月牙湾」或按 `L`。在这个机位切到「步行」，点击「此处虚拟放艇」，就能从南岸朝图书馆试航。切换到「桥上 · 望图书馆」可沿桥面步行。下图均为程序渲染，地图数据来自 © OpenStreetMap contributors，遵循 [ODbL 1.0](https://www.openstreetmap.org/copyright)。
 
-![图书馆正立面、前广场、弧形石阶和月牙湾倒影](docs/screenshots/library.jpg)
+选择「大草坪 · 望图书馆」可从低机位观察随风摆动的草叶，切到步行后向下看可近看草丛。草叶、修剪带与路缘颜色为模拟效果。
+
+| 阴天 · 大草坪望图书馆 | 降雪 · 同一机位 |
+| :---: | :---: |
+| ![近景草叶和图书馆南立面](docs/screenshots/lawn-view.jpg) | ![降雪后草坪和林带的积雪](docs/screenshots/snow-lawn.jpg) |
+| **步行低头观察草叶** | **航拍图书馆两侧水系** |
+| ![步行时低头观察草叶](docs/screenshots/lawn-blades.jpg) | ![从空中俯瞰图书馆和大草坪](docs/screenshots/lawn-aerial.jpg) |
+
+![图书馆正立面、前广场、弧形石阶和月牙湾倒影](docs/screenshots/hall-new.jpg)
 
 | 南岸弯道与铺装 | 弧形台阶与入水处 |
 | :---: | :---: |
@@ -41,7 +49,7 @@
 
 月牙湾的「以科学名世　以人才报国」按步行视频手绘成[矢量轮廓](apps/desktop/src/motto.svg)。Three.js 把十个字一起挤出成有厚度的实体，保留每个字的起落、镂空和细支脚。可查看[题字近景](docs/screenshots/inscription.jpg)、[蓝色单车](docs/screenshots/bicycles.jpg)和[湖滨餐厅一楼入口](docs/screenshots/entrance.jpg)。[画面对照记录](docs/M20.md#题字单车与餐厅入口)说明了校正方法和精度范围。
 
-选「北溪 · 石桥」可从水面看两座并排的低桥，切到「电影」会沿溪升起、越过双桥再降回近水处。桥身、石岸、护缘和四季树带的实拍依据见[北溪石桥与林带](docs/M20.md#北溪石桥与林带)。
+选「北溪 · 石桥」可从水面看两座并排的低桥。桥身、石岸、护缘和四季树带的实拍依据见[北溪石桥与林带](docs/M20.md#北溪石桥与林带)。
 
 | 北溪双桥与林带 | 桥间叠石与分块侧板 |
 | :---: | :---: |
@@ -50,8 +58,8 @@
 | ![九曲桥折角、曲线铺装和玻璃栏板](docs/screenshots/jiuqu.jpg) | ![南岸石质步道、跨池石板和绿篱](docs/screenshots/causeway.jpg) |
 | **东侧水道与浮床** | **图书馆周边全景** |
 | ![东侧水道、垂柳和种植浮床](docs/screenshots/creek.jpg) | ![月牙湾与主湖之间的图书馆及两侧河岸](docs/screenshots/library-aerial.jpg) |
-| **南岸放艇** | **双桨推进与水面弧纹** |
-| ![月牙湾驾驶跟随视角](docs/screenshots/library-launch.jpg) | ![试航时的交错波纹和左右桨白沫](docs/screenshots/library-wake.jpg) |
+| **南岸放艇 · 跟随视角** | **按 V 切换艇载视角** |
+| ![月牙湾驾驶跟随视角](docs/screenshots/hall-boat.jpg) | ![从艇上望向图书馆入口与弧形台阶](docs/screenshots/hall-eye.jpg) |
 
 [同机位白沫对比](docs/evidence/m20-wash.json)中，直航亮迹由约 0.75 个艇长降至 0.46 个艇长。两组数据都取自模拟画面。[画面时间索引、建模依据和已知偏差](docs/M20.md)记录了两段步行视频与四段航行片各自能支持的判断。北侧和东侧水道宽度、岸高、桥下净空及部分建筑体量仍待实测。
 
@@ -75,11 +83,24 @@
 
 | 全湖正交俯视地图（按 `3` 键） | 单艇三自由度驾驶与推进尾流 |
 | :---: | :---: |
-| ![北向上全湖正交俯视图，标注两江北路桥、九曲桥与西岸放艇段](docs/screenshots/waters.jpg) | ![单艇跟随视角下的动态推进白沫与水面实时镜像反射](docs/screenshots/boat.png) |
+| ![俯视模式下的北侧水域、主湖和月牙湾放艇点](docs/screenshots/basins.jpg) | ![月牙湾直航时的双桨白沫](docs/screenshots/m20-pool-192.jpg) |
+
+按 `3` 进入俯视，选择北侧水域、主湖或图书馆月牙湾，也可双击开阔水面放艇。用方向键加速、转向，松开油门后可观察白沫消退，先前航迹上的波纹仍会向外扩散。
+
+| 差速转向 · 10.38 秒 | 松油滑行 · 11.54 秒 |
+| :---: | :---: |
+| ![转弯时的单侧推流](docs/screenshots/m20-pool-249.jpg) | ![松油后的残余弧纹](docs/screenshots/m20-pool-277.jpg) |
 
 ### 2.3 独立环境时钟、四季外观与天气系统
 
-系统内置基于南京经纬度与 UTC+8 时区的太阳高度角计算模块，环境时间倍率独立于船舶动力学积分时钟，支持春/夏/秋/冬植被外观与晴/阴/雨/雾天气实时切换。
+系统内置基于南京经纬度与 UTC+8 时区的太阳高度角计算模块，环境时间倍率独立于船舶动力学积分时钟，支持春/夏/秋/冬植被外观与晴、多云、阴、雨、雾、雪六种天气实时切换。
+
+打开 **环境 → 天气 → 雪** 可查看校园积雪和飘雪。积雪随天气即时切换，湖面保持可航行。
+
+| 西岸与月牙湾雪景 | 月牙湾日间与夜间试航 |
+| :---: | :---: |
+| ![西岸积雪与湖面倒影](docs/screenshots/snow-west.jpg) | ![雪中跟随视角](docs/screenshots/snow-boat.jpg) |
+| ![李文正图书馆雪景](docs/screenshots/snow-library.jpg) | ![雪夜灯光倒影](docs/screenshots/snow-night.jpg) |
 
 | 春日晴空与水面镜面反射 | 夜间降雨与建筑灯光倒影 |
 | :---: | :---: |
@@ -101,12 +122,13 @@
 
 | 功能模块 | 操作与快捷键说明 |
 | :--- | :--- |
-| **图书馆水域** | 左上角下拉框选机位，`L` 和 `Shift+L` 前后切换，`1` 回西岸。电影模式可选图书馆前、九曲桥上空与东溪柳岸 |
+| **图书馆水域** | 左上角下拉框选机位，`L` 和 `Shift+L` 前后切换，`1` 回西岸 |
 | **固定观察镜位** | `1` 西岸 · `2` 贴水 · `3` 全湖俯视 · `4` 麦当劳 · `5` 桥楼 · `6` 三拱桥 · `7` 幕墙 · `8` 草坡 · `9` 栈道 · `0` 东岸砖径；`R` 重置当前镜位 |
+| **跨湖放艇** | 在 **俯视** 中选择北侧水域、主湖或图书馆月牙湾，也可双击开阔水面。飞行或俯视时可点「放艇」再单击水面。放艇保留当前视角，清空旧速度与尾流。选点受阻时保留原艇位。 |
 | **步行与虚拟放艇** | 顶栏点击 **步行**，`WASD` 移动、`Shift` 快走、拖动环视；靠近无栏杆/芦苇阻挡的岸段点击 **此处虚拟放艇** |
-| **单艇操纵驾驶** | `W / S` 推进与倒航，`A / D` 差速转向，`V` 切换艇载/跟随视角，`I` 开关实时遥测数据 |
+| **无人艇控制** | 步行、飞行、俯视时用方向键控艇，WASD 继续漫游。底部可收艇或原地重置。按 V 进入跟随或切换艇载，Esc 返回原视角，`I` 开关实时遥测数据 |
 | **五艇编队上位机** | 点击右上角 **上位机**；支持 **楔形 / 横队 / 纵队** 切换、**全队 / 跟艇 / 俯瞰** 镜头、点击艇号高亮单艇、**暂停** 拖动时间轴回看及 **导出 CSV** |
-| **自由飞行与俯视** | 飞行时 `WASD` 平移，`空格` 上升，左右 `Ctrl` 均可下降，`Shift` 加速。保留 `E / Q` 升降，按 `I` 查看相对水面高度。正交俯视模式北向上，拖动平移、滚轮缩放、点击艇位返回驾驶 |
+| **自由飞行与俯视** | 飞行时 `WASD` 平移，`空格` 上升，左右 `Ctrl` 均可下降，`Shift` 加速。保留 `E / Q` 升降，按 `I` 查看相对水面高度。正交俯视模式北向上，拖动平移、滚轮缩放、点击艇位跟随 |
 | **环境、装配与编辑** | 顶栏可打开 **环境**（日期/季节/天气/风浪/水流/画质）、**装配**（开舱盖/换载荷/改艇号）与 **编辑**（局部树位修正与 JSON 导入导出） |
 | **纯净无界面模式** | 点击 **隐藏** 或按 `H` 隐藏全部按钮与标牌（保留地图署名）；按 `H`、`Esc` 或双击画面恢复 |
 
@@ -114,7 +136,7 @@
 
 ## 4. 技术架构与核心原理
 
-详细数学推导、误差评估与性能测试结果请参阅技术论文：[《基于实拍视频的东南大学湖面数字孪生系统》](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F.pdf)。
+详细数学推导、误差评估与性能测试结果请参阅技术论文：[《基于实拍视频的东南大学湖面数字孪生系统(第二期)》](docs/%E5%9F%BA%E4%BA%8E%E5%AE%9E%E6%8B%8D%E8%A7%86%E9%A2%91%E7%9A%84%E4%B8%9C%E5%8D%97%E5%A4%A7%E5%AD%A6%E6%B9%96%E9%9D%A2%E6%95%B0%E5%AD%97%E5%AD%AA%E7%94%9F%E7%B3%BB%E7%BB%9F%28%E7%AC%AC%E4%BA%8C%E6%9C%9F%29.pdf)。
 
 ```mermaid
 flowchart LR
@@ -182,15 +204,18 @@ pnpm.cmd dev
 | `python tools/build-world/check.py` | 校验 168 分区地形接缝配对、面积精度与局部增量重建一致性 |
 | `node tools/m19/verify.mjs` | 验证五艇六向变队、到站减速停船与 10 Hz 全程 CSV 输出 |
 | `node tests/m19-ui.mjs --m20` | 自动化验证上位机选艇、回看、CSV 导出与纯净模式切换 |
+| `node tests/lawn.mjs` | 检查近景草叶、步行与航拍机位 |
+| `node tests/snow.mjs` | 检查积雪切换、草坪恢复及雪夜试航 |
+| `node tests/basins.mjs` | 检查三处水域放艇、视角保持、重置与收艇 |
 | `node tests/m19-wake.mjs --m20` | 校验尾流场 CPU 与 GPU 三通道数值一致性 |
 | `node tools/m16/camera.mjs --crescent` | 生成 11 张岸线检查图，核对南岸露出范围和铺装边线 |
 | `node tests/m20-flight.mjs` | 检查飞行升降、同时按键、失焦和下降下限 |
-| `node tools/m20/views.mjs` | 在本地完整构建后检查七处机位、南岸放艇、桥面步行和电影路线 |
+| `node tools/m20/views.mjs` | 在本地完整构建后检查八处机位、南岸放艇和桥面步行 |
 | `node tools/m16/camera.mjs --north` | 渲染北溪机位并复查桥侧石板、叠石和桥下阴影 |
 | `node tests/bench.mjs library --m20` | 月牙湾、九曲桥、东溪与北溪双桥的 1080p 实机测试 |
 | `node tests/bench.mjs fleet --m20` | 桌面端 1080p 全屏五艇编队 60 秒性能基准测试 |
 
-> **M20 本机实测**　在 Intel Arc 140V 上使用内置地图离线运行，1920 × 1080，锁定 30 FPS。[月牙湾、九曲桥、东溪与北溪双桥](docs/evidence/m20-library.json)各测 10 秒，四段均约 30 FPS，最长帧 33.9 ms。北溪双桥平均 30.00 FPS。此前的[五艇 60 秒测试](docs/evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。结果仅覆盖这台电脑和上述测试路线。
+> **M20 历史实测（未覆盖本次新增草叶与雪景）**　在 Intel Arc 140V 上使用内置地图离线运行，1920 × 1080，锁定 30 FPS。[月牙湾、九曲桥、东溪与北溪双桥](docs/evidence/m20-library.json)各测 10 秒，四段均约 30 FPS，最长帧 33.9 ms。北溪双桥平均 30.00 FPS。此前的[五艇 60 秒测试](docs/evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。结果仅覆盖这台电脑和上述测试路线。
 >
 > **M19 实机性能参考**（Intel Arc 140V · 1920 × 1080 · 完整离线缓存）：常规锁帧路线稳定约 `30.0 FPS`（最慢帧 `34.8 ms`）；五艇编队 60 秒复测均值 `29.94 FPS`，贴水单艇不限帧均值约 `60.0 FPS`。
 

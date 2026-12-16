@@ -1,4 +1,5 @@
 import * as T from "three";
+import { lawnEdges } from "./lawn";
 import { northShade } from "./north-gardens";
 import type { Water } from "three/addons/objects/Water.js";
 import type { Ground } from "../../../packages/geo";
@@ -820,9 +821,11 @@ export function fieldwork(
     "bankDistance",
     new T.BufferAttribute(g.shore, 1),
   );
+  const cutEdges = lawnEdges(roads);
   const shadowMask = northShade(roads.library);
   surface.material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
+      cutEdges: { value: cutEdges },
       leafFall: season,
       abutments: { value: shadowMask },
       meadow: { value: tex.meadow },
@@ -839,7 +842,7 @@ export function fieldwork(
         "#include <begin_vertex>\n slope=position;toBank=bankDistance;shadeFromTrees=northCover;",
       );
     shader.fragmentShader =
-      "varying float toBank,shadeFromTrees;varying vec3 slope;uniform sampler2D abutments,meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
+      "varying float toBank,shadeFromTrees;varying vec3 slope;uniform sampler2D cutEdges,abutments,meadow,litter,flowers,bedSample,turfSample,petals;uniform float leafFall;\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `
@@ -880,10 +883,25 @@ export function fieldwork(
      vec2 court=mat2(.99814,.06099,-.06099,.99814)*(p-vec2(392.1,607.95));
      float cut=smoothstep(5.,9.,court.y)*(1.-smoothstep(163.,198.,court.y))*
        (1.-smoothstep(153.,192.,abs(court.x)))*smoothstep(1.9,2.94,toBank);
-     vec3 sward=mix(vec3(.026,.084,.014),vec3(.047,.091,.021),leafFall);
-     float mowing=.048*sin(court.y*1.42+court.x*.012)+.06*sin(court.x*.107+court.y*.077);
-     float wear=clamp(.76+.63*patchA.g+.31*patchB.g+fine.g*.9+mowing,.66,1.46);
-     diffuseColor.rgb=mix(diffuseColor.rgb,sward*wear,cut*.94);
+     // South lawn: broad variation in soil moisture and alternating passes
+     // of the mower. Suppress fine grain when the pixel footprint grows.
+     vec2 uv=(court+vec2(192.,0.))/vec2(384.,200.);
+     float edgeShade=texture2D(cutEdges,uv).r;
+     vec2 footprint=fwidth(court);
+     if(cut>.001){
+       float grain=1.-smoothstep(.018,.14,length(footprint));
+       float humidity=.5+.23*sin(.078*court.x+.055*court.y+shade)
+                         +.16*cos(.147*court.y-.033*court.x)+.11*sin(.26*court.x+.16*court.y);
+       float stripe=sin(court.y*.86+.013*court.x+.19*sin(court.x*.069));
+       float mow=.095*stripe*(1.-smoothstep(.6,3.6,footprint.y));
+       vec3 green=mix(vec3(.042,.127,.019),vec3(.065,.119,.022),leafFall);
+       vec3 sward=mix(green*vec3(1.36,1.04,1.17),green*vec3(.62,.84,.81),humidity);
+       float tuft=clamp(.88*(patchA.g-.12)+.58*(patchB.g-.14)+1.25*(fine.g-.12),-.28,.36);
+       float fleck=fract(52.982*fract(dot(floor(court*58.),vec2(.06711,.00583))));
+       float wear=.97+mow+tuft+.31*grain*(fleck-.5);
+       sward=mix(sward,vec3(.114,.101,.041),edgeShade*.48);
+       diffuseColor.rgb=mix(diffuseColor.rgb,sward*wear*(1.-.30*edgeShade),cut*.97);
+     }
      float local=(1.-smoothstep(28.,44.,abs(p.x+87.)))*(1.-smoothstep(60.,87.,abs(p.y-188.)));
      if(local>.001){
        vec2 rel=p-vec2(-73.36308,174.);

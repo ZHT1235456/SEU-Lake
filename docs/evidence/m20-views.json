@@ -6,15 +6,11 @@
     "桥上 · 望图书馆",
     "北溪 · 石桥",
     "东溪 · 林径",
-    "图书馆 · 全景"
+    "图书馆 · 全景",
+    "大草坪 · 望图书馆"
   ],
   "walkBridge": true,
   "launchPool": true,
-  "visibleOrangePixels": 1139,
-  "films": [
-    4,
-    5,
-    6
-  ],
+  "visibleOrangePixels": 1317,
   "errors": []
 }

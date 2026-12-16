@@ -37,6 +37,7 @@ export const details = [
     35,
   ),
   look("bicycles", xyz(23.45, 2.46, -29.25), xyz(23.36, 1.8, -32.87), 35),
+  look("parking", xyz(23.1, 2.39, -29.85), xyz(23.61, 1.84, -32.8), 36),
   look("entrance", [pier - 8.1, lower + 1.56, door[2]], door, 33),
   look("entrance-side", [pier - 5.7, lower + 1.58, door[2] + 5.7], door, 36),
   look("entrance-night", [pier - 7, lower + 1.56, door[2]], door, 37, 1170),

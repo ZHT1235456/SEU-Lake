@@ -42,7 +42,7 @@ try {
   await page.goto("http://127.0.0.1:1420/");
   await page.waitForFunction(
     () =>
-      document.querySelector("#places")?.options.length === 8 ||
+      document.querySelector("#places")?.options.length === 10 ||
       document.querySelector("#info")?.textContent.includes("错误"),
     undefined,
     { timeout: 55000 },
@@ -53,7 +53,16 @@ try {
   await shot("library");
   const places = [await label()];
   await key("h");
-  for (const name of ["canal", "bridge", "return", "north", "east", "aerial"]) {
+  for (const name of [
+    "canal",
+    "bridge",
+    "return",
+    "north",
+    "east",
+    "aerial",
+    "lawn",
+    "parking",
+  ]) {
     await key("l");
     await shot(name);
     places.push(await label());
@@ -63,13 +72,14 @@ try {
   await key("h");
   assert.equal(await label(), places[0]);
   await key("Shift+l");
-  assert.equal(await label(), places[6]);
+  assert.equal(await label(), places[8]);
   await key("l");
   await page.waitForTimeout(1180);
   await page.locator("[data-mode]").first().click();
   await shot("shore");
   assert.ok(await page.locator("#launch").isEnabled());
   await page.locator("#launch").click();
+  await page.locator("#follow").click();
   await shot("launch");
   // Detect a stone parapet hiding the orange deck in the chase view.
   const orange = await page.evaluate(
@@ -103,21 +113,14 @@ try {
   await page.locator("[data-mode]").first().click();
   await shot("walk");
   assert.ok(await page.locator("#launch").isDisabled());
-  await page.locator("[data-mode]").nth(3).click();
-  assert.equal(await page.locator("#film").inputValue(), "4");
-  await shot("movie");
-  await page.selectOption("#film", "5");
-  await shot("east-film");
-  await page.locator("#film").blur();
+  assert.equal(await page.locator("[data-mode]").count(), 3);
   await key("3");
   await shot("map");
   await key("1");
   await shot("base");
   assert.equal(await label(), "西岸草坡");
   await page.selectOption("#places", { label: places[4] });
-  await page.locator("[data-mode]").nth(3).click();
-  assert.equal(await page.locator("#film").inputValue(), "6");
-  await shot("north-film");
+  await shot("north-view");
   assert.deepEqual(errors, []);
   await writeFile(
     "docs/evidence/m20-views.json",
@@ -127,7 +130,6 @@ try {
         walkBridge: true,
         launchPool: true,
         visibleOrangePixels: orange,
-        films: [4, 5, 6],
         errors,
       },
       null,

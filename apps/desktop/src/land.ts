@@ -157,6 +157,8 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
     new T.BoxGeometry(),
     paths.strips.length * 4 + paths.piers.length,
   );
+  const pavingUV: number[] = [],
+    run = new Map<string, number>();
   const paving: number[] = [],
     pavingColor: number[] = [];
   const bulbs = batch(
@@ -191,6 +193,15 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
       }
     }
     if (!bridge && kind !== "steps") {
+      const start = run.get(id) ?? 0;
+      run.set(id, start + len);
+      const lawn =
+        paths.library &&
+        kind === "footway" &&
+        x > 215 &&
+        x < 582 &&
+        z > 630 &&
+        z < 795;
       const count = Math.ceil(width / 1.8);
       const tint = new T.Color(kind === "footway" ? 0xb6a790 : 0x626367);
       for (let i = 0; i < count; i++) {
@@ -199,6 +210,7 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
             k = width * ((i + (j % 2)) / count - 0.5);
           const X = p[0] + Math.cos(yaw) * k,
             Z = p[1] - Math.sin(yaw) * k;
+          pavingUV.push(k, start + (j >= 2 ? len : 0), lawn ? width / 2 : 0);
           paving.push(X, g.height(X, Z) + 0.056, Z);
           pavingColor.push(tint.r, tint.g, tint.b);
         }
@@ -238,11 +250,42 @@ export function land(scene: T.Scene, g: Ground, paths: Paths) {
   const road = new T.BufferGeometry();
   road.setAttribute("position", new T.Float32BufferAttribute(paving, 3));
   road.setAttribute("color", new T.Float32BufferAttribute(pavingColor, 3));
+  road.setAttribute("walk", new T.Float32BufferAttribute(pavingUV, 3));
   road.computeVertexNormals();
   const pavement = new T.Mesh(
     road,
     new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
   );
+  pavement.material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "attribute vec3 walk; varying vec3 pathCoord;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\npathCoord=walk;",
+      );
+    shader.fragmentShader =
+      "varying vec3 pathCoord;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+      #include <color_fragment>
+      if(pathCoord.z>0.){
+        float edge=pathCoord.z-abs(pathCoord.x);
+        vec2 st=pathCoord.xy/vec2(.46,.69);
+        vec2 pix=max(fwidth(st),vec2(.0001));
+        float curb=1.-smoothstep(.145,.165,edge);
+        st.x+=.5*mod(floor(st.y),2.);
+        vec2 line=abs(fract(st+.5)-.5);
+        vec2 joint=(1.-smoothstep(vec2(.0),pix+.013,line))*min(vec2(1.),.032/pix);
+        float grain=fract(52.982*fract(dot(floor(pathCoord.xy*73.),vec2(.06711,.00583))));
+        float slab=fract(52.982*fract(dot(floor(st),vec2(.26711,.40583))));
+        float fade=1.-smoothstep(.2,1.5,length(pix));
+        diffuseColor.rgb=mix(vec3(.37,.34,.29),vec3(.24,.22,.19),curb);
+        diffuseColor.rgb*=1.-.57*max(joint.y,joint.x*(1.-curb))+.16*fade*(slab-.5)+.25*(grain-.5)*(1.-smoothstep(.02,.18,length(pix)));
+      }
+    `,
+      );
+  };
   pavement.receiveShadow = true;
   scene.add(pavement);
   return { surface, blocks, night, lamp };

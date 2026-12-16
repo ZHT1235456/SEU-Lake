@@ -82,7 +82,7 @@ export async function journey(
   if (create) {
     const x = b.x,
       z = b.z;
-    nav.switchTo(4);
+    nav.switchTo(3);
     await wait(1100);
     check(x === b.x && z === b.z, "same vessel");
   }

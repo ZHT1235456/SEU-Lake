@@ -153,6 +153,7 @@ try {
   await page.locator("[data-mode]").nth(0).click();
   await page.waitForTimeout(1250);
   await click("launch");
+  await click("follow");
   await page.waitForTimeout(1350);
   await shot("onwater");
   await page.keyboard.down("w");

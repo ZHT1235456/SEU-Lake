@@ -101,6 +101,7 @@
           <option value="2">阴</option>
           <option value="3">雨</option>
           <option value="4">雾</option>
+          <option value="5">雪</option>
         </select></label
       >
       <label
@@ -137,24 +138,16 @@
       <div class="switches" aria-label="漫游模式">
         <button data-mode>步行</button
         ><button data-mode aria-pressed="true" title="WASD 平移 · 空格上升 · Ctrl 下降 · Shift 加速">飞行</button
-        ><button data-mode>俯视</button><button data-mode>电影</button
-        ><button data-mode>驾驶</button>
+        ><button data-mode>俯视</button>
       </div>
-      <select hidden id="film">
-        <option value="0">西岸漫步</option>
-        <option value="1">贴水巡游</option>
-        <option value="2">高空绕湖</option>
-        <option value="3">图书馆前</option>
-        <option value="4">九曲桥上空</option>
-        <option value="5">东溪柳岸</option>
-        <option value="6">北溪双桥</option>
-      </select>
-      <div hidden id="drive">
-        <span id="speed"></span><button id="aboard">艇载 / 跟随</button
-        ><button id="again">重新放艇</button>
-      </div>
-      <button hidden id="launch">此处虚拟放艇</button>
-    </section>
+      <select hidden id="basin" aria-label="选择水域放艇"><option value="">快速放艇 · 选湖</option><option value="-100,-450">北侧水域</option><option value="-40,10">主湖</option><option value="360,620">图书馆 · 月牙湾</option></select>
+</section>
+    <div id="boat-tools">
+<button hidden id="launch">此处虚拟放艇</button>
+<button id="place-boat">放艇</button>
+<div hidden id="drive">
+<span id="speed"></span><button id="follow">跟随</button><button id="aboard">艇载</button><button id="again">原地重置</button><button id="retrieve">收艇</button>
+</div></div>
     <div id="state" role="status">正在准备场景</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

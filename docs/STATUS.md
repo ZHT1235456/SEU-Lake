@@ -1,4 +1,39 @@
-# 开发交接 · 2026-12-15
+# 开发交接 · 2026-12-16
+
+## 大草坪近景草叶
+
+- 选择「大草坪 · 望图书馆」查看[低机位](screenshots/lawn-view.jpg)，切换步行后向下看[草叶](screenshots/lawn-blades.jpg)。近景每簇九叶，四米分格，五乘五邻域重复利用，随风弯曲并按距离淡出。密度、高度及风动为模拟值。雪景隐藏短草，切回阴天恢复。
+- pnpm.cmd test 通过 68 项，pnpm.cmd build 成功，out/SEU-Lake.exe SHA-256 为 9518291DFDCE6602C0313FBBB1A3C40DAA2D55357EBB6400D70B34E2DC95C8BE。node tests/lawn.mjs 在 Edge 检查低机位、雪景与恢复、步行、低头、航拍。下一步测量高速穿越分格时的帧耗时。
+
+## 校园雪景
+
+- 环境 → 天气 → 雪。保留默认天气。按材质和表面朝向即时覆雪，雪花随风飘落，距水面 100 米以上省略近景粒子。湖水不结冰，碰撞和水动力未改。仅模拟外观，未采用现场雪深数据。
+- pnpm.cmd test 通过 68 项，pnpm.cmd build 成功。out/SEU-Lake.exe SHA-256 为 8AE2DE49572C4F425CE6F649C1DFAF48B579ED6FEA8CDDD8F9DE9EFFAD0B55C8。
+- node tests/snow.mjs 检查 [西岸](screenshots/snow-west.jpg)、[图书馆](screenshots/snow-library.jpg)、[大草坪](screenshots/snow-lawn.jpg)、[放艇](screenshots/snow-boat.jpg)和[雪夜](screenshots/snow-night.jpg)。Edge 草地采样区蓝通道均值在雪、阴、雪依次为 209、33、209。未模拟累积和消融，下一步复测雪天帧率。
+
+## 图书馆大草坪与艇模
+
+- 左上角选择「大草坪 · 望图书馆」，H 隐藏界面。[草地近景](screenshots/lawn-view.jpg)和[高空视角](screenshots/lawn-aerial.jpg)经 Edge 复查。短草按相机附近九格加载，沿道路留空。铺装变化仅影响外观，未改地形或碰撞。
+- pnpm.cmd test 通过 68 项。pnpm.cmd build、node tests/basins.mjs 与 node tests/m20-flight.mjs 通过。out/SEU-Lake.exe SHA-256 为 20E666BB7A06A15083D9BF7AFA68FDD1C2B36F4EB26F56E9424E5341AC2A6CB7。
+- 草色、修剪和接缝为估计。未测新增草叶对帧率的影响。下一步复测草地移动时的帧耗时，并核对[通用艇公开条件](ASSETS.md)。usv-m11.2 可编辑母版直接纳入 Git。
+
+## 图书馆南立面精修
+
+- 依照 ASSETS.md 已登记的 2026-12-15 影像 04:08、04:11，在原局部米制坐标中补窗带、檐托、门框与灯列。窗帘、灯位与构件尺寸为外观推测，未改岸线与碰撞。原片仅本地校对，未嵌入网络图片。
+- pnpm.cmd test 通过 68 项，pnpm.cmd build 成功，out/SEU-Lake.exe SHA-256 为 396F3445248B8BFEC257223CADF1410A2EADC9F42395EDB787BBEB2F90CD4EC0。
+- 按 L 到[月牙湾](screenshots/hall-new.jpg)，步行放艇后点[跟随](screenshots/hall-boat.jpg)，按 V 到[艇载](screenshots/hall-eye.jpg)。三处 Edge 渲染已复查，H 隐藏界面。未复测帧率。下一步用近景校对雨棚与门厅深度。
+
+## 单艇跨湖放艇与碰撞
+
+- 移除电影入口、路线菜单和播放逻辑。页面回归确认只显示步行、飞行、俯视。跟随和艇载仍由艇控条提供。固定运镜路线仅供性能回归使用。
+
+- 单艇工具独立于步行、飞行、俯视。岸边放艇沿用步行检查，飞行和俯视可点放艇后单击水面。方向键控艇，WASD 漫游。原地重置保留姿态，收艇清空尾流。跟随与艇载可返回原视角。
+
+- 俯视模式选择北侧水域、主湖、月牙湾，或在正交视图稳定后双击水面。三个快捷点是内置地图局部米制坐标上的仿真起点。复用现有地形与水面数据，未引入新测量。北侧水域仅开放地形覆盖部分。
+- 各水面共用岸线查询。按船体多圆包络检查岸线、桥墩、岸石、已有低桥障碍与地形边界。三自由度模式以 60 Hz 积分，发生穿入时二分逼近接触位置，消除向内速度，按假设摩擦系数 0.18 衰减切向速度。简易驾驶沿用原有响应。五艇编队未改。
+- 本机 68 项测试通过，Windows 构建成功。out/SEU-Lake.exe 的 SHA-256 为 `A3C241A2274ACCCF222593F72AD607F892F83AC33CBFCD605F31A88E5A16C30F`。
+- 复现用 `pnpm.cmd test`、`pnpm.cmd build`、`node tests/basins.mjs`。新增 tests/m20.test.mjs 用例检查跨湖状态清空、无效选点、正撞倒车、斜撞滑移及三水域全速接触。Edge 页面回归验证三个快捷点、地图单击、方向键推进、重置、跟随及艇载收艇返回、步行放艇与飞行收艇。
+- 限制与下一步：固定步长的平面接触近似，未建模破损、搁浅与艇间接触。下一步结合授权测量复核北侧岸线、桥下净空和碰撞参数。
 
 ## M20 图书馆周边水系与双桨尾流
 

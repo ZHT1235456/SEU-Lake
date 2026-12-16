@@ -330,7 +330,7 @@ async function run() {
     // Individual blades subtend less than a pixel from the aerial route.
     trees.meadow.visible = output.position.y < 300;
     world.banks?.update(output, +quality.value);
-    world.library?.update(output);
+    world.library?.update(output, world.trees.clock.value);
     world.field?.update(output);
     renderer.render(scene, output);
     if (experiment === "fleet") bench?.(now, camera);

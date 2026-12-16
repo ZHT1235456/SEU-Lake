@@ -76,6 +76,7 @@ export function createBoat(
     current.east = model === "hydro" ? flow.east : 0;
     current.north = model === "hydro" ? flow.north : 0;
   }
+  let contact = "";
   let accumulator = 0,
     step = 0;
   const radius = shape?.radius ?? 0.95;
@@ -109,6 +110,25 @@ export function createBoat(
         obstacle = blocker.id.startsWith("S") ? "岸石" : "桥墩";
         nx = q.x;
         nz = q.z;
+      }
+    }
+    const box = g.extent;
+    if (box) {
+      const gap = Math.min(
+        x - box.left,
+        box.right - x,
+        z - box.top,
+        box.bottom - z,
+      );
+      if (gap - radius < margin) {
+        obstacle = "地图边界";
+        margin = gap - radius;
+        nx = x;
+        nz = z;
+        if (gap === x - box.left) nx = box.left;
+        else if (gap === box.right - x) nx = box.right;
+        else if (gap === z - box.top) nz = box.top;
+        else nz = box.bottom;
       }
     }
     return { margin, nx, nz, obstacle };
@@ -170,7 +190,19 @@ export function createBoat(
     return { reason: "", x: X, z: Z, yaw: Math.atan2(e.nx - X, e.nz - Z) };
   }
   function launch(x: number, z: number, fromShore = false) {
-    const next = plan(x, z, fromShore);
+    return place(plan(x, z, fromShore));
+  }
+  function launchAt(x: number, z: number) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return "坐标无效";
+    if (roads.deck(x, z)) return "桥面下不能放艇";
+    const q = shoreAt(x, z),
+      yaw = Math.atan2(q.x - x, q.z - z);
+    const hit = edge(x, z, yaw);
+    if (hit.margin < (shape?.clearance ?? 0.25))
+      return hit.obstacle + "附近无法放艇，请选择开阔水面";
+    return place({ x, z, yaw, reason: "" });
+  }
+  function place(next: ReturnType<typeof plan>) {
     if (next.x === undefined) return next.reason;
     Object.assign(b, {
       x: next.x,
@@ -184,6 +216,7 @@ export function createBoat(
     track.length = 0;
     accumulator = 0;
     step = 0;
+    contact = "";
     return "";
   }
   function advance(
@@ -197,6 +230,7 @@ export function createBoat(
     accumulator += dt;
     while (accumulator >= h - 1e-10) {
       accumulator -= h;
+      contact = "";
       let dx: number, dz: number;
       if (model === "hydro") {
         const cmd = mixControls(driving ? throttle : 0, driving ? steer : 0);
@@ -208,6 +242,7 @@ export function createBoat(
         );
         if (edge(b.x, b.z, fluid.yaw).margin >= 0) b.yaw = fluid.yaw;
         else {
+          contact = edge(b.x, b.z, fluid.yaw).obstacle;
           fluid.yaw = b.yaw;
           fluid.r = 0;
         }
@@ -232,7 +267,10 @@ export function createBoat(
         b.turn += ((driving ? steer : 0) - b.turn) * 0.09;
         const heading = b.yaw + b.turn * h * 1.32;
         if (!shape || edge(b.x, b.z, heading).margin >= 0) b.yaw = heading;
-        else b.turn = 0;
+        else {
+          contact = edge(b.x, b.z, heading).obstacle;
+          b.turn = 0;
+        }
         b.speed +=
           ((driving ? throttle * (throttle > 0 ? 6 : 2) : 0) - b.speed) *
           (driving ? 0.028 : 0.022);
@@ -243,27 +281,59 @@ export function createBoat(
       const proposed = Math.hypot(dx, dz);
       const hit = edge(b.x + dx, b.z + dz);
       if (hit.margin < 0) {
-        const u = b.x - hit.nx,
-          v = b.z - hit.nz,
-          d = Math.hypot(u, v) || 1;
-        const into = Math.min(0, (dx * u + dz * v) / d);
-        dx -= (into * u) / d;
-        dz -= (into * v) / d;
-        if (Math.hypot(dx, dz) < proposed * 0.24) {
-          dx = dz = b.speed = 0;
-        } else if (model === "hydro") {
-          dx *= 0.96;
-          dz *= 0.96;
-        } else b.speed *= 0.96;
+        contact = hit.obstacle;
+        if (model === "simple") {
+          // Preserve the original scalar-speed controller and its recorded trials.
+          const u = b.x - hit.nx,
+            v = b.z - hit.nz,
+            d = Math.hypot(u, v) || 1;
+          const into = Math.min(0, (dx * u + dz * v) / d);
+          dx -= (into * u) / d;
+          dz -= (into * v) / d;
+          if (
+            Math.hypot(dx, dz) < proposed * 0.24 ||
+            edge(b.x + dx, b.z + dz).margin < 0
+          )
+            dx = dz = b.speed = 0;
+          else b.speed *= 0.96;
+        } else {
+          // Approach contact before projecting velocity onto the local tangent.
+          let lo = 0,
+            hi = 1;
+          if (edge(b.x, b.z).margin > 0.0001) {
+            for (let i = 0; i < 10; i++) {
+              const t = (lo + hi) / 2;
+              if (edge(b.x + t * dx, b.z + t * dz).margin >= 0) lo = t;
+              else hi = t;
+            }
+          }
+          b.x += lo * dx;
+          b.z += lo * dz;
+          const surface = edge(b.x, b.z);
+          const u = b.x - surface.nx,
+            v = b.z - surface.nz,
+            d = Math.hypot(u, v) || 1;
+          const into = Math.min(0, (dx * u + dz * v) / d);
+          dx -= (into * u) / d;
+          dz -= (into * v) / d;
+          // Inelastic impact with an assumed friction coefficient.
+          const tangent = Math.hypot(dx, dz);
+          const friction = tangent
+            ? Math.max(0, 1 + (0.18 * into) / tangent)
+            : 0;
+          dx *= friction;
+          dz *= friction;
+
+          if (edge(b.x + dx * (1 - lo), b.z + dz * (1 - lo)).margin < 0)
+            dx = dz = b.speed = 0;
+          if (model === "hydro") setVelocity(fluid, dx / h, -dz / h, current);
+          dx *= 1 - lo;
+          dz *= 1 - lo;
+        }
       }
-      if (edge(b.x + dx, b.z + dz).margin >= 0) {
-        b.x += dx;
-        b.z += dz;
-      } else {
-        dx = dz = b.speed = 0;
-      }
+      b.x += dx;
+      b.z += dz;
       if (model === "hydro") {
-        if (hit.margin < 0) setVelocity(fluid, dx / h, -dz / h, current);
         fluid.x = b.x;
         fluid.z = b.z;
         b.speed = fluid.u;
@@ -297,6 +367,17 @@ export function createBoat(
     track,
     advance,
     launch,
+    launchAt,
+    reset() {
+      if (b.exists) place({ x: b.x, z: b.z, yaw: b.yaw, reason: "" });
+    },
+    retrieve() {
+      place({ x: 0, z: 0, yaw: 0, reason: "" });
+      b.exists = false;
+    },
+    get contact() {
+      return contact;
+    },
     edge,
     plan,
     shape,

@@ -1,5 +1,5 @@
 import { refineBank, type WestLayout } from "./west.ts";
-import { plazas, poolId } from "./library.ts";
+import { plazas } from "./library.ts";
 export type Point = number[];
 export type Shape = { id: string; points: Point[] };
 export type PoolArc = { center: Point; radius: number; maxOffset: number };
@@ -66,15 +66,30 @@ export function boundary(x: number, z: number, p: Point[]) {
 export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
   const raw = site ? refineBank(input, site) : input;
   const lake = m.water.find((w) => w.id === m.lakeId)!.points;
-  const pool = m.library && m.water.find((w) => w.id === poolId)?.points;
-  function shoreAt(x: number, z: number) {
-    const wet = boundary(x, z, lake);
-    if (!pool || z < 455 || x < 75) return wet;
-    const second = boundary(x, z, pool);
-    return wet.d < second.d ? wet : second;
+  const extent = {
+    left: Infinity,
+    right: -Infinity,
+    top: Infinity,
+    bottom: -Infinity,
+  };
+  for (let i = 0; i < input.length; i += 2) {
+    const x = input[i] / 1000,
+      z = input[i + 1] / 1000;
+    extent.left = Math.min(extent.left, x);
+    extent.right = Math.max(extent.right, x);
+    extent.top = Math.min(extent.top, z);
+    extent.bottom = Math.max(extent.bottom, z);
   }
-  const distance = (x: number, z: number) =>
-    Math.min(...m.water.map((w) => boundary(x, z, w.points).d));
+  function shoreAt(x: number, z: number) {
+    let wet = boundary(x, z, lake);
+    for (const w of m.water) {
+      if (w.points === lake) continue;
+      const q = boundary(x, z, w.points);
+      if (q.d < wet.d) wet = q;
+    }
+    return wet;
+  }
+  const distance = (x: number, z: number) => shoreAt(x, z).d;
   const xyz = new Float32Array((raw.length / 2) * 3),
     shore = new Float32Array(raw.length / 2);
   const grid = new Map<number, number[]>();
@@ -178,6 +193,7 @@ export function ground(m: MapData, input: Int32Array, site?: WestLayout) {
     );
   }
   return {
+    extent,
     map: m,
     lake,
     xyz,

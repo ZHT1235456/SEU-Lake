@@ -1,4 +1,5 @@
 import * as T from "three";
+import { snowfall } from "./snow";
 import { solar } from "../../../packages/geo/solar";
 import type { World } from "./explore";
 const el = (s: string) => document.getElementById(s) as HTMLInputElement;
@@ -36,6 +37,7 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
     }),
   );
   scene.add(shower);
+  const snow = snowfall(w);
   let ms = Date.UTC(2026, 5, 18, 6, 22),
     last = -1,
     previous = "",
@@ -77,8 +79,8 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
     if (last >= 0) ms += (now - last) * Number(rate.value);
     last = now;
     const level = +weather.value,
-      wave = +waves.value * [0.55, 0.85, 1, 1.6, 0.35][level],
-      cover = [0, 0.36, 0.84, 0.93, 0.72][level];
+      wave = +waves.value * [0.55, 0.85, 1, 1.6, 0.35, 0.52][level],
+      cover = [0, 0.36, 0.84, 0.93, 0.72, 0.92][level];
     const stamp = [
       Math.floor(ms / 30000),
       level,
@@ -122,6 +124,10 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
         .multiplyScalar(0.018 + 0.982 * day);
       if (w.finish)
         fog.color.lerp(new T.Color(0xb8d1e6), day * (1 - cover) * 0.76);
+      if (level === 5) {
+        fog.color.setHex(0xd3dfed).multiplyScalar(0.035 + 0.965 * day);
+        light.color.lerp(new T.Color(0xe0edff), day * 0.72);
+      }
       const u = water.material.uniforms;
       u.sunDirection.value.copy(sun);
       u.sunColor.value.copy(key.color).multiplyScalar(day * (1 - cover));
@@ -156,9 +162,10 @@ export function environment(w: World, renderer: T.WebGLRenderer) {
       shadowTime = now;
     }
     fog.density =
-      [0.0021, 0.0027, 0.0033, 0.007, 0.019][level] /
+      [0.0021, 0.0027, 0.0033, 0.007, 0.019, 0.0052][level] /
       (1 + camera.position.y * 0.008);
     if (w.field && level === 2) fog.density *= 0.53;
+    snow(level === 5, now, camera);
     if (shower.visible) {
       shower.position.copy(camera.position);
       shower.position.y -= 16;
