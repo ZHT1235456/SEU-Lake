@@ -1,5 +1,29 @@
 # 开发交接 · 2026-12-16
 
+## 无人机与无人艇控制栏、四旋翼机顶与机腹
+
+- [无人机控制栏](screenshots/drone-controls.jpg)和[无人艇控制栏](screenshots/drone-boat.jpg)与顶部漫游工具栏共用半透明浅底、阴影和深色文字。「起飞」「降落」「放艇」使用校徽绿，次要按钮透明。窄窗口允许换行。
+- 在步行、飞行或俯视中点「放置无人机」再单击空地，也可选月牙湾停机垫、大草坪或西岸草地。落地后可直接换位置，或用「收回」移除。选点失败会保留原位置。点「查看」再点「看机顶」，可斜看[四个开口卡扣、标记球斜座和接插件](screenshots/drone-deck.jpg)。
+- 「看机腹」可检查[三组散热槽、X 形托架和内凹双孔](screenshots/drone-under.jpg)。仅翻转展示模型，保留仿真姿态和接地点。点「看全机」或按 `R` 复位，起飞时自动恢复。跟随飞行中也可拖到机身下方仰看。[外观依据](ASSETS.md#2026-12-16-四旋翼无人机)包括实拍 00:41、00:55–00:56 和近照。机身碳纤维、金属与反光球表面使用模型局部坐标生成的纹理。
+- 「起飞」自动升至相对起飞面 1.8 m 并进入[跟随操控](screenshots/drone-hover.jpg)。`WASD` 相对机头移动，`Q/E` 左转、右转，空格上升，Ctrl 下降，Shift 加速，拖动环看，`R` 回到机尾。「降落」可中途取消。`Esc` 或「退出跟随」释放键盘给原漫游相机，平飞时无人机减速悬停。切换镜头后可点「跟随无人机」继续。方向键始终可独立控艇。
+- [公开母版](../assets/05-无人机模型/Blender/SEU-410.blend)与下方构建输出分开保存。Blender 5.1.2 核对发布副本的网格、材质、层级和桨轴与构建输出一致。用 `Get-FileHash -Algorithm SHA256 "assets/05-无人机模型/Blender/SEU-410.blend"` 对照[素材目录](../assets/README.md#无人机模型)。后续更新需复核模型和本机路径后单独同步。
+- 运行下方 Blender 命令生成 `out/drone/SEU-410.blend`（776 个网格、4 个独立桨轴）与 [GLB](../apps/desktop/src/models/seu-410.glb)（17 个组件、69,048 个三角形、3,064,080 字节）。生成脚本会覆盖这两个输出，个人修改请另存副本。
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/drone/build.py
+```
+
+- `pnpm.cmd test` 通过 83 项。[模型检查](../tests/drone.test.mjs)覆盖导轨缺口、三组通风槽、支架长孔、端口凹深、机壳标记球、桨轴和滑橇。Blender 5.1.2 检查未发现非流形边或零面积面。[飞行测试](../tests/drone-flight.test.mjs)验证了斜视和正交选点、30/60/144 Hz 回放一致性、跨水面返航后降落、树木编辑和建筑限制。`pnpm.cmd build` 生成 `out/SEU-Lake.exe`，SHA-256 为 `15385F6274AC8EE9686AA5F517446D77AFD08740165BF172808072B821762AB9`。`& .\out\SEU-Lake.exe --smoke` 离线启动正常，着色器检查通过，WebGL 错误为零。
+- 构建后依次运行 `node tests/drone-flight.mjs`、`node tests/drone.mjs`。Edge 1440 × 900 检查工具栏背景与按钮颜色一致性、机顶与机腹切换、复位、机腹预览后起飞、三个视角点选、无效选点、升降、前飞、取消降落、收回、换位和[机艇同场操作](screenshots/drone-boat.jpg)，截图存入 `out/drone/`。运行 `node tools/m16/camera.mjs --details` 检查[19 个视角](evidence/m20-detail.json)，含五个无人机视角。漫游、选湖和天气可用 `node tests/basins.mjs`、`node tests/m20-flight.mjs`、`node tools/m20/views.mjs`、`node tests/snow.mjs` 回归检查。
+- [仿真模型](../packages/geo/drone-flight.ts)使用 60 Hz 固定时间步，取校园地面、铺装、桥面及水面高程，建筑轮廓和可编辑树木使用近似阻挡范围。未覆盖全部小型陈设、细枝和动态物体。速度、加速度和姿态响应为手动漫游参数，未按实机标定，无实机接口。局部尺寸、线束走向和槽后结构由影像估计。下一步用带尺度的正投影照片复核导轨间距、散热孔径和支架离地间隙。
+
+## 图书馆停车区
+
+- 左上角选[图书馆 · 停车区](screenshots/parking.jpg)，切换[步行视角](screenshots/parking-walk.jpg)近看。八组停车点使用按 12 月 16 日实拍重建的[校园单车](screenshots/pedal-side.jpg)和[蓝鲸号助力车](screenshots/assist-side.jpg)。单车有方格篮，助力车有贴合前挡板的低弧形托槽。雪天分别处理挡泥板、脚踏区和受遮挡的轮组。
+- `pnpm.cmd test` 通过 71 项，覆盖接地、车篮、托槽、踏板、侧板和后轮通透性。`node tools/m16/camera.mjs --details` 通过[十四个视角](evidence/m20-detail.json)，WebGL 错误为零，分别检测单车浅蓝车漆与助力车天蓝、深蓝外壳。
+- `pnpm.cmd build` 成功，`out/SEU-Lake.exe` SHA-256 为 `E471CEA05FFBF6CD2A98DAC5A39F0CF2A81710ECE41A91D3786617F20DD07491`。构建后运行 `node tests/snow.mjs` 查看停车区[雪景](screenshots/parking-snow.jpg)与恢复阴天的画面。已在 Edge 1440 × 900 复查。
+- 限制与[实拍依据](ASSETS.md)见资源台账。车列沿用原广场坐标。两款车均为静态模型，无骑行或车辆碰撞。镜头没有尺寸标尺，托槽内物件被雪部分遮挡。下一步用正侧面标尺照核对轮距、座高和外壳尺寸。
+
 ## 大草坪近景草叶
 
 - 选择「大草坪 · 望图书馆」查看[低机位](screenshots/lawn-view.jpg)，切换步行后向下看[草叶](screenshots/lawn-blades.jpg)。近景每簇九叶，四米分格，五乘五邻域重复利用，随风弯曲并按距离淡出。密度、高度及风动为模拟值。雪景隐藏短草，切回阴天恢复。

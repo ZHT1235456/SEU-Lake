@@ -10,7 +10,7 @@ export function snowfall(world: World) {
     clock = { value: 0 };
   const buried = new Set<T.Material>([world.trees.meadow.material]);
   const seen = new WeakSet<T.Material>();
-  function coat(mat: T.Material) {
+  function coat(mat: T.Material, exposure: boolean) {
     if (
       seen.has(mat) ||
       !(
@@ -25,9 +25,25 @@ export function snowfall(world: World) {
     const original = mat.onBeforeCompile;
     const cache = mat.customProgramCacheKey();
     const foliage = mat.alphaTest > 0;
-    mat.customProgramCacheKey = () => cache + "-snow-" + foliage;
+    // At macro distances the per-vertex exposure controls the whole coating.
+    const patchy = exposure && !mat.userData.smoothSnow;
+    mat.customProgramCacheKey = () =>
+      cache +
+      "-snow-" +
+      foliage +
+      (patchy ? "-patchy" : exposure ? "-exposure" : "");
     mat.onBeforeCompile = function (shader, renderer) {
       original.call(this, shader, renderer);
+      if (exposure) {
+        shader.vertexShader =
+          "attribute float snowExposure; varying float vExposure;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\nvExposure=snowExposure;",
+          );
+        shader.fragmentShader =
+          "varying float vExposure;\n" + shader.fragmentShader;
+      }
       shader.uniforms.snowCover = amount;
       shader.uniforms.snowDay = daylight;
       shader.fragmentShader =
@@ -46,6 +62,17 @@ export function snowfall(world: World) {
           float cap=smoothstep(.23,.80,up+.18*noiseSnow);
           float frost= ${foliage ? "0.60+0.23*noiseSnow" : "greenSnow*(.27+.13*noiseSnow)"};
           float mask=max(cap,frost)*smoothstep(-.035,.10,worldPoint.y);
+          ${
+            patchy
+              ? `
+          // Small, irregular patches on racks and bodywork at walking distance.
+          vec3 grain=worldPoint*61.;
+          float dust=sin(grain.x+sin(grain.z))*cos(grain.z*1.3+grain.y)+.5*sin(grain.z*4.3+grain.x*3.6);
+          mask*=vExposure*smoothstep(-.76,-.1,dust+.16);`
+              : exposure
+                ? "mask*=vExposure;"
+                : ""
+          }
           float baseLight=dot(outgoingLight,vec3(.24,.68,.08));
           vec3 powder=mix(vec3(.51,.65,.82),vec3(.94,.98,1.),clamp(up+.09*noiseSnow,0.,1.));
           powder*= (.046+.73*snowDay)*(.84+.095*noiseSnow+.26*min(baseLight,1.));
@@ -66,7 +93,7 @@ export function snowfall(world: World) {
       for (const mat of materials) {
         if (mat.name === "MownGrass" || root.name === "WaterlineGrass")
           buried.add(mat);
-        else coat(mat);
+        else coat(mat, root.geometry.hasAttribute("snowExposure"));
       }
     }
     for (const child of root.children) scan(child);

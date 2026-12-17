@@ -140,14 +140,33 @@
         ><button data-mode aria-pressed="true" title="WASD 平移 · 空格上升 · Ctrl 下降 · Shift 加速">飞行</button
         ><button data-mode>俯视</button>
       </div>
+      <small hidden id="drone-hint">拖动环看 · 滚轮缩放 · R 复位 · WASD 离开</small>
+      <small hidden id="pilot-hint">WASD 平移 · Q / E 转向 · 空格 / Ctrl 升降 · Shift 加速</small>
       <select hidden id="basin" aria-label="选择水域放艇"><option value="">快速放艇 · 选湖</option><option value="-100,-450">北侧水域</option><option value="-40,10">主湖</option><option value="360,620">图书馆 · 月牙湾</option></select>
 </section>
     <div id="boat-tools">
+      <div id="drone-tools" hidden role="group" aria-label="无人机">
+        <span id="drone-status" hidden></span>
+        <select hidden id="drone-site" aria-label="快速放置无人机">
+          <option value="">常用地点</option>
+          <option value="pad">月牙湾停机垫</option>
+          <option value="lawn">大草坪</option>
+          <option value="west">西岸草地</option>
+        </select>
+        <button id="place-drone">放置无人机</button>
+        <button hidden id="drone-look">查看</button>
+        <button hidden id="drone-under">看机腹</button>
+        <button hidden id="takeoff">起飞</button>
+        <button hidden id="drone-follow">跟随无人机</button>
+        <button hidden id="land-drone">降落</button>
+        <button hidden id="retrieve-drone">收回</button>
+      </div>
 <button hidden id="launch">此处虚拟放艇</button>
 <button id="place-boat">放艇</button>
 <div hidden id="drive">
 <span id="speed"></span><button id="follow">跟随</button><button id="aboard">艇载</button><button id="again">原地重置</button><button id="retrieve">收艇</button>
 </div></div>
+    <button id="drone-pin" hidden>无人机</button>
     <div id="state" role="status">正在准备场景</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

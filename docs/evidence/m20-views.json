@@ -7,10 +7,12 @@
     "北溪 · 石桥",
     "东溪 · 林径",
     "图书馆 · 全景",
-    "大草坪 · 望图书馆"
+    "大草坪 · 望图书馆",
+    "图书馆 · 停车区",
+    "月牙湾 · 无人机"
   ],
   "walkBridge": true,
   "launchPool": true,
-  "visibleOrangePixels": 1317,
+  "visibleOrangePixels": 1297,
   "errors": []
 }

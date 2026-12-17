@@ -42,7 +42,7 @@ try {
   await page.goto("http://127.0.0.1:1420/");
   await page.waitForFunction(
     () =>
-      document.querySelector("#places")?.options.length === 10 ||
+      document.querySelector("#places")?.options.length === 11 ||
       document.querySelector("#info")?.textContent.includes("错误"),
     undefined,
     { timeout: 55000 },
@@ -62,6 +62,7 @@ try {
     "aerial",
     "lawn",
     "parking",
+    "drone",
   ]) {
     await key("l");
     await shot(name);
@@ -72,7 +73,7 @@ try {
   await key("h");
   assert.equal(await label(), places[0]);
   await key("Shift+l");
-  assert.equal(await label(), places[8]);
+  assert.equal(await label(), places.at(-1));
   await key("l");
   await page.waitForTimeout(1180);
   await page.locator("[data-mode]").first().click();

@@ -1,4 +1,5 @@
 import atmosphere from "./sky.glsl?raw";
+import { displayDrone } from "./drone";
 import { land } from "./land";
 import { campusWaters } from "./library";
 import { fieldwork } from "./fieldwork";
@@ -158,6 +159,9 @@ export async function makeWorld(
   const details = apply(pack);
   const whole = !!assets || craft?.revision === "west-m13.1";
   const trees = nature(scene, g, roads, surface, whole);
+  const drone = roads.library
+    ? await displayDrone(scene, loader, g, roads, () => trees.active)
+    : undefined;
   const finish =
     reconstructed === "m11"
       ? foreshore(scene, g, trees, water, surface)
@@ -193,6 +197,7 @@ export async function makeWorld(
   key.shadow.normalBias = 0.05;
   key.shadow.bias = -0.0002;
   return {
+    drone,
     library,
     banks,
     field,

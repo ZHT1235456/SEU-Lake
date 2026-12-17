@@ -1,5 +1,7 @@
 import * as T from "three";
 import { boundary } from "../../../packages/geo";
+import { droneControls } from "./drone-controls";
+import { droneSite } from "../../../packages/geo/drone";
 import { place } from "../../../packages/geo/library";
 import { nearest, createBoat } from "../../../packages/geo/motion";
 import { boatVisuals } from "./wake";
@@ -162,9 +164,15 @@ export function explore(
         },
         {
           name: "图书馆 · 停车区",
-          p: forecourt(23.1, 2.39, -29.85),
-          to: forecourt(23.61, 1.84, -32.8),
-          fov: 36,
+          p: forecourt(24.18, 2.43, -29.62),
+          to: forecourt(23.31, 1.78, -32.8),
+          fov: 40,
+        },
+        {
+          name: droneSite.name,
+          p: droneSite.eye,
+          to: droneSite.target,
+          fov: droneSite.fov,
         },
       ].map((v) => {
         const dx = v.p[0] - v.to[0],
@@ -193,6 +201,39 @@ export function explore(
     document.querySelector(".brand")!.append(chooser);
   }
   const modes = ["步行", "飞行", "俯视", "跟随"];
+  const droneCenter = new T.Vector3(...droneSite.target);
+  const orbitRadius = droneCenter.distanceTo(new T.Vector3(...droneSite.eye));
+  const drone = world.drone;
+  let detail: "top" | "bottom" | null = null;
+  const droneHint = el("drone-hint");
+  const orbitHint = droneHint.textContent;
+  function inspect(side: typeof detail) {
+    detail = side;
+    droneHint.textContent =
+      side === "bottom"
+        ? "机腹翻转预览 · 拖动环看 · 滚轮缩放 · R 复位"
+        : orbitHint;
+    drone?.inspectBottom(side === "bottom");
+  }
+  const droneIndex =
+    libraryIndex + campusViews.findIndex((v) => v.name === droneSite.name);
+  let piloting = false,
+    droneOffset = 0;
+  function trackCenter() {
+    const a = drone?.flight.pose;
+    if (!a || a.phase === "stored") droneCenter.fromArray(droneSite.target);
+    else {
+      // Aim higher for the oblique deck view so the drum clears the toolbar.
+      const rise = detail === "top" ? 0.05 : (drone?.previewOffset ?? 0);
+      droneCenter.set(a.x, a.y + 0.143 + rise, a.z);
+    }
+  }
+  let orbitDrone = false;
+  function setOrbit(active: boolean) {
+    orbitDrone = active;
+    if (!active && detail) inspect(null);
+    droneHint.hidden = !active;
+  }
   let mode = 1,
     selected = 0,
     pitch = presets[0].pitch,
@@ -219,6 +260,7 @@ export function explore(
   };
   window.addEventListener("blur", clear);
   function focus() {
+    if (orbitDrone || piloting) return droneCenter.clone();
     if (mode === 2) return new T.Vector3(pos.x, 0, pos.z);
     camera.getWorldDirection(dir);
     if (shape && mode === 3 && b.exists && !first)
@@ -316,18 +358,35 @@ export function explore(
     ruler.style.width = m * pixels + "px";
     ruler.textContent = "↑ 北　" + m + " m";
   }
-  let placing = false;
-  let saved = { mode, pos: pos.clone(), pitch, yaw, roll, fov, span };
+  let placing: "boat" | "drone" | null = null;
+  const snapshot = () => ({
+    mode,
+    pos: pos.clone(),
+    pitch,
+    yaw,
+    roll,
+    fov,
+    span,
+    orbitDrone,
+    detail,
+  });
+  let saved = snapshot(),
+    beforePilot = snapshot();
   function cancelPlacement() {
-    placing = false;
+    placing = null;
     canvas.style.cursor = "";
   }
   function restore() {
     pos.copy(saved.pos);
     ({ pitch, yaw, roll, fov, span } = saved);
     begin(saved.mode);
+    setOrbit(saved.orbitDrone);
+    if (saved.orbitDrone) inspect(saved.detail);
   }
   function begin(i: number, name = modes[i]) {
+    piloting = false;
+    el("pilot-hint").hidden = true;
+    setOrbit(false);
     cancelPlacement();
     overlay.hidden = true;
     clear();
@@ -356,6 +415,11 @@ export function explore(
       const v = campusViews[i - libraryIndex];
       yaw = v.yaw;
       fov = v.fov;
+      if (i === droneIndex) {
+        trackCenter();
+        setOrbit(drone?.flight.pose.phase !== "stored");
+        pos.add(droneCenter).sub(new T.Vector3(...droneSite.target));
+      }
     } else if (i >= 4 && site) {
       const projection = i === 4 ? site.fit.projection : photos[i - 5];
       yaw = -T.MathUtils.degToRad(projection.angles[0]);
@@ -365,8 +429,7 @@ export function explore(
     span = 1000;
   }
   function switchTo(i: number, relaunch = false) {
-    if (i === 3 && mode !== 3)
-      saved = { mode, pos: pos.clone(), pitch, yaw, roll, fov, span };
+    if (i === 3 && mode !== 3) saved = snapshot();
     roll = 0;
     const target = focus(),
       prev = mode;
@@ -457,6 +520,103 @@ export function explore(
   document
     .querySelectorAll<HTMLButtonElement>("[data-mode]")
     .forEach((btn, i) => (btn.onclick = () => switchTo(i)));
+  const controls =
+    drone &&
+    droneControls(drone.flight, {
+      togglePlacement() {
+        const next = placing !== "drone";
+        cancelPlacement();
+        if (next) {
+          if (detail) select(droneIndex);
+          placing = "drone";
+          canvas.style.cursor = "crosshair";
+          if (!el("editor").hidden) el("edit").click();
+        }
+      },
+      placed(quick) {
+        cancelPlacement();
+        drone.sync();
+        if (quick || orbitDrone) select(droneIndex);
+      },
+      detail: () => detail,
+      look(underside = false) {
+        if (!orbitDrone) {
+          select(droneIndex);
+          return;
+        }
+        const side = underside ? "bottom" : "top";
+        if (detail === side) select(droneIndex);
+        else {
+          inspect(side);
+          pitch = underside ? -1.43 : -1;
+          yaw = drone.flight.pose.yaw + (underside ? Math.PI : 1.38);
+          fov = underside ? 13.7 : 11.9;
+        }
+      },
+      follow: togglePilot,
+      removed() {
+        drone.sync();
+        if (piloting) leaveDrone();
+        setOrbit(false);
+        el("view").textContent = modes[mode];
+        clear();
+      },
+    });
+  function togglePilot() {
+    if (!drone) return;
+    if (piloting) {
+      leaveDrone();
+      return;
+    }
+    beforePilot = snapshot();
+    begin(1, "跟随无人机");
+    piloting = true;
+    el("pilot-hint").hidden = false;
+    pitch = -0.25;
+    roll = 0;
+    fov = 48;
+    droneOffset = 0;
+  }
+  function leaveDrone() {
+    pos.copy(beforePilot.pos);
+    ({ pitch, yaw, roll, fov, span } = beforePilot);
+    begin(beforePilot.mode);
+    if (beforePilot.orbitDrone && drone) {
+      // When the saved macro view would look at the empty mat, release
+      // the user into a wider stationary view of the hovering aircraft.
+      pitch = -0.32;
+      fov = 50;
+      yaw = drone.flight.pose.yaw + Math.PI;
+      pos
+        .set(0, 0, 4.5)
+        .applyEuler(new T.Euler(pitch, yaw, 0, "YXZ"))
+        .add(droneCenter);
+    }
+  }
+  function droneCamera() {
+    const a = drone!.flight.pose;
+    yaw = a.yaw + Math.PI + droneOffset;
+    goal.rotation.set(pitch, yaw, 0, "YXZ");
+    // Check the segment from the vehicle to the chase eye. A wall behind
+    // the aircraft should shorten the boom rather than obscure it.
+    const arm = 1.68 + 0.095 * Math.hypot(a.vx, a.vz);
+    pos.copy(droneCenter);
+    for (let i = 1; i <= 12; i++) {
+      const len = (arm * i) / 12;
+      const x = a.x + Math.sin(yaw) * len * Math.cos(pitch);
+      const z = a.z + Math.cos(yaw) * len * Math.cos(pitch);
+      const y = droneCenter.y - len * Math.sin(pitch);
+      const wall = g.building(x, z, 0.12);
+      if (i > 2 && wall && y < g.height(x, z) + wall.height + 2.4) break;
+      pos.set(x, y, z);
+    }
+    const floor = drone!.flight.surface(pos.x, pos.z) + 0.13;
+    if (pos.y < floor) {
+      pos.y = floor;
+      goal.position.copy(pos);
+      goal.lookAt(pos.clone().multiplyScalar(2).sub(droneCenter));
+    }
+  }
   const basin = el("basin") as HTMLSelectElement;
   function deploy(x: number, z: number) {
     const reason = boat.launchAt(x, z);
@@ -475,19 +635,20 @@ export function explore(
     deploy(x, z);
   };
   el("place-boat").onclick = () => {
-    if (placing) cancelPlacement();
+    if (placing === "boat") cancelPlacement();
     else {
-      placing = true;
+      placing = "boat";
       canvas.style.cursor = "crosshair";
     }
   };
+  let suppressDouble = false;
   let downX = 0,
     downY = 0;
   canvas.addEventListener("pointerdown", (e) => {
     downX = e.clientX;
     downY = e.clientY;
   });
-  function pickWater(e: MouseEvent) {
+  function pickPoint(e: MouseEvent) {
     if (
       mode > 2 ||
       (mode === 2 && overlay.hidden) ||
@@ -504,6 +665,10 @@ export function explore(
       ),
       mode === 2 ? ortho : camera,
     );
+    if (placing === "drone") {
+      controls?.pick(ray.ray);
+      return;
+    }
     const p = ray.ray.intersectPlane(
       new T.Plane(new T.Vector3(0, 1, 0), -world.water.position.y),
       new T.Vector3(),
@@ -512,10 +677,11 @@ export function explore(
     else el("view").textContent = "请选择水面";
   }
   canvas.addEventListener("click", (e) => {
-    if (placing) pickWater(e);
+    if (e.detail === 1) suppressDouble = placing !== null;
+    if (placing && e.detail <= 1) pickPoint(e);
   });
   canvas.addEventListener("dblclick", (e) => {
-    if (mode === 2 && !placing) pickWater(e);
+    if (mode === 2 && !placing && !suppressDouble) pickPoint(e);
   });
   el("again").onclick = () => {
     clear();
@@ -558,7 +724,8 @@ export function explore(
       return;
     if (e.code === "Escape") {
       cancelPlacement();
-      if (mode === 3) restore();
+      if (piloting) leaveDrone();
+      else if (mode === 3) restore();
       clear();
       el("info").hidden = true;
       return;
@@ -572,7 +739,13 @@ export function explore(
     if (b.exists && e.code.startsWith("Arrow")) e.preventDefault();
     if (e.repeat || e.altKey || e.metaKey) return;
     keys.add(e.code);
-    if (e.code === "KeyR") select(selected);
+    if (e.code === "KeyR") {
+      if (piloting) {
+        droneOffset = 0;
+        pitch = -0.25;
+        fov = 48;
+      } else select(selected);
+    }
     if (
       e.code === "KeyL" &&
       campusViews.length &&
@@ -600,12 +773,23 @@ export function explore(
       pos.z -= (dy * span) / innerHeight;
       return;
     }
+    if (piloting) {
+      droneOffset -= dx * 0.004;
+      pitch = clamp(pitch - dy * 0.004, -1.54, 1.54);
+      return;
+    }
+    if (orbitDrone) {
+      yaw -= dx * 0.006;
+      pitch = clamp(pitch - dy * 0.006, -Math.PI / 2, -0.047);
+      return;
+    }
     if (mode === 3) offset -= dx * 0.003;
     else yaw -= dx * 0.003;
     pitch = clamp(pitch - dy * 0.003, -1.53, 1.4);
   }
   canvas.onwheel = (e) => {
     if (mode === 2) span = clamp(span * Math.exp(e.deltaY * 0.001), 15, 1450);
+    else if (orbitDrone) fov = clamp(fov + e.deltaY * 0.025, 8, 66);
     else fov = clamp(fov + e.deltaY * 0.035, 24, 85);
   };
   function update(now: number, dt: number, wave: number) {
@@ -618,7 +802,44 @@ export function explore(
       true,
     );
     updateBoat(now, wave);
-    if (mode === 0 || mode === 1 || mode === 2) {
+    if (drone) {
+      drone.flight.advance(
+        dt,
+        piloting
+          ? {
+              forward: throttle,
+              right: -turn,
+              turn: axis("KeyQ", "KeyE"),
+              lift:
+                Number(keys.has("Space")) -
+                Number(keys.has("ControlLeft") || keys.has("ControlRight")),
+              fast: keys.has("ShiftLeft") || keys.has("ShiftRight"),
+            }
+          : undefined,
+      );
+      drone.sync();
+      trackCenter();
+      if (piloting && !drone.flight.airborne()) select(droneIndex);
+    }
+    // This is a close-up flight preset. The first translation key releases
+    // the orbit without moving the model or changing global flight controls.
+    if (orbitDrone && (throttle || turn || lift())) {
+      setOrbit(false);
+      fov = Math.max(32, fov);
+      el("view").textContent = modes[mode];
+    }
+    if (piloting) droneCamera();
+    else if (orbitDrone) {
+      goal.rotation.set(pitch, yaw, 0, "YXZ");
+      pos
+        .set(
+          0,
+          0,
+          orbitRadius + 0.43 * T.MathUtils.smoothstep(-pitch, 0.48, 1.54),
+        )
+        .applyQuaternion(goal.quaternion)
+        .add(droneCenter);
+    } else if (mode === 0 || mode === 1 || mode === 2) {
       const ds =
         dt *
         (mode === 2 ? span * 0.6 : mode === 0 ? 2.6 : 12) *
@@ -740,12 +961,15 @@ export function explore(
       (boat.contact ? " · " + boat.contact : "");
     el("follow").textContent = mode === 3 && !first ? "返回" : "跟随";
     el("aboard").textContent = mode === 3 && first ? "返回" : "艇载";
-    el("place-boat").hidden = b.exists || mode === 0;
-    el("place-boat").textContent = placing ? "单击水面放艇 · 点击取消" : "放艇";
+    el("place-boat").hidden =
+      b.exists || mode === 0 || piloting || placing === "drone";
+    el("place-boat").textContent =
+      placing === "boat" ? "单击水面放艇 · 点击取消" : "放艇";
     const nearby = !b.exists && mode === 0 && g.shoreAt(pos.x, pos.z).d <= 6;
     el("launch").hidden =
       b.exists ||
       mode !== 0 ||
+      placing === "drone" ||
       (!shape && (!nearby || !!roads.deck(pos.x, pos.z)));
     if (shape && mode === 0) {
       const reason = nearby
@@ -808,8 +1032,10 @@ export function explore(
       ortho.quaternion.copy(goal.quaternion);
       ortho.updateProjectionMatrix();
       mark();
+      controls?.refresh(placing === "drone", orbitDrone, piloting, mode, ortho);
       return ortho;
     }
+    controls?.refresh(placing === "drone", orbitDrone, piloting, mode, camera);
     return camera;
   }
   return {

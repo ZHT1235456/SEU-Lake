@@ -47,7 +47,7 @@
       ],
       "rendered": [
         676,
-        702,
+        703,
         91
       ],
       "errorPx": 2
@@ -151,7 +151,11 @@
       "errorPx": 2
     }
   ],
-  "blue": 46647,
+  "paint": {
+    "pedalIce": 20878,
+    "assistCyan": 24733,
+    "assistNavy": 30182
+  },
   "stiles": [
     [
       475.5,
@@ -185,44 +189,116 @@
     {
       "key": "inscription-reference",
       "gl": 0,
-      "draws": 274,
-      "triangles": 5108382
+      "draws": 286,
+      "triangles": 4087248
     },
     {
       "key": "inscription",
       "gl": 0,
-      "draws": 94,
-      "triangles": 2812262
+      "draws": 170,
+      "triangles": 3178092
     },
     {
       "key": "inscription-side",
       "gl": 0,
-      "draws": 64,
-      "triangles": 2131260
+      "draws": 156,
+      "triangles": 3012672
     },
     {
       "key": "bicycles",
       "gl": 0,
-      "draws": 65,
-      "triangles": 2155806
+      "draws": 89,
+      "triangles": 2523202
+    },
+    {
+      "key": "parking",
+      "gl": 0,
+      "draws": 214,
+      "triangles": 3127228
+    },
+    {
+      "key": "assist-side",
+      "gl": 0,
+      "draws": 97,
+      "triangles": 2667642
+    },
+    {
+      "key": "assist-front",
+      "gl": 0,
+      "draws": 84,
+      "triangles": 2660428
+    },
+    {
+      "key": "pedal-side",
+      "gl": 0,
+      "draws": 133,
+      "triangles": 2930366
+    },
+    {
+      "key": "pedal-basket",
+      "gl": 0,
+      "draws": 67,
+      "triangles": 2340200
+    },
+    {
+      "key": "assist-rear",
+      "gl": 0,
+      "draws": 136,
+      "triangles": 2826696
+    },
+    {
+      "key": "assist-cowl",
+      "gl": 0,
+      "draws": 67,
+      "triangles": 2316260
+    },
+    {
+      "key": "drone",
+      "gl": 0,
+      "draws": 96,
+      "triangles": 2510706
+    },
+    {
+      "key": "drone-deck",
+      "gl": 0,
+      "draws": 90,
+      "triangles": 2048668
+    },
+    {
+      "key": "drone-top",
+      "gl": 0,
+      "draws": 90,
+      "triangles": 2048668
+    },
+    {
+      "key": "drone-side",
+      "gl": 0,
+      "draws": 102,
+      "triangles": 2689330
+    },
+    {
+      "key": "drone-rear",
+      "gl": 0,
+      "draws": 72,
+      "triangles": 1983802
     },
     {
       "key": "entrance",
       "gl": 0,
-      "draws": 137,
-      "triangles": 4102790
+      "draws": 159,
+      "triangles": 4546806
     },
     {
       "key": "entrance-side",
       "gl": 0,
       "draws": 101,
-      "triangles": 3566914
+      "triangles": 3558250
     },
     {
       "key": "entrance-night",
       "gl": 0,
-      "draws": 140,
-      "triangles": 4111892
+      "draws": 162,
+      "triangles": 4526340
     }
   ]
 }

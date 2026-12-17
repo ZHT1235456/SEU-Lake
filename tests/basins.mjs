@@ -29,7 +29,7 @@ try {
   await page.goto("http://127.0.0.1:1420/");
   await page.waitForFunction(
     () =>
-      document.querySelector("#places")?.options.length === 10 ||
+      document.querySelector("#places option") !== null ||
       document.querySelector("#info")?.textContent.includes("错误"),
     undefined,
     { timeout: 55000 },

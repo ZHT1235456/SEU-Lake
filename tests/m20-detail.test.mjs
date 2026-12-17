@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Raycaster, Vector3, Mesh } from "three";
+import { campusBike, pedalAxle } from "../apps/desktop/src/campus-bike.ts";
+import { assistAxle, assistBike } from "../apps/desktop/src/assist-bike.ts";
 import { shopEntrance } from "../apps/desktop/src/entrance.ts";
 import { westLayout } from "../packages/geo/west.ts";
 import map from "../scenes/seu-lake/map.json" with { type: "json" };
@@ -53,4 +56,71 @@ test("The two door seams sample the angled marks without stretching or reversing
       assert.ok(Math.abs(1100 * uv.getX(start + i) - target) < 0.001);
     }
   }
+});
+
+const pedal = campusBike(),
+  assist = assistBike();
+
+for (const [name, model, axle] of [
+  ["pedal", pedal, pedalAxle],
+  ["assist", assist, assistAxle],
+]) {
+  test(`Campus ${name} bike has two grounded wheels under the fenders`, () => {
+    const { position, normal, color, snowExposure } = model.body.attributes;
+    for (const attr of [position, normal, color, snowExposure]) {
+      assert.equal(attr.count, position.count);
+      assert.ok(attr.array.every(Number.isFinite));
+    }
+    assert.ok(model.body.index.array.every((i) => i < position.count));
+    assert.ok(model.print.attributes.uv.array.every((n) => n >= 0 && n <= 1));
+    const contact = new Set();
+    let exposed = false;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i),
+        y = position.getY(i);
+      assert.ok(y >= -1e-5, "part below the paving");
+      if (y < 1e-5 && Math.abs(Math.abs(x) - axle) < 0.001) {
+        contact.add(Math.sign(x));
+        assert.equal(snowExposure.getX(i), 0, "snow under tyre");
+      }
+      if (y > 0.4 && snowExposure.getX(i) > 0.9) exposed = true;
+    }
+    assert.deepEqual(contact, new Set([-1, 1]));
+    assert.ok(exposed);
+  });
+}
+
+test("The pedal bike has a tall open basket and visible rear spokes. The assist bike has a low tray, full apron and a wide footboard", () => {
+  function points(model, inside) {
+    const v = model.body.attributes.position;
+    let n = 0;
+    for (let i = 0; i < v.count; i++)
+      if (inside(v.getX(i), v.getY(i), Math.abs(v.getZ(i)))) n++;
+    return n;
+  }
+  const basket = (x, y, z) => x > 0.56 && y > 0.8 && z > 0.13;
+  const tray = (x, y, z) => x > 0.68 && y > 0.53 && y < 0.7 && z > 0.06;
+  const apron = (x, y, z) =>
+    x > 0.24 && x < 0.46 && y > 0.48 && y < 0.8 && z > 0.18;
+  const deck = (x, y, z) =>
+    Math.abs(x) < 0.15 && y > 0.185 && y < 0.225 && z > 0.12;
+  // Sight lines across the rear wheel must reach the spokes on the pedal
+  // bike. Stop 4 cm before the centre plane to exclude the spokes themselves.
+  function sideCover(model, x) {
+    const ray = new Raycaster(
+      new Vector3(x, 0.51, 1),
+      new Vector3(0, 0, -1),
+      0,
+      0.96,
+    );
+    return ray.intersectObject(new Mesh(model.body)).length > 0;
+  }
+  for (const x of [-0.61, -0.55, -0.49]) {
+    assert.equal(sideCover(pedal, x), false);
+    assert.equal(sideCover(assist, x), true);
+  }
+  assert.ok(points(pedal, basket) > 0);
+  assert.equal(points(assist, basket), 0);
+  for (const part of [tray, apron, deck])
+    assert.ok(points(assist, part) > 0, part.name);
 });

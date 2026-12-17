@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { details as crescent } from "./crescent-views.mjs";
+import { droneSite } from "../../packages/geo/drone.ts";
 import { place, mottoBase } from "../../packages/geo/library.ts";
 import fit from "../../packages/geo/terrace-fit.json" with { type: "json" };
 import deck from "../../packages/geo/deck-fit.json" with { type: "json" };
@@ -37,7 +38,18 @@ export const details = [
     35,
   ),
   look("bicycles", xyz(23.45, 2.46, -29.25), xyz(23.36, 1.8, -32.87), 35),
-  look("parking", xyz(23.1, 2.39, -29.85), xyz(23.61, 1.84, -32.8), 36),
+  look("parking", xyz(24.18, 2.43, -29.7), xyz(23.31, 1.8, -32.8), 36),
+  look("assist-side", xyz(24.38, 2.24, -30.23), xyz(24.15, 1.78, -32.69), 33),
+  look("assist-front", xyz(22.3, 2.08, -30.76), xyz(24.18, 1.72, -32.73), 34),
+  look("pedal-side", xyz(22.98, 2.38, -30.33), xyz(22.68, 1.73, -32.73), 37),
+  look("pedal-basket", xyz(22.61, 2.99, -33.94), xyz(23.09, 2.04, -33.19), 41),
+  look("assist-rear", xyz(26.2, 2.42, -33.85), xyz(24.19, 1.73, -32.7), 39),
+  look("assist-cowl", xyz(25.11, 3.17, -33.57), xyz(24.01, 1.81, -32.61), 43),
+  look("drone", droneSite.eye, droneSite.target, droneSite.fov),
+  look("drone-deck", xyz(7, 2.15, -9.601), droneSite.target, 21.5),
+  look("drone-top", xyz(7, 2.53, -9.599), droneSite.target, 36),
+  look("drone-side", xyz(7.78, 1.49, -9.63), droneSite.target, 29),
+  look("drone-rear", xyz(6.63, 1.73, -10.16), droneSite.target, 36),
   look("entrance", [pier - 8.1, lower + 1.56, door[2]], door, 33),
   look("entrance-side", [pier - 5.7, lower + 1.58, door[2] + 5.7], door, 36),
   look("entrance-night", [pier - 7, lower + 1.56, door[2]], door, 37, 1170),
@@ -107,14 +119,40 @@ export async function verifyDetails(page, frames) {
         };
       });
       const bikes = await pixels(images.bikes);
-      let blue = 0;
-      for (let j = 0; j < bikes.length; j += 4)
+      // The two parked bikes in this fixed camera have distinct paint colours.
+      // Test each silhouette so a large blue fairing cannot mask a missing bicycle.
+      const paint = { pedalIce: 0, assistCyan: 0, assistNavy: 0 };
+      for (let j = 0; j < bikes.length; j += 4) {
+        const x = (j / 4) % 1280,
+          y = Math.floor(j / 5120);
+        if (y <= 160) continue;
+        const r = bikes[j],
+          g = bikes[j + 1],
+          b = bikes[j + 2];
         if (
-          bikes[j + 2] > 128 &&
-          bikes[j + 2] > 1.37 * bikes[j + 1] &&
-          bikes[j + 2] > 2 * bikes[j]
+          x < 665 &&
+          r > 72 &&
+          b > 142 &&
+          b > r + 36 &&
+          g > r + 25 &&
+          g < b - 4
         )
-          blue++;
+          paint.pedalIce++;
+        if (x > 700 && r < 87 && b > 132 && g > r + 52 && b > g + 19)
+          paint.assistCyan++;
+        if (
+          x > 735 &&
+          x < 1070 &&
+          y > 252 &&
+          y < 500 &&
+          r < 70 &&
+          b > 57 &&
+          b < 133 &&
+          b > g + 16 &&
+          g > r + 11
+        )
+          paint.assistNavy++;
+      }
       const doors = await pixels(images.doors);
       // The two meeting stiles and the centre post are darker than the brushed metal.
       const stiles = [475, 640, 805].map((x) => {
@@ -132,7 +170,7 @@ export async function verifyDetails(page, frames) {
         }
         return line;
       });
-      return { letters, blue, stiles };
+      return { letters, paint, stiles };
     },
     Object.fromEntries(
       [
@@ -143,8 +181,9 @@ export async function verifyDetails(page, frames) {
     ),
   );
   console.table(evidence.letters);
-  console.log(evidence.blue, evidence.stiles);
-  assert.ok(evidence.blue > 12000);
+  console.log(evidence.paint, evidence.stiles);
+  for (const [name, count] of Object.entries(evidence.paint))
+    assert.ok(count > 12000, name);
   for (const l of evidence.letters) assert.ok(l.errorPx <= 4, l.glyph);
   for (const cols of evidence.stiles) {
     assert.ok(!cols.includes(null));

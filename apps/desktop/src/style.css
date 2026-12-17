@@ -79,8 +79,9 @@ button {
 header .controls,
 .switches,
 aside,
-#launch,
-#drive button {
+#boat-tools > button,
+#drive,
+#drone-tools {
   background: var(--glass);
   backdrop-filter: var(--frost);
   box-shadow: var(--float);
@@ -241,17 +242,6 @@ aside {
   align-items: center;
   z-index: 1;
 }
-#drive {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-#speed {
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 3px #000;
-}
-#drive button,
-#launch,
 select {
   padding: 0 14px;
   height: 38px;
@@ -260,6 +250,16 @@ select {
   color: var(--seu-ink);
   border: 1px solid var(--edge);
   font: inherit;
+}
+#drone-hint,
+#pilot-hint {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--sheet);
+  backdrop-filter: var(--frost);
+  color: var(--seu-ink);
+  white-space: nowrap;
+  pointer-events: none;
 }
 #tools .switches button {
   padding: 0 15px;
@@ -437,7 +437,6 @@ body.clean #world {
   }
 }
 #apply,
-#launch,
 button[value="accept"] {
   background: var(--seu-green);
   color: white;
@@ -501,34 +500,118 @@ header button {
   color: var(--dim);
 }
 
-#tools[hidden] + #boat-tools, .clean #boat-tools, .monitoring #boat-tools {display:none}
+#tools[hidden] + #boat-tools,
+.clean #boat-tools,
+.monitoring #boat-tools {
+  display: none;
+}
 #boat-tools {
   z-index: 2;
   position: fixed;
   bottom: 54px;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
 }
-#boat-tools button {
-  cursor: pointer;
+#boat-tools :is(#drive, #drone-tools) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+}
+#boat-tools :is(#drive, #drone-tools) button,
+#drone-site {
   padding: 0 12px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--sheet);
+  height: 33px;
+  border: 0;
+  border-radius: 8px;
   color: var(--seu-ink);
-  border: 1px solid var(--edge);
-  font: inherit;
+  background: transparent;
+  font-weight: 500;
+  box-shadow: none;
+  backdrop-filter: none;
 }
-#boat-tools button:hover {
-  background: white;
+#boat-tools > button {
+  padding: 0 16px;
+  height: 43px;
 }
-#drive {
-  padding: 5px 5px 5px 14px;
-  border-radius: 14px;
-  background: #112f39dc;
-  color: white;
+#boat-tools button:hover,
+#boat-tools :is(#drive, #drone-tools) button:is(:hover, :focus-visible),
+#drone-site:hover {
+  background: #edf5e9;
 }
-#speed {
+#drone-site {
+  cursor: pointer;
+}
+#speed,
+#drone-status {
+  color: var(--seu-ink);
+  border-right: 1px solid #485c4f42;
+  margin-right: 3px;
+  padding: 3px 13px 3px 10px;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+#drone-status[data-warning="true"] {
+  color: #773515;
+  background: #fff5e9de;
+  border-radius: 7px;
+  border-right: none;
+}
+#boat-tools #launch:enabled,
+#boat-tools #drone-tools :is(#takeoff, #land-drone) {
+  background: var(--seu-green);
+  color: white;
+  font-weight: 600;
+  padding: 0 16px;
+}
+#boat-tools #launch:enabled:hover,
+#boat-tools #drone-tools :is(#takeoff, #land-drone):hover {
+  background: #365d21;
+}
+#drone-pin {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  z-index: 1;
+  background: var(--seu-green);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 8px;
+  height: auto;
+  font-size: 12px;
+}
+#drone-pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border: 5px solid transparent;
+  border-top-color: var(--seu-green);
+}
+.monitoring #drone-pin,
+#tools[hidden] ~ #drone-pin {
+  display: none;
+}
+@media (max-width: 680px) {
+  #drone-status,
+  #speed {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+    margin-right: 0;
+    border-right: 0;
+  }
+  #pilot-hint {
+    white-space: normal;
+    max-width: 80vw;
+  }
 }

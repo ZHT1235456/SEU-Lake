@@ -43,7 +43,7 @@ try {
   await page.goto("http://127.0.0.1:1420/");
   await page.waitForFunction(
     () =>
-      document.querySelector("#places")?.options.length === 10 ||
+      document.querySelector("#places option") !== null ||
       document.querySelector("#info")?.textContent.includes("错误"),
     undefined,
     { timeout: 55000 },
@@ -59,6 +59,15 @@ try {
   await shot("west");
   await key("l");
   await shot("library");
+  await key("h");
+  await page.selectOption("#places", { label: "图书馆 · 停车区" });
+  await key("h");
+  await shot("parking-snow");
+  await key("h");
+  await weather("2");
+  await shot("parking-clear");
+  await key("h");
+  await weather("5");
   await key("h");
   await page.selectOption("#places", { label: "大草坪 · 望图书馆" });
   await key("h");
