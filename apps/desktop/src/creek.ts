@@ -11,9 +11,10 @@ import {
   lateral,
 } from "../../../packages/geo/library";
 import type { Paths } from "../../../packages/geo/paths";
+import { eastWalk, redWalk } from "../../../packages/geo/stream-planting";
 import { batch } from "./land";
 import { rng } from "../../../packages/geo/grove";
-import { northLeaves } from "./north-trees";
+import { broadLeaves } from "./stream-leaves";
 import { crown } from "./lakeside";
 import type { Stone } from "./masonry";
 
@@ -186,7 +187,8 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
         x < 596 &&
         !g.building(x, z, 1.8)
       ) {
-        if (i % 2 === 0) tree(x, z, 6.4 + 5.4 * r(), i % 6 === 0);
+        // The eastern rows now share stable ids, seasonal crowns and
+        // editable positions with the planting on the northern bank.
         if (i % 3 === 1)
           for (let j = 0; j < 9; j++)
             bush(x + 3 * r() - 1.5, z + 2 * r() - 1, 1.1 + r());
@@ -209,7 +211,19 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
   }
   // Trimmed hedging beyond the far bank and irregular low growth tucked
   // into the upper courses. Keep the sight line down the stream open.
-  const scrub = batch(parent, canopy.leaves, 1140, northLeaves(canopy.map));
+  const sprays = broadLeaves(true);
+  const scrub = batch(
+    parent,
+    sprays.geometry,
+    1800,
+    new T.MeshLambertMaterial({
+      map: sprays.map,
+      vertexColors: true,
+      side: T.DoubleSide,
+      alphaTest: 0.245,
+    }),
+  );
+  scrub.mesh.castShadow = scrub.mesh.receiveShadow = true;
   const plant = rng(51744);
   for (let i = 1; i < 51; i++) {
     const a = at(i, -1, 6.4),
@@ -225,9 +239,9 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
         g.height(x, z) + 0.36,
         z,
         1.64,
-        0.9 + plant() * 0.21,
+        1.03 + plant() * 0.16,
         1.3,
-        [0x5f712f, 0x6e8243, 0x717246][Math.floor(3 * plant())],
+        [0x65743c, 0x718245, 0x637441][Math.floor(3 * plant())],
         2 * plant(),
       );
     }
@@ -239,7 +253,12 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
           z = v + plant() * 2 - 1;
         if (crosses(x, z, 0.68) || g.height(x, z) < 0.25 || pathNear(x, z))
           continue;
-        const scale = 0.51 + plant() * 0.73;
+        // The stream view at 14:39:45 shows uninterrupted turf between
+        // the bridge and the floating beds, with low growth at the ends.
+        const open = i >= 21 && i <= 35;
+        const scale = 0.43 + plant() * 0.44;
+        const angle = plant() * 6;
+        if (open) continue;
         scrub.put(
           x,
           g.height(x, z) + scale * 0.32,
@@ -248,9 +267,35 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
           scale,
           scale * 1.44,
           [0x787638, 0x7e8248, 0x717c49, 0x4c673d][j % 4],
-          plant() * 6,
+          angle,
         );
       }
+    }
+  }
+  // The low, close-clipped hedge seen behind the willow. Leave gaps at
+  // crossings and by each of the benches and bins along this same path.
+  const hedge = rng(78210);
+  for (let i = 4; i < 43; i++) {
+    const a = at(i, 1, 10.97),
+      b = at(i + 1, 1, 10.97);
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.47);
+    for (let j = 0; j < n; j++) {
+      const t = j / n;
+      if (Math.abs(((i + t + 4) % 12) - 6) > 5.19) continue;
+      const x = a[0] + (b[0] - a[0]) * t,
+        z = a[1] + (b[1] - a[1]) * t;
+      if (crosses(x, z, 2.2) || pathNear(x, z) || g.height(x, z) < 0.4)
+        continue;
+      scrub.put(
+        x,
+        g.height(x, z) + 0.366,
+        z,
+        1.38,
+        1.21 + hedge() * 0.065,
+        1.18,
+        [0x4c5b2d, 0x4f632b, 0x455632][Math.floor(hedge() * 3)],
+        hedge() * 6.28,
+      );
     }
   }
   // Local footpath through the inside grove follows the uphill contour.
@@ -307,25 +352,8 @@ export function riparian(parent: T.Group, g: Ground, paths: Paths, k: Stone) {
     2.1,
     0x955c5b,
   );
-  path(
-    chain.slice(4, 50).map((_, i) => at(i + 4, 1, 8.7)),
-    2.31,
-    0xa77a73,
-  );
-  path(
-    [
-      [525, 418],
-      [544, 445],
-      [552, 454],
-      [561, 471],
-      [556, 491],
-      [548, 513],
-      [553, 543],
-      [555, 576],
-    ],
-    2.3,
-    0x9d9893,
-  );
+  path(redWalk(chain), 2.31, 0xa77a73);
+  path(eastWalk, 2.3, 0x9d9893);
   // Recessed benches and square litter bins on the receding side of paths.
   function seat(x: number, y: number, z: number, angle: number) {
     const X = Math.cos(angle),

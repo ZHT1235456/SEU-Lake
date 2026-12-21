@@ -866,14 +866,18 @@ export function fieldwork(
      // beneath the trees seen at 15:16 and 20:45 on the northern walk.
      float northStrip=smoothstep(271.,304.,p.x)*(1.-smoothstep(525.,552.,p.x))*
        smoothstep(298.,326.,p.y)*(1.-smoothstep(384.,416.,p.y-.42*max(0.,p.x-447.)));
+     northStrip=max(northStrip,smoothstep(490.,530.,p.x)*smoothstep(.0,.38,shadeFromTrees));
      if(northStrip>.001){
        vec3 fall=texture2D(litter,mat2(.84,.54,-.54,.84)*warped*.315).rgb;
        float carpet=smoothstep(.13,.76,shadeFromTrees+.32*(patchB.g-.14)+.27*(shade-.5));
        vec3 cutGrass=mix(vec3(.086,.158,.044),.84*lawn,.44)*(.86+shade*.37+fine.g*.57);
        vec3 dry=mix(vec3(.24,.167,.086),fall,.6)*(.81+patchA.g*1.2);
+       // In December the open bank is straw-coloured between patches
+       // of green turf. Keep the darker, fallen leaves below the canopy.
+       cutGrass*=mix(vec3(1.),vec3(1.64,1.12,1.18),leafFall*smoothstep(.0,.47,patchA.g+.2*shade));
        vec3 soil=mix(dry,cutGrass,smoothstep(.15,.85,toBank+.18*shade));
        soil=mix(soil,dry,.82*carpet*(.19+.81*leafFall));
-       soil*=1.-.43*shadeFromTrees;
+       soil*=1.-.61*shadeFromTrees;
        diffuseColor.rgb=mix(diffuseColor.rgb,soil,northStrip*smoothstep(.015,.21,toBank));
      }
      if(p.x>272. && p.x<592. && p.y>304. && p.y<496.)

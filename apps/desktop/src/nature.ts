@@ -133,7 +133,7 @@ export function nature(
     : undefined;
   const north =
     roads.library && canopy
-      ? northTrees(group, base, canopy, surface.geometry)
+      ? northTrees(group, base, clock, surface.geometry, g)
       : undefined;
   function redraw(trees: Tree[]) {
     active = trees;

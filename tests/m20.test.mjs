@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ground, boundary } from "../packages/geo/index.ts";
+import { ground, boundary, segment } from "../packages/geo/index.ts";
 import { westLayout } from "../packages/geo/west.ts";
+import { treeForm, treeKind } from "../apps/desktop/src/tree-form.ts";
+import { eastWalk, redWalk } from "../packages/geo/stream-planting.ts";
 import { grove } from "../packages/geo/grove.ts";
 import { route } from "../apps/desktop/src/routes.ts";
 import { paths } from "../packages/geo/paths.ts";
@@ -129,6 +131,9 @@ test("North plantings preserve tree ids across local regeneration and avoid brid
   for (const [x, z] of [
     [376, 351],
     [510, 387],
+    [566, 476],
+    [411, 331],
+    [330, 328],
   ]) {
     assert.deepEqual(
       grove(g, roads, [x, z]),
@@ -138,6 +143,73 @@ test("North plantings preserve tree ids across local regeneration and avoid brid
     );
   }
 });
+test("Bridge willows and divided-road rows avoid paths, water and stone gardens", () => {
+  const trees = grove(g, roads);
+  const extra = trees.filter((t) =>
+    /^north:(?:street:|winter:rockery|\w+:(?:bend|bridge|inner):)/.test(t.id),
+  );
+  for (const side of ["west", "east"])
+    assert.ok(extra.some((t) => t.id === "north:willow:bridge:" + side));
+  assert.ok(extra.some((t) => t.id === "north:winter:rockery"));
+  assert.ok(extra.filter((t) => t.id.startsWith("north:street:")).length >= 30);
+  assert.ok(
+    extra.filter((t) => t.id.startsWith("north:willow:bend:")).length >= 3,
+  );
+  const walks = [redWalk(map.library.channel), eastWalk];
+  for (const {
+    id,
+    position: [x, z],
+  } of extra) {
+    assert.ok(!plan.gardens.blocked(x, z) && g.distance(x, z) >= 2.25, id);
+    if (id.startsWith("north:street:")) assert.ok(z > 300 && z < 370, id);
+    for (const line of walks)
+      assert.ok(
+        !line.some((p, i) => i && segment(x, z, line[i - 1], p).d < 1.71),
+        id,
+      );
+    assert.ok(
+      !roads.strips.some(
+        (q) =>
+          Math.abs(x - q.a[0]) < 15 &&
+          Math.abs(z - q.a[1]) < 15 &&
+          segment(x, z, q.a, q.b).d < q.width / 2 + 1.4,
+      ),
+      id,
+    );
+    assert.ok(
+      !trees.some(
+        (t) =>
+          t.id !== id &&
+          Math.hypot(x - t.position[0], z - t.position[1]) < 3.07,
+      ),
+      id,
+    );
+  }
+});
+
+test("Canopies, bare twigs and willow sprays follow their own branch tips through an edit", () => {
+  const base = grove(g, roads).filter((t) => t.id.startsWith("north:"));
+  for (const t of base) {
+    const kind = treeKind(t),
+      a = treeForm(t, kind);
+    assert.deepEqual(
+      a,
+      treeForm({ ...t, position: [-23, 175], tone: (t.tone + 1) % 5 }, kind),
+    );
+    const tips = new Set(a.limbs.map((b) => b.b));
+    assert.equal(a.limbs.length, a.willow ? 114 : a.winter ? 95 : 55);
+    assert.equal(a.sprays.length, a.willow ? 96 : 0);
+    assert.equal(a.shoots.length + a.hearts.length, a.willow ? 30 : 25);
+    for (const limb of a.limbs) {
+      assert.ok(limb.diameter > 0 && limb.a.distanceTo(limb.b) > 0);
+      assert.ok(limb.b.y > 0 && limb.b.y <= t.scale);
+    }
+    for (const s of [...a.sprays, ...a.shoots, ...a.hearts, ...a.understorey])
+      assert.ok(tips.has(s.tip), t.id);
+    if (a.low) assert.ok(a.rise < 1 && a.understorey.length === 20);
+  }
+});
+
 test("Northern benchmark route clears the decks throughout the loop", () => {
   for (let i = 0; i <= 360; i++) {
     const {

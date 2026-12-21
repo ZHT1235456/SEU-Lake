@@ -1,4 +1,18 @@
-# 开发交接 · 2026-12-16
+# 开发交接 · 2026-12-21
+
+## 北溪树木与临溪行道树
+
+[本机程序](../out/SEU-Lake.exe) · [五张实拍及同机位前后对照](../out/trees/树木实拍与精修.html) · [建模与机位](M20.md#北溪树木的冬季参考) · [来源说明](ASSETS.md#2026-12-21-图书馆北溪树木)
+
+- 选「北溪 · 石桥」，把时间设为 12 月 21 日 14:42、晴天。向红色步道一侧看[垂柳](screenshots/tree-willow.jpg)，转身沿溪向东看[对岸常绿树与草坡](screenshots/tree-stream.jpg)。在临溪道路旁看[行道树树池](screenshots/tree-bed.jpg)。
+- 参考 `assets/07-树木` 的五张照片重建树冠、涂白树干、柳条、桥间冬枝、行道树和低篱。与 `22ac968` 的基准树表逐项比较，原有 2,277 棵的编号、坐标、树高和色号保留。新增 72 棵，含 36 棵行道树、6 棵垂柳、8 棵落叶树和 22 棵其他常绿树。旧存档仍以树木编号应用个人修改。旧东溪部分装饰树已改为可编辑的树列，表中数量不代表实地清点结果。
+- 在本机既有纹理与艇体资源下，`pnpm.cmd test` 通过 85 项。`pnpm.cmd build` 覆盖 `out/SEU-Lake.exe`，SHA-256 为 `3455288848C3B38F3914459BBFB26D18A1F2DC6AEDBFF2489101990CC0776361`。`& .\out\SEU-Lake.exe --smoke` 检查离线启动。`node tools/m20/views.mjs` 验证[十处图书馆机位、步行和放艇](evidence/m20-views.json)，`node tests/snow.mjs` 检查降雪与晴天往返。
+- `node tools/m16/camera.mjs --trees` 生成[18 组树木画面](evidence/m20-trees.json)并检查四季与雪景，`node tools/m16/camera.mjs --north` 复查[16 组桥梁画面](evidence/m20-north.json)。两批 WebGL 错误均为零。本机对照页的前后两版相机矩阵、视场角、日期、时间和天气一致。原片与页面保留在本机，截图仅使用模型渲染。
+- 在独立 Edge 测试会话中选中 `north:willow:bridge:east`，将叶色改为墨绿、东移 0.35 米、树高改为 8.75 米。执行「重建 50 m」后检查三项修改，再移除并还原，确认恢复原坐标、色号和 10.36 米的模型高度。
+- 在本机 Intel Arc 140V 上用 `node tests/bench.mjs library --m20` 测量内置地图离线模式，1920 × 1080 锁定 30 FPS。[开发版首轮与复测](evidence/m20-trees-dev.json)中，首轮月牙湾有一帧耗时 3,983.4 ms，复测未再出现，原因未定。[本次构建](evidence/m20-library.json)每段约 10 秒，四段均约 30 FPS，最长一帧 35.0 ms，四段都没有超过 50 ms 的帧。短程结果不代表长时间运行表现。
+- 模型按照片可见特征和既有地理基准估算。树干具体位置、树种、树高和非冬季树貌尚未逐株核实。下一步用双桥两端和路缘作参照，对照更多方向的影像校正树位、冠幅及背光下的枝叶密度。
+
+## 2026-12-16
 
 ## 无人机与无人艇控制栏、四旋翼机顶与机腹
 
@@ -75,7 +89,7 @@
 - **尾流**　单艇、编队和回看共用 960 × 960 局部 GPU 纹理。左右桨独立，弧纹随历史艇位和水流扩散。`node tests/m19-wake.mjs --m20` 检查三队形，最大[通道相对差](evidence/m20-wake.json)为 1.490%。`node tools/m20/wash.mjs` 的[同机位仿真对比](evidence/m20-wash.json)显示，第 8 秒白沫亮迹从 0.746 缩短到 0.456 个艇长。数值只用于渲染回归。波高、波速和流场尚未实测。
 - **验证**　`pnpm.cmd test` 通过 63 项。新增桥面和接坡的网格取高、局部树木重建和电影越桥高度三项。`node tools/m20/views.mjs` 与 `node tests/m19-ui.mjs --m20` 已重跑。已有测试覆盖桥头双向接坡、月牙湾下水、石堰与栏板、独立推流、漂移和衰减。Playwright 验证[七机位与放艇后的艇身可见性](evidence/m20-views.json)、[离线装配和驾驶](evidence/m20-fitting.json)、[上位机对称布局、回看及 CSV 导出](evidence/m20-ui.json)。`node tests/tour.mjs --m20` 的[全屏漫游](evidence/m20-tour.json)通过。试航 456 帧已编码并全片解码检查。
 - **构建**　`pnpm.cmd build` 写入 `out/SEU-Lake.exe`，SHA-256 为 `19566b0897f9179b473e8c1d07eae31908635064a6a8ffb23260c7646f46ae6e`。当前岸线包版本为 `library-m20.2`，旧版缓存缺少拟合圆数据时使用内置包。此次只在本机开发，保留 M19 的已发布版本和论文。
-- **性能**　在 Intel Arc 140V、1920 × 1080、内置地图离线模式运行 `node tests/bench.mjs library --m20`。[月牙湾、九曲桥、东溪与北溪双桥](evidence/m20-library.json)各测 10 秒，四段均约 30 FPS，最长帧 33.9 ms。首测北溪为 28.55 FPS，有 9 帧超过 50 ms。将远处西岸枝干和芦苇改为简化网格，并省略远处的细枝、落叶与花瓣。复测北溪平均 30.00 FPS，超过 50 ms 的帧数为 0。以下两项沿用本轮精修前的数据。`node tests/bench.mjs fleet --m20` 的[五艇 60 秒](evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。`node tests/bench.mjs locked --m20` 在[原有三条路线](evidence/m20-locked.json)均约 30 FPS，最慢帧 33.9 ms。这些结果覆盖指定机位和时长。
+- **性能**　在 Intel Arc 140V、1920 × 1080、内置地图离线模式运行 `node tests/bench.mjs library --m20`。[月牙湾、九曲桥、东溪与北溪双桥](evidence/m20-library-before-trees.json)各测 10 秒，四段均约 30 FPS，最长帧 33.9 ms。首测北溪为 28.55 FPS，有 9 帧超过 50 ms。将远处西岸枝干和芦苇改为简化网格，并省略远处的细枝、落叶与花瓣。复测北溪平均 30.00 FPS，超过 50 ms 的帧数为 0。以下两项沿用本轮精修前的数据。`node tests/bench.mjs fleet --m20` 的[五艇 60 秒](evidence/m20-fleet.json)均值约 30 FPS，最慢帧 35.0 ms。`node tests/bench.mjs locked --m20` 在[原有三条路线](evidence/m20-locked.json)均约 30 FPS，最慢帧 33.9 ms。这些结果覆盖指定机位和时长。
 - **下一步**　用回程画面交叉核对北溪双桥间的石缝、树距和三座园桥各自的引道。从长片的重复路段提取同一桥墩和石阶的多视角对应点，先校正桥头、岸坡落差和水道宽度。待有已授权的同步航速、桨推力及标定镜头后，再比较不同航速下的波峰距离和消散曲线。
 
 ## GitHub 公开仓库、Release 发布与中文技术论文 · 2026-12-14

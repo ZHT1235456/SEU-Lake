@@ -1,0 +1,139 @@
+{
+  "views": [
+    "stream",
+    "opposite",
+    "against",
+    "willow",
+    "backlight",
+    "street",
+    "bed",
+    "row",
+    "crossing",
+    "crown",
+    "bank",
+    "low",
+    "east",
+    "spring",
+    "summer",
+    "autumn",
+    "snow",
+    "overhead"
+  ],
+  "resolution": [
+    1280,
+    720
+  ],
+  "glErrors": 0,
+  "meanRGB": {
+    "willow": {
+      "leaves": [
+        97,
+        92,
+        38
+      ],
+      "bark": [
+        58,
+        47,
+        42
+      ],
+      "paint": [
+        150,
+        151,
+        152
+      ],
+      "bank": [
+        91,
+        91,
+        50
+      ]
+    },
+    "spring": {
+      "leaves": [
+        98,
+        107,
+        31
+      ],
+      "bark": [
+        62,
+        50,
+        43
+      ],
+      "paint": [
+        173,
+        172,
+        169
+      ],
+      "bank": [
+        93,
+        117,
+        56
+      ]
+    },
+    "summer": {
+      "leaves": [
+        82,
+        101,
+        29
+      ],
+      "bark": [
+        69,
+        55,
+        47
+      ],
+      "paint": [
+        187,
+        184,
+        180
+      ],
+      "bank": [
+        96,
+        125,
+        59
+      ]
+    },
+    "autumn": {
+      "leaves": [
+        108,
+        84,
+        23
+      ],
+      "bark": [
+        60,
+        48,
+        42
+      ],
+      "paint": [
+        151,
+        151,
+        153
+      ],
+      "bank": [
+        84,
+        87,
+        47
+      ]
+    },
+    "snow": {
+      "leaves": [
+        143,
+        151,
+        154
+      ],
+      "bark": [
+        57,
+        48,
+        43
+      ],
+      "paint": [
+        144,
+        151,
+        158
+      ],
+      "bank": [
+        201,
+        205,
+        207
+      ]
+    }
+  }
+}

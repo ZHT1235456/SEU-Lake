@@ -1,3 +1,4 @@
+import { streamPlanting } from "./stream-planting.ts";
 import { rng } from "./random.ts";
 import { segment, type Ground } from "./index.ts";
 import { local, lateral, offsets } from "./library.ts";
@@ -101,7 +102,8 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
               ? 4.7 + rand() * 2.6
               : 6.48 + rand() * 0.4;
         const [x, z] = lateral(chain, edge, i, side * (chain[i][2] + distance));
-        if (center && Math.hypot(x - center[0], z - center[1]) >= 50) continue;
+        if (center && Math.hypot(x - center[0], z - center[1]) >= 53.1)
+          continue;
         if (
           roads.library.northBridges.some((b) => {
             const [s, l] = b.local(x, z);
@@ -132,6 +134,7 @@ export function grove(g: Ground, roads: Paths, center?: number[]) {
         );
       }
     }
+    streamPlanting(g, roads, trees.slice(), add, center);
   }
   if (g.site) {
     const { bank } = g.site;

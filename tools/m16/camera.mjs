@@ -65,13 +65,16 @@ standard.push(
 );
 const crescent = process.argv.includes("--crescent");
 const north = process.argv.includes("--north");
-const detail = north
-  ? await import("../m20/north-views.mjs")
-  : crescent
-    ? await import("../m20/crescent-views.mjs")
-    : process.argv.includes("--details")
-      ? await import("../m20/detail-views.mjs")
-      : null;
+const trees = process.argv.includes("--trees");
+const detail = trees
+  ? await import("../m20/tree-views.mjs")
+  : north
+    ? await import("../m20/north-views.mjs")
+    : crescent
+      ? await import("../m20/crescent-views.mjs")
+      : process.argv.includes("--details")
+        ? await import("../m20/detail-views.mjs")
+        : null;
 const shots = detail?.details ?? standard;
 if (process.argv.includes("--review"))
   shots.push(...(await json("docs/evidence/m16-final.json")).views);
@@ -186,13 +189,15 @@ try {
       await page.close();
       continue;
     }
-    const folder = north
-      ? "out/m20/north/"
-      : crescent
-        ? "out/m20/crescent/"
-        : detail
-          ? "out/m20/details/"
-          : base;
+    const folder = trees
+      ? "out/trees/render/"
+      : north
+        ? "out/m20/north/"
+        : crescent
+          ? "out/m20/crescent/"
+          : detail
+            ? "out/m20/details/"
+            : base;
     if (detail) {
       await mkdir(folder, { recursive: true });
       if (!select.length) await detail.verifyDetails?.(page, frames);
