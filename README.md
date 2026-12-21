@@ -136,7 +136,7 @@ SEU-410 是项目内的模型编号，实机型号尚未确认。模型依据现
 
 > 图书馆水系和双桨尾流已在本地 M20 构建中启用。已发布的 `v0.1.0` 与配套论文对应 M19。
 
-1. 前往 [GitHub Releases](https://github.com/ZHT1235456/SEU-Lake/releases/latest) 下载 `SEU-Lake.exe`（Windows x64 单文件离线包，约 13.5 MB）。
+1. 前往 [GitHub Releases](https://github.com/ZHT1235456/SEU-Lake/releases/latest) 下载 `SEU-Lake.exe`（Windows x64 单文件离线包，约 13.9 MiB）。
 2. 系统需具备 **Windows 10/11 x64**、**Microsoft Edge WebView2** 及支持 **WebGL 2** 的显卡驱动。
 3. 双击 `SEU-Lake.exe` 即可离线启动（默认全屏）；点击右上角 **退出** 或按 `Alt+F4` 关闭程序。
 

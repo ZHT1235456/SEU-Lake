@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{ctexart}
 
-\usepackage[top=1.85cm,bottom=1.85cm,left=1.9cm,right=1.9cm]{geometry}
+\usepackage[headheight=19pt,top=1.85cm,bottom=1.85cm,left=1.9cm,right=1.9cm]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
 \usepackage{subcaption}
@@ -43,7 +43,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{textgray} 基于实拍视频的东南大学湖面数字孪生系统(第二期)}
-\fancyhead[R]{\footnotesize\color{textgray} SEU Lake · V0.1 (M20)}
+\fancyhead[R]{\footnotesize\color{textgray} SEU Lake · v0.3.1 (M20)}
 \fancyfoot[C]{\footnotesize\color{textgray} 第 \thepage\ 页}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{seugreen!40}\leaders\hrule height \headrulewidth\hfill}}
@@ -73,13 +73,14 @@
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.72}
 
+\usepackage{placeins}
 \begin{document}
 
 % ==================== 标题区 ====================
 \begin{center}
   {\LARGE\bfseries\color{seugreen} 基于实拍视频的东南大学湖面数字孪生系统(第二期)}\\[0.55em]
   {\normalsize\bfseries 朱华天，GPT-6.3 Astra}\\[0.25em]
-  {\small\color{textgray} 2026年12月15日}\\[0.25em]
+  {\small\color{textgray} 2026年12月21日修订}\\[0.25em]
   {\small\textbf{GitHub 仓库：}\href{https://github.com/ZHT1235456/SEU-Lake}{\texttt{https://github.com/ZHT1235456/SEU-Lake}}}
 \end{center}
 
@@ -306,6 +307,33 @@
   \label{fig:library}
 \end{figure}
 
+\FloatBarrier
+\subsection{北溪冬季林带的分层复原}
+
+12 月 21 日的五张照片补充了步行视频中难以辨认的枝叶与树根细节。沿溪远景显示，一侧常绿树冠相接，另一侧柳树下方可透见红色步道。桥头两张照片用于识别树干涂白、分叉和垂枝，另两张用于判断行道树的间距和树池朝向。图~\ref{fig:trees} 展示了相应的模型视角。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{tree-stream.jpg}
+\caption{沿溪望东的常绿树与垂柳}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{tree-willow.jpg}
+\caption{桥头柳枝与树干涂白}\end{subfigure}\par\smallskip
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{tree-street.jpg}
+\caption{临溪树列与步道后方的绿篱}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{tree-bed.jpg}
+\caption{顺应路缘与坡面的树池}\end{subfigure}
+\caption{北溪冬季林带的实时渲染。机位依据照片构图估计。地图数据来自 \copyright~OpenStreetMap contributors，ODbL~1.0。}
+\label{fig:trees}
+\end{figure}
+
+以桥台、水道和道路轴线为基准，沿路缘按约 $7\,\mathrm{m}$ 的间距提出候选树位，再剔除与既有树木、桥头、石景或步道冲突的点。可编辑树表保留原有 2,277 条记录，新增 72 条，其中包含由东溪装饰树改建的树列。该数量反映模型对象的变化，不能用于估算现场株数。
+
+以单株编号固定分枝的随机序列，主干、侧枝、叶簇与柳条共享局部坐标。将柳条顶端固定于侧枝，令归一化下垂距离为 $s\in[0,1]$，风致摆动幅度随 $s^2$ 增长，使末端比枝根更灵活。树池沿道路切向旋转，并按地形高差调整倾角。移动树木时同步更新枝叶与林下阴影。冬季照片仅约束可见树形，具体树种、胸径、树位与其他季节的外观仍待核实。
+
 % ==================== 4. 实时渲染与水面尾流 ====================
 \sectionspace\section{实时渲染、抗闪烁幕墙与双桨尾流场}
 
@@ -490,6 +518,8 @@
     \bottomrule
   \end{tabular}
 \end{table}
+
+\textbf{北溪精修后的复测。}本轮 85 项自动化测试全部通过。18 组树木画面和 16 组桥梁画面均未报告 WebGL 错误。相同机位下对树皮、涂白、枝叶与草坡采样，检查四季和雪景切换。此项检查不衡量地理精度。在同一型号显卡上以 1080p 离线运行月牙湾、九曲桥、东溪与北溪双桥四段路线，各约 10 秒，平均帧率均约为 30\,FPS，最长帧耗时 35.0\,ms。开发版首轮在月牙湾出现过一次约 4 秒的停顿，随后复测未复现，原因尚未确定。
 
 \textbf{工程局限与后续工作。}水动力质量、附加质量与阻尼系数尚待标定，五艇编队未计入艇间兴波载荷与动态避碰。M19 的 $60\,\mathrm{s}$ 复测中有 3 帧耗时超过 $50\,\mathrm{ms}$，最长为 $83.1\,\mathrm{ms}$。后续将排查着色器编译与垃圾回收耗时，建立带时间戳、单位及质量标记的只读遥测接口，利用获准使用的直航、滑停与回转数据辨识参数，并留出独立航次验证预测误差。
 
